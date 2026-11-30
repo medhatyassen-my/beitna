@@ -181,11 +181,11 @@ async function afterAuth(){
   .select('household_id,households(id,name,invite_code)')
   .eq('user_id',user.id)
   .maybeSingle();
- if(error){show('join');$('joinMsg').textContent='تعذر قراءة بيانات البيت: '+error.message;return}
+ if(error){show('join');const joinMsg=$('joinMsg');if(joinMsg)joinMsg.textContent='تعذر قراءة بيانات البيت: '+error.message;return}
  if(!data || !data.households){household=null;show('join');return}
  household=data.households;
  show('app');
- $('houseLabel').textContent=household.name+' · 4 أفراد';
+ const houseLabel=$('houseLabel'); if(houseLabel) houseLabel.textContent=household.name+' · 4 أفراد';
  await refreshIdentity();
  await loadAll();
  subscribe();
