@@ -174,7 +174,22 @@ function saveConfig(){localStorage.setItem('beitna_cloud_cfg',JSON.stringify({ur
 async function signIn(){let {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('authMsg').textContent=error?error.message:'تم تسجيل الدخول'}
 async function signUp(){let {error}=await sb.auth.signUp({email:$('email').value,password:$('password').value});$('authMsg').textContent=error?error.message:'تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا كان تأكيد البريد مفعلاً.'}
 async function signOut(){if(channel)await sb.removeChannel(channel);await sb.auth.signOut()}
-async function afterAuth(){let {data,error}=await sb.from('household_members').select('household_id,households(id,name,invite_code)').limit(1).maybeSingle();if(error){show('join');$('joinMsg').textContent='تعذر قراءة بيانات البيت: '+error.message;return}if(!data){show('join');return}household=data.households;show('app');$('houseLabel').textContent=household.name+' · 4 أفراد';await refreshIdentity();await loadAll();subscribe()}
+async function afterAuth(){
+ if(!user){show('auth');return}
+ // اقرأ عضوية المستخدم الحالي فقط؛ لا تختَر أول بيت عشوائيًا من جدول الأعضاء.
+ const {data,error}=await sb.from('household_members')
+  .select('household_id,households(id,name,invite_code)')
+  .eq('user_id',user.id)
+  .maybeSingle();
+ if(error){show('join');$('joinMsg').textContent='تعذر قراءة بيانات البيت: '+error.message;return}
+ if(!data || !data.households){household=null;show('join');return}
+ household=data.households;
+ show('app');
+ $('houseLabel').textContent=household.name+' · 4 أفراد';
+ await refreshIdentity();
+ await loadAll();
+ subscribe();
+}
 async function createHouse(){let name=$('houseName').value.trim()||'بيتنا';let {data,error}=await sb.rpc('create_household',{p_name:name});$('joinMsg').textContent=error?error.message:'تم إنشاء البيت';if(data){household={id:data.id,name,invite_code:data.invite_code};await afterAuth()}}
 async function joinHouse(){let code=$('inviteCode').value.trim().toUpperCase();let {data,error}=await sb.rpc('join_household',{p_invite_code:code});$('joinMsg').textContent=error?error.message:'تم الانضمام';if(data)await afterAuth()}
 function showInvite(){modal(`<h3>دعوة شريكك للبيت</h3><p>أرسل هذا الرمز للطرف الآخر بعد إنشاء حسابه:</p><div class="note" style="font-size:22px;text-align:center;letter-spacing:3px">${esc(household.invite_code)}</div><div class="row" style="margin-top:12px"><button onclick="navigator.clipboard.writeText('${esc(household.invite_code)}').then(()=>msg('تم نسخ الرمز'))">نسخ الرمز</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`)}
