@@ -193,7 +193,54 @@ async function afterAuth(){
 async function createHouse(){let name=$('houseName').value.trim()||'بيتنا';let {data,error}=await sb.rpc('create_household',{p_name:name});$('joinMsg').textContent=error?error.message:'تم إنشاء البيت';if(data){household={id:data.id,name,invite_code:data.invite_code};await afterAuth()}}
 async function joinHouse(){let code=$('inviteCode').value.trim().toUpperCase();let {data,error}=await sb.rpc('join_household',{p_invite_code:code});$('joinMsg').textContent=error?error.message:'تم الانضمام';if(data)await afterAuth()}
 function showInvite(){modal(`<h3>دعوة شريكك للبيت</h3><p>أرسل هذا الرمز للطرف الآخر بعد إنشاء حسابه:</p><div class="note" style="font-size:22px;text-align:center;letter-spacing:3px">${esc(household.invite_code)}</div><div class="row" style="margin-top:12px"><button onclick="navigator.clipboard.writeText('${esc(household.invite_code)}').then(()=>msg('تم نسخ الرمز'))">نسخ الرمز</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`)}
-async function loadAll(){let h=household.id;let [r,s,b,m,a,e,l,t]=await Promise.all([sb.from('recipes').select('*,recipe_ingredients(*)').eq('household_id',h).order('name'),sb.from('inventory_items').select('*').eq('household_id',h).order('name'),sb.from('shopping_items').select('*').eq('household_id',h).order('created_at'),sb.from('meal_plans').select('*').eq('household_id',h),sb.from('activity_logs').select('*').eq('household_id',h).order('created_at',{ascending:false}).limit(100),sb.from('household_expenses').select('*').eq('household_id',h).order('expense_date',{ascending:false}),sb.from('shopping_lists').select('*').eq('household_id',h).order('name'),sb.from('shopping_stores').select('*').eq('household_id',h).order('name')]);for(let x of [r,s,b,m])if(x.error){msg(x.error.message);return}recipes=r.data;stock=s.data;buys=b.data;meals=m.data;activities=a.error?[]:a.data;expenses=e.error?[]:e.data;shoppingLists=l.error?[]:l.data;stores=t.error?[]:t.data;render()}
+async function loadAll(){
+ if(!household?.id){msg('لم يتم تحديد البيت المرتبط بالحساب');return}
+ const h=household.id;
+ const [r,s,b,m,a,e,l,t,allStock,members]=await Promise.all([
+  sb.from('recipes').select('*,recipe_ingredients(*)').eq('household_id',h).order('name'),
+  sb.from('inventory_items').select('*').eq('household_id',h).order('name'),
+  sb.from('shopping_items').select('*').eq('household_id',h).order('created_at'),
+  sb.from('meal_plans').select('*').eq('household_id',h),
+  sb.from('activity_logs').select('*').eq('household_id',h).order('created_at',{ascending:false}).limit(100),
+  sb.from('household_expenses').select('*').eq('household_id',h).order('expense_date',{ascending:false}),
+  sb.from('shopping_lists').select('*').eq('household_id',h).order('name'),
+  sb.from('shopping_stores').select('*').eq('household_id',h).order('name'),
+  sb.from('inventory_items').select('id,household_id,name').limit(500),
+  sb.from('household_members').select('household_id,role').eq('user_id',user.id)
+ ]);
+ const required=[['الوصفات',r],['المخزون',s],['المشتريات',b],['الوجبات',m]];
+ const failed=required.filter(([n,x])=>x.error);
+ if(failed.length){
+  const details=failed.map(([n,x])=>n+': '+x.error.message).join('<br>');
+  modal('<h3>تعذر تحميل بيانات البيت</h3><p>'+details+'</p><p>لم يتم حذف أو تعديل أي بيانات. أرسل صورة لهذه الرسالة.</p><button onclick="closeModal()">إغلاق</button>');
+  console.error('Beitna load errors',failed);
+  return;
+ }
+ recipes=r.data||[];stock=s.data||[];buys=b.data||[];meals=m.data||[];
+ activities=a.error?[]:(a.data||[]);expenses=e.error?[]:(e.data||[]);
+ shoppingLists=l.error?[]:(l.data||[]);stores=t.error?[]:(t.data||[]);
+ if(!stock.length){
+  const visible=allStock.data||[];
+  const groups={};
+  visible.forEach(x=>{groups[x.household_id]=(groups[x.household_id]||0)+1});
+  const memberships=members.data||[];
+  const diag={
+   user_id:user?.id||null,
+   selected_household_id:h,
+   memberships:memberships.map(x=>({household_id:x.household_id,role:x.role})),
+   visible_inventory_total:visible.length,
+   visible_inventory_by_household:groups,
+   errors:{inventory:s.error?.message||null,all_inventory:allStock.error?.message||null,members:members.error?.message||null}
+  };
+  console.warn('BEITNA_DIAGNOSTIC',diag);
+  const other=Object.entries(groups).filter(([id,count])=>id!==h&&count>0);
+  let detail=other.length
+   ? 'وجدت '+other.reduce((n,x)=>n+x[1],0)+' منتجًا ظاهرًا تحت معرّف بيت آخر، وليس البيت المحدد حاليًا.'
+   : (visible.length===0?'Supabase لا يعرض أي منتجات لهذا الحساب؛ قد تكون المشكلة في صلاحيات القراءة أو إعداد المشروع.':'هناك منتجات ظاهرة لكن لا تطابق معرّف البيت الحالي.');
+  modal('<h3>تشخيص القوائم الفارغة</h3><p>'+detail+'</p><p><b>معرّف البيت الحالي:</b><br><small>'+esc(h)+'</small></p><p><b>عدد عضويات الحساب:</b> '+memberships.length+'</p><p><b>عدد المنتجات التي يستطيع الحساب رؤيتها:</b> '+visible.length+'</p><p>لم نغيّر أو نحذف أي بيانات. أرسل صورة هذه الرسالة حتى نحدد الإصلاح الصحيح.</p><button onclick="closeModal()">إغلاق</button>');
+ }
+ render();
+}
 function subscribe(){if(channel)sb.removeChannel(channel);channel=sb.channel('household-'+household.id).on('postgres_changes',{event:'*',schema:'public'},()=>loadAll()).subscribe()}
 function go(tab){document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='calendar')renderCalendar()}document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
