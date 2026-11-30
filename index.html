@@ -120,7 +120,24 @@ function refreshIdentity(){let meta=user?.user_metadata||{};let name=meta.full_n
 function openProfile(){let name=user?.user_metadata?.full_name||user?.user_metadata?.name||'';modal(`<h3>الملف الشخصي</h3><p class="muted">الاسم الذي سيظهر لك ولشريكك في التطبيق وسجل النشاط.</p><div class="field"><label>الاسم الظاهر</label><input id="profileName" value="${esc(name)}" placeholder="اكتب اسمك"></div><div class="row" style="margin-top:14px"><button onclick="saveProfile()">حفظ الاسم</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>`)}
 async function saveProfile(){let name=$('profileName').value.trim();if(!name)return msg('اكتب الاسم الذي تريد ظهوره');let {data,error}=await sb.auth.updateUser({data:{full_name:name}});if(error)return msg(error.message);user=data.user;refreshIdentity();closeModal();msg('تم تحديث الاسم')}
 const STOCK_CATEGORIES=['الورقيات','المنظفات','المواد الغذائية','الثلاجة والفريزر','العناية الشخصية','مستلزمات المنزل','المشروبات','أخرى'];
-function categoryFor(name){if(name&&typeof name==='object'&&name.category)return name.category;let n=String(name||'').toLowerCase();const groups=[['الورقيات',['منديل','مناديل','ورق تواليت','تواليت','رول سفرة','مناديل مطبخ']],['المنظفات',['مسحوق','غسيل','سائل أطباق','كلور','مطهر','منظف','صابون سائل','فيري','داوني']],['الثلاجة والفريزر',['لبن','حليب','جبن','جبنة','زبادي','زبدة','لحمة','لحم','دجاج','فراخ','سمك','خضار','فاكهة','بيض']],['العناية الشخصية',['شامبو','معجون أسنان','فرشاة','مزيل عرق','كريم','شاور','شاور جل']],['المشروبات',['قهوة','شاي','عصير','مياه','نسكافيه','كاكاو']],['مستلزمات المنزل',['أكياس قمامة','اسفنج','إسفنج','بطارية','لمبة','لمبات','فويل','أدوات']],['المواد الغذائية',['أرز','رز','سكر','دقيق','مكرونة','زيت','ملح','عدس','فول','فاصوليا','معلبات','صلصة','توابل','عيش','خبز']]];for(const [cat,words] of groups)if(words.some(w=>n.includes(w)))return cat;return 'أخرى'}
+function categoryFor(item){
+  // المخطط الحالي لا يحفظ category في قاعدة البيانات؛ لذلك نستنتج القسم من اسم المنتج.
+  // إذا مررنا كائن المنتج نقرأ item.category (إن وجد) ثم item.name، ولا نحوّل الكائن إلى [object Object].
+  if(item && typeof item==='object' && item.category && STOCK_CATEGORIES.includes(item.category)) return item.category;
+  let n=String(item && typeof item==='object' ? (item.name||'') : (item||''))
+    .trim().toLowerCase().replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+  const groups=[
+    ['الورقيات',['منديل','مناديل','ورق تواليت','تواليت','رول سفرة','مناديل مطبخ','مناديل وجه','مناديل مبلله','اكياس ورقيه']],
+    ['المنظفات',['مسحوق','غسيل','منعم ملابس','سائل اطباق','كلور','مطهر','منظف','صابون سائل','فيري','داوني','مزيل بقع','معطر جو']],
+    ['الثلاجة والفريزر',['لبن','حليب','جبن','جبنه','زبادي','زبدة','زبد','لحمه','لحم','دجاج','فراخ','سمك','جمبري','خضار','فاكهه','بيض','بازلاء','ملوخيه','فراوله','عصير طازج']],
+    ['العناية الشخصية',['شامبو','بلسم','معجون اسنان','فرشاه اسنان','مزيل عرق','كريم مرطب','غسول وجه','شفرات حلاقه','صابون استحمام','مكياج']],
+    ['المشروبات',['قهوه','شاي','عصير','مياه','نسكافيه','كاكاو','يانسون','نعناع','قرفه','مياه غازيه']],
+    ['مستلزمات المنزل',['اكياس قمامه','اسفنج','سلك مواعين','بطاريه','لمبه','لمبات','فويل','ورق زبده','اكياس حفظ','ولاعه','لاصق','قفازات','ممسحه','ادوات خياطه','ادوات']],
+    ['المواد الغذائية',['ارز','رز','سكر','دقيق','مكرونه','زيت','سمن','ملح','خل','عدس','فول','فاصوليا','حمص','شوفان','توابل','فلفل اسود','كمون','معلبات','صلصه','عيش','خبز']]
+  ];
+  for(const [cat,words] of groups) if(words.some(w=>n.includes(w))) return cat;
+  return 'أخرى';
+}
 function itemIcon(cat){return ({'الورقيات':'🧻','المنظفات':'🧴','المواد الغذائية':'🛒','الثلاجة والفريزر':'🧊','العناية الشخصية':'🧼','مستلزمات المنزل':'🏠','المشروبات':'☕','أخرى':'📦'})[cat]||'📦'}
 function recipeGroup(name){let n=String(name||'').toLowerCase();if(/سمك|جمبري|سلمون|تونة/.test(n))return 'sea';if(/فراخ|دجاج|شاورما فراخ|بانيه/.test(n))return 'chicken';if(/لحمة|لحم|كفتة|كباب|ستيك/.test(n))return 'meat';if(/مكرونة|بيض|تونة|ساندوتش|سلطة/.test(n))return 'quick';return 'egyptian'}
 async function seedRecipes(){const defaults=['كشري مصري','ملوخية بالأرانب','ملوخية بالفراخ','محشي ورق عنب','محشي كرنب','فتة لحمة','مكرونة بالبشاميل','كفتة بالفرن','صينية بطاطس بالفراخ','فراخ مشوية','شاورما فراخ','بانيه مقرمش','كبسة دجاج','مندي دجاج','صيادية سمك','سمك مشوي','جمبري بالثوم','مكرونة بالصلصة','مسقعة','طاجن بامية باللحمة','عدس أصفر','فول بالخلطة','شكشوكة','بطاطس بالفرن','سلطة تونة','بيتزا منزلية','برجر منزلي','شوربة لسان عصفور','أرز بالشعرية','كبدة إسكندراني'];const existing=new Set(recipes.map(x=>x.name.trim().toLowerCase()));const rows=defaults.filter(n=>!existing.has(n.toLowerCase())).map(name=>({household_id:household.id,name,servings:4}));if(!rows.length)return msg('مكتبة الأكلات موجودة بالفعل');const {error}=await sb.from('recipes').insert(rows);if(error)return msg('تعذر إضافة المكتبة: '+error.message);await loadAll();msg('تمت إضافة '+rows.length+' أكلة لقائمة وصفاتكم')}
