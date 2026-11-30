@@ -70,15 +70,42 @@ function openRecipe(){modal(`<h3>إضافة أكلة</h3><div class="form"><div 
 async function saveRecipe(){let name=$('rn').value.trim();if(!name)return msg('اكتب اسم الأكلة');let {data,error}=await sb.from('recipes').insert({household_id:household.id,name,servings:4}).select().single();if(error)return msg(error.message);let lines=$('ri').value.split('\n').map(x=>x.trim()).filter(Boolean);let ing=lines.map(x=>{let a=x.split(',').map(y=>y.trim());return {household_id:household.id,recipe_id:data.id,name:a[0],quantity:parseFloat(a[1])||0,unit:a[2]||'وحدة'}});if(ing.length){let z=await sb.from('recipe_ingredients').insert(ing);if(z.error)return msg(z.error.message)}closeModal();await loadAll();msg('تم حفظ الوصفة')}
 function openStock(id=null){let x=id?stock.find(v=>v.id===id):null;let cats=STOCK_CATEGORIES.map(c=>`<option ${((x?.category||categoryFor(x?.name))===c)?'selected':''}>${c}</option>`).join('');modal(`<h3>${x?'تعديل كامل بيانات المنتج':'إضافة منتج للمخزون'}</h3><div class="form"><div class="field"><label>اسم المنتج</label><input id="sn" value="${esc(x?.name||'')}" placeholder="مثال: مناديل مطبخ"></div><div class="field"><label>القسم — يمكنك نقل المنتج لأي قسم</label><select id="sc">${cats}</select></div><div class="row"><div class="field"><label>الكمية الحالية</label><input id="sq" type="number" min="0" step="0.01" value="${x?.quantity??2}"></div><div class="field"><label>الوحدة</label><input id="su" value="${esc(x?.unit||'قطعة')}" placeholder="كيلو/لتر/قطعة"></div></div><div class="row"><div class="field"><label>حد التنبيه</label><input id="sm" type="number" min="0" step="0.01" value="${x?.minimum_quantity??1}"></div><div class="field"><label>الحالة</label><select id="ss"><option value="auto" ${!x?.status||x.status==='auto'?'selected':''}>تلقائي حسب الكمية</option><option value="available" ${x?.status==='available'?'selected':''}>متوفر</option><option value="low" ${x?.status==='low'?'selected':''}>قارب على النفاد</option><option value="out" ${x?.status==='out'?'selected':''}>نفد</option><option value="buying" ${x?.status==='buying'?'selected':''}>قيد الشراء</option><option value="inactive" ${x?.status==='inactive'?'selected':''}>غير نشط</option></select></div></div><div class="row"><div class="field"><label>السعر (اختياري)</label><input id="sp" type="number" min="0" step="0.01" value="${x?.price??''}" placeholder="0.00"></div><div class="field"><label>تاريخ الصلاحية</label><input id="se" type="date" value="${x?.expiry_date||''}"></div></div><div class="field"><label>رابط صورة المنتج (اختياري)</label><input id="si" type="url" value="${esc(x?.image_url||'')}" placeholder="https://..."></div><div class="field"><label>ملاحظات</label><textarea id="snote" rows="2">${esc(x?.notes||'')}</textarea></div><div class="row"><button onclick="saveStock('${x?.id||''}')">حفظ كل التعديلات</button><button class="secondary" onclick="closeModal()">إلغاء</button></div></div>`)}
 async function saveStock(id=''){let name=$('sn').value.trim();if(!name)return msg('اكتب اسم المنتج');let payload={name,category:$('sc').value,quantity:+$('sq').value,unit:$('su').value.trim()||'قطعة',minimum_quantity:+$('sm').value,status:$('ss').value,price:$('sp').value===''?null:+$('sp').value,expiry_date:$('se').value||null,image_url:$('si').value.trim()||null,notes:$('snote').value.trim()||null};let q=id?sb.from('inventory_items').update(payload).eq('id',id).eq('household_id',household.id):sb.from('inventory_items').upsert({...payload,household_id:household.id},{onConflict:'household_id,name'});let {error}=await q;if(error)return msg(error.message);closeModal();await loadAll();msg(id?'تم تعديل المنتج':'تمت إضافة المنتج')}
-async function seedStockCatalog(){const groups={
-'الورقيات':['مناديل وجه','مناديل مطبخ','ورق تواليت','مناديل مبللة','رول سفرة','أكياس ورقية','مناديل جيب'],
-'المنظفات':['مسحوق غسيل','سائل غسيل','منعم ملابس','سائل أطباق','كلور','مطهر أرضيات','منظف زجاج','منظف حمام','منظف مطبخ','معطر جو','مزيل بقع','صابون سائل'],
-'المواد الغذائية':['أرز','سكر','دقيق','مكرونة','زيت طعام','سمن','ملح','خل','صلصة طماطم','عدس','فول','فاصوليا','حمص','شوفان','دقيق ذرة','توابل مشكلة','فلفل أسود','كمون','شاي','قهوة'],
-'الثلاجة والفريزر':['لبن','زبادي','جبنة بيضاء','جبنة شيدر','زبدة','بيض','لحمة','دجاج','سمك','جمبري','خضار مشكل','بازلاء','ملوخية','فراولة','عصير طازج'],
-'العناية الشخصية':['شامبو','بلسم','صابون استحمام','معجون أسنان','فرشاة أسنان','غسول وجه','مزيل عرق','كريم مرطب','مناديل إزالة مكياج','شفرات حلاقة'],
-'مستلزمات المنزل':['أكياس قمامة','إسفنج مواعين','سلك مواعين','فويل','ورق زبدة','أكياس حفظ الطعام','بطاريات','لمبات','ولاعة','لاصق','قفازات تنظيف','ممسحة'],
-'المشروبات':['مياه','عصير','مياه غازية','كاكاو','نسكافيه','يانسون','نعناع','قرفة'],
-'أخرى':['طعام حيوانات','مستلزمات ضيافة','أدوات خياطة','مستلزمات إسعافات أولية']};let names=Object.values(groups).flat();let existing=new Set(stock.map(x=>x.name.trim().toLowerCase()));let rows=names.filter(n=>!existing.has(n.toLowerCase())).map(name=>({household_id:household.id,name,category:Object.keys(groups).find(c=>groups[c].includes(name))||'أخرى',quantity:2,unit:'قطعة',minimum_quantity:1,status:'auto'}));let added=0,defaults=0;if(rows.length){let {error}=await sb.from('inventory_items').upsert(rows,{onConflict:'household_id,name'});if(error)return msg('تعذر إضافة القائمة: '+error.message);added=rows.length;}let legacy=stock.filter(x=>names.some(n=>n.toLowerCase()===x.name.trim().toLowerCase())&&Number(x.quantity)===0&&Number(x.minimum_quantity)===0);for(const item of legacy){let {error}=await sb.from('inventory_items').update({quantity:2,minimum_quantity:1,status:'auto'}).eq('id',item.id).eq('household_id',household.id);if(error)return msg('تمت الإضافة لكن تعذر تطبيق الافتراضيات على '+item.name+': '+error.message);defaults++;}await loadAll();msg(`تمت إضافة ${added} صنفًا وتطبيق الكمية 2 وحد التنبيه 1 على ${defaults} صنفًا كانا بصفر. الأصناف التي لها كميات أو حدود مخصصة لم تتغير.`)}
+async function seedStockCatalog(){
+ const groups={
+ 'الورقيات':['مناديل وجه','مناديل مطبخ','ورق تواليت','مناديل مبللة','رول سفرة','أكياس ورقية','مناديل جيب'],
+ 'المنظفات':['مسحوق غسيل','سائل غسيل','منعم ملابس','سائل أطباق','كلور','مطهر أرضيات','منظف زجاج','منظف حمام','منظف مطبخ','معطر جو','مزيل بقع','صابون سائل'],
+ 'المواد الغذائية':['أرز','سكر','دقيق','مكرونة','زيت طعام','سمن','ملح','خل','صلصة طماطم','عدس','فول','فاصوليا','حمص','شوفان','دقيق ذرة','توابل مشكلة','فلفل أسود','كمون','شاي','قهوة'],
+ 'الثلاجة والفريزر':['لبن','زبادي','جبنة بيضاء','جبنة شيدر','زبدة','بيض','لحمة','دجاج','سمك','جمبري','خضار مشكل','بازلاء','ملوخية','فراولة','عصير طازج'],
+ 'العناية الشخصية':['شامبو','بلسم','صابون استحمام','معجون أسنان','فرشاة أسنان','غسول وجه','مزيل عرق','كريم مرطب','مناديل إزالة مكياج','شفرات حلاقة'],
+ 'مستلزمات المنزل':['أكياس قمامة','إسفنج مواعين','سلك مواعين','فويل','ورق زبدة','أكياس حفظ الطعام','بطاريات','لمبات','ولاعة','لاصق','قفازات تنظيف','ممسحة'],
+ 'المشروبات':['مياه','عصير','مياه غازية','كاكاو','نسكافيه','يانسون','نعناع','قرفة'],
+ 'أخرى':['طعام حيوانات','مستلزمات ضيافة','أدوات خياطة','مستلزمات إسعافات أولية']
+ };
+ const names=Object.values(groups).flat();
+ const current=stock||[];
+ const existing=new Map(current.map(x=>[String(x.name||'').trim().toLocaleLowerCase(),x]));
+ const missing=names.filter(n=>!existing.has(n.toLocaleLowerCase()));
+ const rows=missing.map(name=>({household_id:household.id,name,quantity:2,unit:'قطعة',minimum_quantity:1}));
+ let added=0,updated=0;
+ // لا نرسل category أو status لأنهما غير موجودين في مخطط inventory_items الحالي.
+ if(rows.length){
+   const {data,error}=await sb.from('inventory_items').insert(rows).select('id');
+   if(error)return msg('تعذر إضافة الأصناف الجديدة: '+error.message);
+   added=(data||[]).length;
+ }
+ // تصحيح الأصناف الموجودة التي ما زالت قيمتها صفرًا فقط، دون المساس بأي كمية/حد مخصص.
+ for(const name of names){
+   const item=existing.get(name.toLocaleLowerCase());
+   if(item && Number(item.quantity)===0 && Number(item.minimum_quantity||0)===0){
+     const {error}=await sb.from('inventory_items').update({quantity:2,minimum_quantity:1,updated_at:new Date().toISOString()}).eq('id',item.id).eq('household_id',household.id);
+     if(error)return msg('تعذر تحديث '+item.name+': '+error.message);
+     updated++;
+   }
+ }
+ await loadAll();
+ msg(`تم بنجاح: إضافة ${added} صنفًا جديدًا، وتحديث ${updated} صنفًا من صفر إلى كمية 2 وحد تنبيه 1.`);
+}
+
 function openBuy(){modal(`<h3>إضافة للمشتريات</h3><div class="form"><div class="field"><label>اسم المنتج</label><input id="bn"></div><div class="row"><div class="field"><label>الكمية</label><input id="bq" type="number" min="0.1" value="1"></div><div class="field"><label>الوحدة</label><input id="bu" placeholder="كيلو/لتر/قطعة"></div></div><button onclick="saveBuy()">إضافة</button></div>`)}
 async function saveBuy(){let name=$('bn').value.trim();if(!name)return msg('اكتب اسم المنتج');let {error}=await sb.from('shopping_items').insert({household_id:household.id,name,quantity:+$('bq').value,unit:$('bu').value||'وحدة'});if(error)return msg(error.message);closeModal();await loadAll()}
 async function bought(id){let {error}=await sb.rpc('mark_shopping_item_purchased',{p_item_id:id});if(error)return msg(error.message);await loadAll();msg('تم تحديث المخزون')}
