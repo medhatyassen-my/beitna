@@ -427,23 +427,35 @@ async function openFamilySettings(){
   modal(`<h3>أفراد العائلة</h3><p class="muted">الأعضاء المرتبطون ببيتكم حالياً: ${members.length}</p><div class="family-member-list">${rows||'<p class="muted">لا توجد بيانات أعضاء متاحة للعرض.</p>'}</div><div class="row" style="margin-top:14px"><button onclick="showInvite()">دعوة شريك البيت</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`);
 }
 function showInvite(){modal(`<h3>دعوة شريكك للبيت</h3><p>أرسل هذا الرمز للطرف الآخر بعد إنشاء حسابه:</p><div class="note" style="font-size:22px;text-align:center;letter-spacing:3px">${esc(household.invite_code)}</div><div class="row" style="margin-top:12px"><button onclick="navigator.clipboard.writeText('${esc(household.invite_code)}').then(()=>msg('تم نسخ الرمز'))">نسخ الرمز</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`)}
-function stockState(x){
- const status=String(x?.status||'auto').toLowerCase();
+function statusForQuantity(x){
  const quantity=Number(x?.quantity||0);
  const minimum=Number(x?.minimum_quantity||0);
- if(status==='inactive')return 'inactive';
- // Quantity is authoritative after receipt: a stale saved "out" flag
- // must not keep an item marked as out when stock has been replenished.
  if(quantity<=0)return 'out';
- if(status==='buying')return 'buying';
- if(status==='low')return 'low';
- if(status==='available')return 'available';
- // Treat a previous explicit "out" value as automatic once quantity is positive.
- if(status==='out'||status==='auto'||!x?.status){
-  return minimum>0&&quantity<=minimum?'low':'available';
- }
  if(minimum>0&&quantity<=minimum)return 'low';
  return 'available';
+}
+function stockState(x){
+ if(String(x?.status||'').toLowerCase()==='inactive')return 'inactive';
+ // Quantity and alert threshold are the single source of truth.
+ return statusForQuantity(x);
+}
+async function syncInventoryStatuses(){
+ if(!household?.id||!stock.length)return;
+ const updates=stock.filter(x=>{
+  if(String(x.status||'').toLowerCase()==='inactive')return false;
+  return String(x.status||'').toLowerCase()!==statusForQuantity(x);
+ });
+ for(const item of updates){
+  const nextStatus=statusForQuantity(item);
+  const {error}=await sb.from('inventory_items')
+   .update({status:nextStatus})
+   .eq('id',item.id).eq('household_id',household.id);
+  if(error){
+   console.warn('Inventory status sync failed for '+item.name+': '+error.message);
+   continue;
+  }
+  item.status=nextStatus;
+ }
 }
 function needsShopping(x){const state=stockState(x);return state==='low'||state==='out'}
 async function syncLowStockToShopping(){
@@ -543,6 +555,7 @@ async function loadAll(){
   return;
  }
  recipes=r.data||[];stock=s.data||[];buys=b.data||[];meals=m.data||[];
+ await syncInventoryStatuses();
  activities=a.error?[]:(a.data||[]);expenses=e.error?[]:(e.data||[]);
  shoppingLists=l.error?[]:(l.data||[]);stores=t.error?[]:(t.data||[]);
  await syncLowStockToShopping();
@@ -586,7 +599,7 @@ async function saveMeal(k){let rid=$('mealRecipe').value;let old=meals.find(x=>x
 function openRecipe(){modal(`<h3>إضافة أكلة</h3><div class="form"><div class="field"><label>اسم الأكلة</label><input id="rn" placeholder="اسم الأكلة"></div><div class="field"><label>المكونات: كل سطر الاسم, الكمية, الوحدة</label><textarea id="ri" rows="5" placeholder="أرز, 1, كيلو&#10;دجاج, 1, كيلو"></textarea></div><button onclick="saveRecipe()">حفظ الوصفة</button></div>`)}
 async function saveRecipe(){let name=$('rn').value.trim();if(!name)return msg('اكتب اسم الأكلة');let {data,error}=await sb.from('recipes').insert({household_id:household.id,name,servings:4}).select().single();if(error)return msg(error.message);let lines=$('ri').value.split('\n').map(x=>x.trim()).filter(Boolean);let ing=lines.map(x=>{let a=x.split(',').map(y=>y.trim());return {household_id:household.id,recipe_id:data.id,name:a[0],quantity:parseFloat(a[1])||0,unit:a[2]||'وحدة'}});if(ing.length){let z=await sb.from('recipe_ingredients').insert(ing);if(z.error)return msg(z.error.message)}closeModal();await loadAll();msg('تم حفظ الوصفة')}
 function openStock(id=null){let x=id?stock.find(v=>v.id===id):null;let cats=STOCK_CATEGORIES.map(c=>`<option ${((x?.category||categoryFor(x?.name))===c)?'selected':''}>${c}</option>`).join('');modal(`<h3>${x?'تعديل كامل بيانات المنتج':'إضافة منتج للمخزون'}</h3><div class="form"><div class="field"><label>اسم المنتج</label><input id="sn" value="${esc(x?.name||'')}" placeholder="مثال: مناديل مطبخ"></div><div class="field"><label>القسم — يمكنك نقل المنتج لأي قسم</label><select id="sc">${cats}</select></div><div class="row"><div class="field"><label>الكمية الحالية</label><input id="sq" type="number" min="0" step="0.01" value="${x?.quantity??2}"></div><div class="field"><label>الوحدة</label><input id="su" value="${esc(x?.unit||'قطعة')}" placeholder="كيلو/لتر/قطعة"></div></div><div class="row"><div class="field"><label>حد التنبيه</label><input id="sm" type="number" min="0" step="0.01" value="${x?.minimum_quantity??1}"></div><div class="field"><label>الحالة</label><select id="ss"><option value="auto" ${!x?.status||x.status==='auto'?'selected':''}>تلقائي حسب الكمية</option><option value="available" ${x?.status==='available'?'selected':''}>متوفر</option><option value="low" ${x?.status==='low'?'selected':''}>قارب على النفاد</option><option value="out" ${x?.status==='out'?'selected':''}>نفد</option><option value="buying" ${x?.status==='buying'?'selected':''}>قيد الشراء</option><option value="inactive" ${x?.status==='inactive'?'selected':''}>غير نشط</option></select></div></div><div class="row"><div class="field"><label>السعر (اختياري)</label><input id="sp" type="number" min="0" step="0.01" value="${x?.price??''}" placeholder="0.00"></div><div class="field"><label>تاريخ الصلاحية</label><input id="se" type="date" value="${x?.expiry_date||''}"></div></div><div class="field"><label>المتاجر المعتادة لهذا المنتج</label><div id="stockPreferredStores" style="border:1px solid var(--border,#dbe2ea);border-radius:14px;padding:10px;max-height:240px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;touch-action:pan-y;-webkit-overflow-scrolling:touch">${stores.map(z=>`<label style="display:flex;align-items:center;gap:11px;min-height:48px;padding:10px 12px;border:1px solid var(--border,#e2e8f0);border-radius:12px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent"><input type="checkbox" class="preferred-store-check" value="${z.id}" ${(x?.preferred_store_ids|| (x?.preferred_store_id?[x.preferred_store_id]:[])).includes(z.id)?'checked':''} style="width:22px;height:22px;min-width:22px;accent-color:#2563eb;cursor:pointer"><span>${esc(z.icon||'🏪')} ${esc(z.name)}</span></label>`).join('')}</div><small class="muted">اضغط على المربع بجوار كل متجر مناسب. يمكنك اختيار متجر واحد أو أكثر بسهولة من الهاتف أو الكمبيوتر.</small></div><div class="field"><label>رابط صورة المنتج (اختياري)</label><input id="si" type="url" value="${esc(x?.image_url||'')}" placeholder="https://..."></div><div class="field"><label>ملاحظات</label><textarea id="snote" rows="2">${esc(x?.notes||'')}</textarea></div><div class="row"><button onclick="saveStock('${x?.id||''}')">حفظ كل التعديلات</button><button class="secondary" onclick="closeModal()">إلغاء</button></div></div>`)}
-async function saveStock(id=''){let name=$('sn').value.trim();if(!name)return msg('اكتب اسم المنتج');let payload={name,category:$('sc').value,quantity:+$('sq').value,unit:$('su').value.trim()||'قطعة',minimum_quantity:+$('sm').value,status:$('ss').value,price:$('sp').value===''?null:+$('sp').value,expiry_date:$('se').value||null,image_url:$('si').value.trim()||null,preferred_store_ids:Array.from(document.querySelectorAll('#stockPreferredStores .preferred-store-check:checked')).map(o=>o.value),notes:$('snote').value.trim()||null};let q=id?sb.from('inventory_items').update(payload).eq('id',id).eq('household_id',household.id):sb.from('inventory_items').upsert({...payload,household_id:household.id},{onConflict:'household_id,name'});let {error}=await q;if(error)return msg(error.message);closeModal();await loadAll();msg(id?'تم تعديل المنتج':'تمت إضافة المنتج')}
+async function saveStock(id=''){let name=$('sn').value.trim();if(!name)return msg('اكتب اسم المنتج');const quantity=+$('sq').value,minimum=+$('sm').value;const selectedStatus=$('ss').value;const computedStatus=selectedStatus==='inactive'?'inactive':statusForQuantity({quantity,minimum_quantity:minimum});let payload={name,category:$('sc').value,quantity,unit:$('su').value.trim()||'قطعة',minimum_quantity:minimum,status:computedStatus,price:$('sp').value===''?null:+$('sp').value,expiry_date:$('se').value||null,image_url:$('si').value.trim()||null,preferred_store_ids:Array.from(document.querySelectorAll('#stockPreferredStores .preferred-store-check:checked')).map(o=>o.value),notes:$('snote').value.trim()||null};let q=id?sb.from('inventory_items').update(payload).eq('id',id).eq('household_id',household.id):sb.from('inventory_items').upsert({...payload,household_id:household.id},{onConflict:'household_id,name'});let {error}=await q;if(error)return msg(error.message);closeModal();await loadAll();msg(id?'تم تعديل المنتج':'تمت إضافة المنتج')}
 async function seedStockCatalog(){
  const catalog={
   'الفواكه والخضروات':[
