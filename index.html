@@ -708,22 +708,32 @@ function editMeal(k){let existing=meals.filter(x=>x.meal_date===k),existingByRec
 async function saveMeal(k){let checks=Array.from(document.querySelectorAll('.meal-recipe-check:checked')),selected=checks.map(x=>x.value),existing=meals.filter(x=>x.meal_date===k),existingByRecipe=new Map(existing.map(x=>[x.recipe_id,x])),rows=selected.map(recipe_id=>({recipe_id,servings:Math.max(1,Math.min(30,parseInt(document.querySelector(`.meal-serving-input[data-recipe="${recipe_id}"]`)?.value||'4',10)||4))}));if(!rows.length)return msg('اختر وجبة واحدة على الأقل');for(const row of rows){let saved=existingByRecipe.get(row.recipe_id);if(saved&&Number(saved.servings||4)!==row.servings){let {error}=await sb.from('meal_plans').update({servings:row.servings}).eq('id',saved.id).eq('household_id',household.id);if(error)return msg('تعذر تحديث عدد الأفراد: '+error.message)}}let additions=rows.filter(x=>!existingByRecipe.has(x.recipe_id)).map(x=>({household_id:household.id,meal_date:k,recipe_id:x.recipe_id,servings:x.servings}));if(additions.length){let {error}=await sb.from('meal_plans').insert(additions);if(error)return msg('تعذر حفظ الوجبات الجديدة: '+error.message)}closeModal();await loadAll();go('calendar');msg(`تم حفظ ${rows.length} وجبة`)}
 async function removeMeal(id,k){if(!confirm('هل تريد حذف هذه الوجبة من اليوم؟'))return;let {error}=await sb.from('meal_plans').delete().eq('id',id).eq('household_id',household.id);if(error)return msg('تعذر حذف الوجبة: '+error.message);await loadAll();editMeal(k);msg('تم حذف الوجبة')}
 
+
 function openRecipeIngredients(recipeId){
  const recipe=recipes.find(r=>String(r.id)===String(recipeId));if(!recipe)return msg('لم يتم العثور على الوصفة');
- const current=(recipe.recipe_ingredients||[]).map(x=>x.name).filter(Boolean).join('\n');
- modal(`<h3>مكونات وصفة: ${esc(recipe.name)}</h3><p class="muted">اكتب اسم كل مكوّن في سطر مستقل. لن نحدد كمية أو وحدة الآن.</p><div class="form"><div class="field"><label>المكونات</label><textarea id="recipeIngredientNames" rows="6" placeholder="أرز&#10;مكرونة شعرية">${esc(current)}</textarea></div><button onclick="saveRecipeIngredients('${recipe.id}')">حفظ المكونات</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>`);
+ const current=new Set((recipe.recipe_ingredients||[]).map(x=>String(x.name||'').trim().toLocaleLowerCase()));
+ const available=stock.filter(x=>x.name&&x.is_active!==false);
+ if(!available.length)return msg('لا توجد منتجات في المخزون لاختيار مكونات منها. أضف المنتجات للمخزون أولاً.');
+ const rows=available.map(item=>{
+  const checked=current.has(String(item.name).trim().toLocaleLowerCase());
+  return `<label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer"><input type="checkbox" class="recipe-stock-ingredient" value="${esc(item.id)}" ${checked?'checked':''} style="width:18px;height:18px;accent-color:var(--teal)"><span style="flex:1"><b>${esc(item.name)}</b><small class="muted" style="display:block">المتاح: ${esc(item.quantity??0)} ${esc(item.unit||'')}</small></span></label>`;
+ }).join('');
+ modal(`<h3>اختيار مكونات: ${esc(recipe.name)}</h3><p class="muted">اختر المكونات من المنتجات المسجلة في المخزون. سيتم نقل اسم المنتج ووحدته فقط؛ لن نحدد كمية الوصفة أو نخصم من المخزون.</p><div class="field"><label>منتجات المخزون</label><input id="recipeStockSearch" placeholder="ابحث في المخزون..." oninput="filterRecipeStockIngredients()" style="margin-bottom:9px"><div id="recipeStockIngredientList" style="max-height:330px;overflow:auto;padding:2px">${rows}</div></div><div class="row" style="margin-top:12px"><button onclick="saveRecipeIngredients('${recipe.id}')">حفظ المكونات المحددة</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>`);
+}
+function filterRecipeStockIngredients(){
+ const q=String($('recipeStockSearch')?.value||'').trim().toLocaleLowerCase();
+ document.querySelectorAll('#recipeStockIngredientList label').forEach(el=>{el.style.display=el.textContent.toLocaleLowerCase().includes(q)?'flex':'none';});
 }
 async function saveRecipeIngredients(recipeId){
  const recipe=recipes.find(r=>String(r.id)===String(recipeId));if(!recipe)return msg('لم يتم العثور على الوصفة');
- const names=Array.from(new Set($('recipeIngredientNames').value.split('\n').map(x=>x.trim()).filter(Boolean)));
- if(!names.length)return msg('اكتب اسم مكوّن واحد على الأقل');
- const existing=recipe.recipe_ingredients||[];
- const existingNames=new Set(existing.map(x=>String(x.name||'').trim().toLocaleLowerCase()));
- const toInsert=names.filter(n=>!existingNames.has(n.toLocaleLowerCase())).map(name=>({household_id:household.id,recipe_id:recipe.id,name,quantity:0,unit:'غير محدد'}));
- if(!toInsert.length){closeModal();return msg('المكونات موجودة بالفعل؛ لم تتم إضافة تكرارات');}
+ const selected=Array.from(document.querySelectorAll('.recipe-stock-ingredient:checked')).map(el=>stock.find(x=>String(x.id)===String(el.value))).filter(Boolean);
+ if(!selected.length)return msg('اختر مكونًا واحدًا على الأقل من المخزون');
+ const existingNames=new Set((recipe.recipe_ingredients||[]).map(x=>String(x.name||'').trim().toLocaleLowerCase()));
+ const toInsert=selected.filter(x=>!existingNames.has(String(x.name).trim().toLocaleLowerCase())).map(item=>({household_id:household.id,recipe_id:recipe.id,name:item.name,quantity:0,unit:item.unit||'غير محدد'}));
+ if(!toInsert.length){closeModal();return msg('المكونات المحددة موجودة بالفعل في الوصفة');}
  const {error}=await sb.from('recipe_ingredients').insert(toInsert);
  if(error)return msg('تعذر حفظ المكونات: '+error.message);
- closeModal();await loadAll();msg('تم حفظ أسماء المكونات دون تحديد كميات');
+ closeModal();await loadAll();msg('تم ربط المكونات المختارة من المخزون بالوصفة دون تحديد كميات');
 }
 
 function openRecipe(){modal(`<h3>إضافة أكلة</h3><div class="form"><div class="field"><label>اسم الأكلة</label><input id="rn" placeholder="اسم الأكلة"></div><div class="field"><label>المكونات: كل سطر الاسم, الكمية, الوحدة</label><textarea id="ri" rows="5" placeholder="أرز, 1, كيلو&#10;دجاج, 1, كيلو"></textarea></div><button onclick="saveRecipe()">حفظ الوصفة</button></div>`)}
