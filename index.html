@@ -216,7 +216,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:800px){.header-left-tools{gap:6px}.notification-bell{width:36px;height:36px}.notification-menu{left:auto;right:0;width:min(270px,85vw)}}
 @media(max-width:520px){.beitna-header{gap:7px}.header-left-tools{order:4;width:100%;justify-content:flex-start}.logout-button{order:5}.header-user{order:2}.brand-lockup{order:1}}
 \n
-.purchase-history-panel{margin-top:16px}.purchase-history-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.purchase-transaction{align-items:flex-start}.purchase-transaction small{display:block;margin-top:5px;color:var(--muted)}.purchase-transaction .item-actions{align-items:flex-end;flex-direction:column}#purchaseDashboard .shopping-kpi{min-width:0}.receipt-item{gap:12px}
+#purchaseDashboard .shopping-kpi{background:#f7fafc;border:1px solid #dce5eb}#purchaseDashboard .shopping-kpi span{color:#526575}#purchaseDashboard .shopping-kpi strong{color:#17324a}.purchase-history-panel{margin-top:16px}.purchase-history-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.purchase-transaction{align-items:flex-start}.purchase-transaction small{display:block;margin-top:5px;color:var(--muted)}.purchase-transaction .item-actions{align-items:flex-end;flex-direction:column}#purchaseDashboard .shopping-kpi{min-width:0}.receipt-item{gap:12px}
 </style>\n</head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button><button class="secondary" onclick="signUp()">إنشاء حساب</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -343,7 +343,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id);let sb, user, household, recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='';
+const $=id=>document.getElementById(id);let sb, user, household, recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
 const cfg=JSON.parse(localStorage.getItem('beitna_cloud_cfg')||'{}');document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -365,11 +365,12 @@ function moneyKnown(items){return items.reduce((n,x)=>n+(x.unit_price==null?0:Nu
 async function loadPurchaseHistory(){
  if(!household?.id)return;
  const [t,i]=await Promise.all([sb.from('purchase_transactions').select('*').eq('household_id',household.id).order('purchased_at',{ascending:false}),sb.from('purchase_transaction_items').select('*').eq('household_id',household.id).order('created_at',{ascending:false})]);
- if(t.error||i.error){msg('سجل المشتريات غير مهيأ بعد: '+(t.error?.message||i.error?.message));return;}
- purchaseTransactions=t.data||[];purchaseItems=i.data||[];renderPurchaseHistory();renderPurchaseReports();renderPurchaseDashboard();
+ if(t.error||i.error){purchaseHistoryLoadError=t.error?.message||i.error?.message||'تعذر تحميل سجل المشتريات';renderPurchaseHistory();renderPurchaseDashboard();msg('تعذر تحميل سجل المشتريات: '+purchaseHistoryLoadError);return;}
+ purchaseHistoryLoadError='';purchaseTransactions=t.data||[];purchaseItems=i.data||[];renderPurchaseHistory();renderPurchaseReports();renderPurchaseDashboard();
 }
 function renderPurchaseHistory(){
  const host=$('purchaseHistoryList');if(!host)return;
+ if(purchaseHistoryLoadError){host.innerHTML='<div class="empty">تعذر تحميل السجل من قاعدة البيانات: '+esc(purchaseHistoryLoadError)+'</div>';return;}
  const q=($('purchaseSearch')?.value||'').trim().toLowerCase(),from=$('purchaseFrom')?.value||'',to=$('purchaseTo')?.value||'';
  const itemsByTx=new Map();purchaseItems.forEach(x=>{const k=String(x.transaction_id);if(!itemsByTx.has(k))itemsByTx.set(k,[]);itemsByTx.get(k).push(x)});
  let txs=purchaseTransactions.filter(t=>{const d=String(t.purchased_at||'').slice(0,10),its=itemsByTx.get(String(t.id))||[];return (!from||d>=from)&&(!to||d<=to)&&(!q||its.some(x=>String(x.product_name||'').toLowerCase().includes(q)||String(x.store_name||'').toLowerCase().includes(q)))});
@@ -388,7 +389,7 @@ function renderPurchaseReports(){
  if($('reportPurchaseStores'))$('reportPurchaseStores').innerHTML=Object.entries(storesAgg).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="item"><strong>${esc(n)}</strong><b>${v.toFixed(2)} ر.س</b></div>`).join('')||'<div class="empty">لا توجد بيانات مشتريات بعد</div>';
  if($('reportTopProducts'))$('reportTopProducts').innerHTML=Object.entries(productsAgg).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,v])=>`<div class="item"><strong>${esc(n)}</strong><b>${v}</b></div>`).join('')||'<div class="empty">لا توجد بيانات مشتريات بعد</div>';
 }
-function renderPurchaseDashboard(){const today=dateKey(new Date()),todayTx=purchaseTransactions.filter(t=>String(t.purchased_at||'').slice(0,10)===today),todayIds=new Set(todayTx.map(t=>String(t.id))),todayItems=purchaseItems.filter(x=>todayIds.has(String(x.transaction_id)));const host=$('purchaseDashboard');if(host)host.innerHTML=`<div class="shopping-kpi"><span>مشتريات اليوم</span><strong>${moneyKnown(todayItems).toFixed(2)} ر.س</strong></div><div class="shopping-kpi"><span>عدد الأصناف اليوم</span><strong>${todayItems.length}</strong></div><div class="shopping-kpi"><span>آخر عملية</span><strong>${purchaseTransactions[0]?new Date(purchaseTransactions[0].purchased_at).toLocaleDateString('ar-SA'):'—'}</strong></div>`;}
+function renderPurchaseDashboard(){const today=dateKey(new Date()),todayTx=purchaseTransactions.filter(t=>String(t.purchased_at||'').slice(0,10)===today),todayIds=new Set(todayTx.map(t=>String(t.id))),todayItems=purchaseItems.filter(x=>todayIds.has(String(x.transaction_id)));const host=$('purchaseDashboard');if(host&&purchaseHistoryLoadError){host.innerHTML='<div class="empty">تعذر تحميل سجل المشتريات: '+esc(purchaseHistoryLoadError)+'</div>';return;}if(host)host.innerHTML=`<div class="shopping-kpi"><span>مشتريات اليوم</span><strong>${moneyKnown(todayItems).toFixed(2)} ر.س</strong></div><div class="shopping-kpi"><span>عدد الأصناف اليوم</span><strong>${todayItems.length}</strong></div><div class="shopping-kpi"><span>آخر عملية</span><strong>${purchaseTransactions[0]?new Date(purchaseTransactions[0].purchased_at).toLocaleDateString('ar-SA'):'—'}</strong></div>`;}
 
 function renderDashboardShopping(){
  const host=$('dashShopping');
@@ -594,7 +595,7 @@ async function loadAll(){
  recipes=r.data||[];stock=s.data||[];buys=b.data||[];meals=m.data||[];
  await syncInventoryStatuses();
  activities=a.error?[]:(a.data||[]);expenses=e.error?[]:(e.data||[]);
- shoppingLists=l.error?[]:(l.data||[]);stores=t.error?[]:(t.data||[]);purchaseTransactions=pt.error?[]:(pt.data||[]);purchaseItems=pi.error?[]:(pi.data||[]);if(pt.error||pi.error)console.warn('Purchase history tables are not ready:',pt.error?.message||pi.error?.message);
+ shoppingLists=l.error?[]:(l.data||[]);stores=t.error?[]:(t.data||[]);purchaseHistoryLoadError=pt.error?.message||pi.error?.message||'';purchaseTransactions=pt.error?[]:(pt.data||[]);purchaseItems=pi.error?[]:(pi.data||[]);if(purchaseHistoryLoadError)console.warn('Purchase history tables are not ready:',purchaseHistoryLoadError);
  await syncLowStockToShopping();
  await assignDefaultStoresToShoppingItems();
  if(!stock.length){
