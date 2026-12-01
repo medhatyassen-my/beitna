@@ -286,6 +286,14 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <button class="stat stat-shopping" type="button" onclick="document.querySelector('[data-tab=shopping]').click()" aria-label="عرض الأصناف المضافة للمشتريات"><span>أُضيفت للمشتريات</span><b id="sAutoBuy">0</b><i>🛒</i></button>
 </div>
 <div class="stock-sync-banner" id="stockSyncBanner"><b>🛒 مزامنة ذكية للمشتريات</b><span id="stockSyncText">أي منتج قارب على النفاد أو نفد سيُضاف تلقائيًا لقائمة المشتريات دون تكرار.</span><i>✓</i></div>
+  <div class="quick-tiles">
+   <button onclick="document.querySelector('[data-tab=expenses]').click()"><i>⚙</i><b>مصروفات الشهر</b><small id="dashExpense">إدارة مصروفات البيت</small></button>
+   <button onclick="document.querySelector('[data-tab=calendar]').click()"><i>♨</i><b>خطة الوجبات</b><small id="dashMeals">تقويم الغداء</small></button>
+   <button onclick="document.querySelector('[data-tab=recipes]').click()"><i>♡</i><b>الوصفات</b><small id="dashRecipes">وصفات العائلة</small></button>
+   <button onclick="document.querySelector('[data-tab=inventory]').click()"><i>▥</i><b>تقرير المخزون</b><small>تحليل ونظرة عامة</small></button>
+   <button onclick="document.querySelector('[data-tab=activity]').click()"><i>♟</i><b>نشاط الأسرة</b><small>آخر العمليات</small></button>
+  </div>
+
 <div class="dashboard-main">
  <div class="dashboard-center">
   <div class="panel category-panel"><div class="head"><h2>أقسام المخزون</h2><button class="secondary small" onclick="openCategoryManager()">✎ تعديل الأقسام</button></div><div class="category-grid" id="dashboardCategories"></div></div>
@@ -295,13 +303,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
    <div class="panel dash-card"><div class="head"><h2>مواعيد الصلاحية ▤</h2></div><div id="dashExpiry" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=inventory]').click()">عرض الكل</button></div>
    <div class="panel dash-card purchase-home-panel"><div class="head"><h2>ملخص سجل المشتريات</h2><button class="secondary small" onclick="go('shopping')">عرض السجل</button></div><p class="subtle">إنفاق البيت وآخر عمليات الشراء</p><div id="purchaseDashboard" class="shopping-dashboard-grid"><div class="empty">يتم تحميل الملخص...</div></div><div id="purchaseHomeRecent" class="purchase-home-recent"></div></div>
   </div>
-  <div class="quick-tiles">
-   <button onclick="document.querySelector('[data-tab=expenses]').click()"><i>⚙</i><b>مصروفات الشهر</b><small id="dashExpense">إدارة مصروفات البيت</small></button>
-   <button onclick="document.querySelector('[data-tab=calendar]').click()"><i>♨</i><b>خطة الوجبات</b><small id="dashMeals">تقويم الغداء</small></button>
-   <button onclick="document.querySelector('[data-tab=recipes]').click()"><i>♡</i><b>الوصفات</b><small id="dashRecipes">وصفات العائلة</small></button>
-   <button onclick="document.querySelector('[data-tab=inventory]').click()"><i>▥</i><b>تقرير المخزون</b><small>تحليل ونظرة عامة</small></button>
-   <button onclick="document.querySelector('[data-tab=activity]').click()"><i>♟</i><b>نشاط الأسرة</b><small>آخر العمليات</small></button>
-  </div>
+
   <div class="dashboard-bottom">
    <div class="panel"><div class="head"><h2>ملاحظات الأسرة</h2><button class="secondary small" onclick="addFamilyNote()">＋</button></div><div id="familyNotes" class="dash-list"><div class="empty">أضف ملاحظة للأسرة</div></div></div>
    <div class="panel"><div class="head"><h2>ملخص الشهر</h2><span class="tag" id="monthSummaryLabel"></span></div><div class="summary-content"><div class="summary-numbers" id="monthSummary"></div><div class="donut"><span id="expenseTotal">0<br>ر.س</span></div></div></div>
