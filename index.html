@@ -257,6 +257,30 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 #shopping .shopping-dashboard{margin-bottom:18px}
 #shopping .shopping-budget{margin-top:18px}
 </style>
+
+<style>
+/* Purchase dashboard KPI cards - approved Beitna visual language */
+.shopping-dashboard{background:linear-gradient(135deg,#f4f8ff 0%,#f8fbff 52%,#f4faf8 100%)!important;border:1px solid #e3ebf4!important;border-radius:22px!important;padding:22px!important;color:#17324d!important;box-shadow:0 10px 28px rgba(34,67,96,.08)!important}
+.shopping-dashboard-head h2{color:#17324d!important;font-size:20px!important}
+.shopping-dashboard-head p{color:#71839a!important}
+.shopping-live-label{color:#267b69!important;background:#e8f7f1!important;border:1px solid #ccebdd!important;font-weight:700}
+.shopping-dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.shopping-kpi{min-height:122px;padding:17px 18px!important;border:1px solid #e2eaf3!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#f8fbff)!important;box-shadow:0 5px 16px rgba(34,67,96,.045)!important}
+.shopping-kpi span{color:#60758d!important;font-size:12px!important;font-weight:650}
+.shopping-kpi strong{color:#173d65!important;font-size:30px!important;margin:9px 0!important}
+.shopping-kpi small{color:#8192a6!important;font-size:11px!important}
+.shopping-kpi:nth-child(1){background:linear-gradient(145deg,#fff8ee,#fff)!important;border-color:#f4e4cc!important}
+.shopping-kpi:nth-child(2){background:linear-gradient(145deg,#edf9f5,#fff)!important;border-color:#d5eee4!important}
+.shopping-kpi:nth-child(3){background:linear-gradient(145deg,#eff5ff,#fff)!important;border-color:#dce8fb!important}
+.shopping-kpi:nth-child(4){background:linear-gradient(145deg,#f2f0ff,#fff)!important;border-color:#e4defb!important}
+.shopping-kpi:nth-child(5){background:linear-gradient(145deg,#fff1f1,#fff)!important;border-color:#f5dddd!important}
+.shopping-kpi:nth-child(6){background:linear-gradient(145deg,#eff8fb,#fff)!important;border-color:#d8eaf0!important}
+.shopping-kpi.estimate strong{font-size:27px!important}
+@media(max-width:900px){.shopping-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){.shopping-dashboard{padding:15px!important}.shopping-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.shopping-kpi{min-height:108px;padding:12px!important}.shopping-kpi strong{font-size:24px!important}.shopping-dashboard-head h2{font-size:17px!important}}
+@media(max-width:360px){.shopping-dashboard-grid{grid-template-columns:1fr!important}}
+</style>
+
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button><button class="secondary" onclick="signUp()">إنشاء حساب</button></div><div id="authMsg" class="muted"></div></div></div></div>
