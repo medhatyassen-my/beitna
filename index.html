@@ -429,12 +429,20 @@ async function openFamilySettings(){
 function showInvite(){modal(`<h3>دعوة شريكك للبيت</h3><p>أرسل هذا الرمز للطرف الآخر بعد إنشاء حسابه:</p><div class="note" style="font-size:22px;text-align:center;letter-spacing:3px">${esc(household.invite_code)}</div><div class="row" style="margin-top:12px"><button onclick="navigator.clipboard.writeText('${esc(household.invite_code)}').then(()=>msg('تم نسخ الرمز'))">نسخ الرمز</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`)}
 function stockState(x){
  const status=String(x?.status||'auto').toLowerCase();
+ const quantity=Number(x?.quantity||0);
+ const minimum=Number(x?.minimum_quantity||0);
  if(status==='inactive')return 'inactive';
- if(status==='out'||Number(x?.quantity)===0)return 'out';
- if(status==='low')return 'low';
+ // Quantity is authoritative after receipt: a stale saved "out" flag
+ // must not keep an item marked as out when stock has been replenished.
+ if(quantity<=0)return 'out';
  if(status==='buying')return 'buying';
+ if(status==='low')return 'low';
  if(status==='available')return 'available';
- if(Number(x?.minimum_quantity)>0&&Number(x?.quantity)<=Number(x?.minimum_quantity))return 'low';
+ // Treat a previous explicit "out" value as automatic once quantity is positive.
+ if(status==='out'||status==='auto'||!x?.status){
+  return minimum>0&&quantity<=minimum?'low':'available';
+ }
+ if(minimum>0&&quantity<=minimum)return 'low';
  return 'available';
 }
 function needsShopping(x){const state=stockState(x);return state==='low'||state==='out'}
