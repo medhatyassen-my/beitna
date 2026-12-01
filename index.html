@@ -468,7 +468,10 @@ function renderDashboardExtras(){
 
  if($('stockSyncText'))$('stockSyncText').textContent=shoppingSyncError||`تمت مزامنة ${buys.filter(x=>x.source==='stock'&&!['received','cancelled'].includes(x.status)).length} صنف من المخزون مع قائمة المشتريات.`;
  if($('dashBuyCount'))$('dashBuyCount').textContent=buys.filter(x=>!['received','cancelled'].includes(x.status)).length+' عناصر';
- if($('dashMeals'))$('dashMeals').textContent=meals.length+' وجبات';
+ const todayKey=dateKey(new Date()),currentMonthKey=monthKey(new Date());
+ const futureMeals=meals.filter(x=>x.meal_date&&x.meal_date>todayKey);
+ const plannedFutureDaysThisMonth=new Set(futureMeals.filter(x=>x.meal_date.startsWith(currentMonthKey)).map(x=>x.meal_date)).size;
+ if($('dashMeals'))$('dashMeals').textContent=futureMeals.length+' وجبات مستقبلية · '+plannedFutureDaysThisMonth+' أيام مخططة هذا الشهر';
  if($('dashRecipes'))$('dashRecipes').textContent=recipes.length+' وصفة';
  ['calendarDashMeals','recipesDashMeals'].forEach(id=>{if($(id))$(id).textContent=meals.length+' وجبات'});
  ['calendarDashRecipes','recipesDashRecipes'].forEach(id=>{if($(id))$(id).textContent=recipes.length+' وصفة'});
