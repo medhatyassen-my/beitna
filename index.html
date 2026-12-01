@@ -115,6 +115,18 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:900px){.shopping-dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.shopping-dashboard{padding:15px}.shopping-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shopping-kpi{padding:11px}.shopping-kpi strong{font-size:23px}.shopping-dashboard-head h2{font-size:16px}}
 
+
+.manage-modal{max-height:75vh;overflow:auto}
+.manage-section{border:1px solid var(--border,#e5eaf1);border-radius:14px;padding:12px;margin-top:14px}
+.manage-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.manage-section-head strong,.manage-section-head small{display:block}
+.manage-section-head small{font-size:12px;color:var(--muted,#718096);margin-top:4px}
+.manage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-top:1px solid var(--border,#e5eaf1)}
+.manage-row strong,.manage-row small{display:block}
+.manage-row small{font-size:11px;color:var(--muted,#718096);margin-top:3px}
+.manage-actions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:560px){.manage-section-head{align-items:flex-start;flex-direction:column}.manage-row{align-items:flex-start}.manage-actions{flex-shrink:0}}
+
 </style>
 <style>
 /* Beitna refined blue header and settings styling */
@@ -288,7 +300,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <div class="shopping-kpi purchased"><span>تم شراؤه</span><strong id="buyDashPurchased">0</strong><small>بانتظار إنهاء التسوق</small></div>
  <div class="shopping-kpi deferred"><span>مؤجل</span><strong id="buyDashDeferred">0</strong><small>أصناف مؤجلة</small></div>
  <div class="shopping-kpi estimate"><span>التقدير الإجمالي</span><strong id="buyDashEstimate">0.00 ر.س</strong><small>حسب الأسعار المسجلة</small></div>
-</div></div><div class="panel"><div class="head"><div><h2>قائمة المشتريات</h2><p class="muted">تظهر اقتراحات المنتجات التي وصلت لحد التنبيه؛ اختر بنفسك ما تريد إضافته، ويمكنك شراء أي منتج يدويًا</p></div><button onclick="openBuy()">＋ إضافة منتج يدويًا</button></div><div class="catalog-banner"><div><strong>قوائم ومتاجر المشتريات</strong><p>أنشئ قوائم منفصلة مثل السوبرماركت والخضار والصيدلية، واربط كل مشترياتك بالمتجر المناسب.</p></div><div class="row"><button class="secondary" onclick="openShoppingList()">＋ قائمة جديدة</button><button class="secondary" onclick="openStore()">＋ إضافة متجر</button></div></div><div class="shopping-actions"><button class="secondary" onclick="openOffer()">🏷️ إضافة عرض يدوي</button><button class="secondary" onclick="openShoppingList()">＋ قائمة جديدة</button><button class="primary" onclick="finishShopping()">إنهاء التسوق</button></div><div id="storeTabs" class="store-tabs"></div><div class="store-trip-bar"><button id="tripModeBtn" class="secondary" onclick="toggleShoppingTrip()">🛒 وضع رايح المتجر</button><span id="storeSummary" class="muted"></span></div><div class="section-tools"><select id="shoppingListSelect" onchange="render()"><option value="all">كل القوائم</option></select><select id="shoppingStoreSelect" onchange="render()"><option value="all">كل المتاجر</option></select><input id="buySearch" placeholder="ابحث في المشتريات..." oninput="render()"><select id="buyFilter" onchange="render()"><option value="all">كل المشتريات</option><option value="needed">مطلوب شراؤه</option><option value="received">تم الاستلام</option><option value="deferred">مؤجل</option><option value="الورقيات">الورقيات</option><option value="المنظفات">المنظفات</option><option value="المواد الغذائية">المواد الغذائية</option><option value="الثلاجة والفريزر">الثلاجة والفريزر</option><option value="العناية الشخصية">العناية الشخصية</option><option value="مستلزمات المنزل">مستلزمات المنزل</option><option value="المشروبات">المشروبات</option><option value="أخرى">أخرى</option></select></div><div id="buyList" class="list"></div><div id="shoppingBudget" class="shopping-budget"></div></div></section>
+</div></div><div class="panel"><div class="head"><div><h2>قائمة المشتريات</h2><p class="muted">تظهر اقتراحات المنتجات التي وصلت لحد التنبيه؛ اختر بنفسك ما تريد إضافته، ويمكنك شراء أي منتج يدويًا</p></div><button onclick="openBuy()">＋ إضافة منتج يدويًا</button></div><div class="catalog-banner"><div><strong>إدارة المتاجر والقوائم</strong><p>إدارة المتاجر والقوائم الأسبوعية والشهرية والعاجلة من مكان واحد.</p></div><div class="row"><button class="secondary" onclick="openShoppingManagement()">⚙️ إدارة المتاجر والقوائم</button></div></div><div class="shopping-actions"><button class="secondary" onclick="openOffer()">🏷️ إضافة عرض يدوي</button><button class="primary" onclick="finishShopping()">إنهاء التسوق</button></div><div id="storeTabs" class="store-tabs"></div><div class="store-trip-bar"><button id="tripModeBtn" class="secondary" onclick="toggleShoppingTrip()">🛒 وضع رايح المتجر</button><span id="storeSummary" class="muted"></span></div><div class="section-tools"><select id="shoppingListSelect" onchange="render()"><option value="all">كل القوائم</option></select><select id="shoppingStoreSelect" onchange="render()"><option value="all">كل المتاجر</option></select><input id="buySearch" placeholder="ابحث في المشتريات..." oninput="render()"><select id="buyFilter" onchange="render()"><option value="all">كل المشتريات</option><option value="needed">مطلوب شراؤه</option><option value="received">تم الاستلام</option><option value="deferred">مؤجل</option><option value="الورقيات">الورقيات</option><option value="المنظفات">المنظفات</option><option value="المواد الغذائية">المواد الغذائية</option><option value="الثلاجة والفريزر">الثلاجة والفريزر</option><option value="العناية الشخصية">العناية الشخصية</option><option value="مستلزمات المنزل">مستلزمات المنزل</option><option value="المشروبات">المشروبات</option><option value="أخرى">أخرى</option></select></div><div id="buyList" class="list"></div><div id="shoppingBudget" class="shopping-budget"></div></div></section>
 <section id="expenses" class="page"><div class="panel"><div class="head"><div><h2>مصروفات البيت</h2><p class="muted">سجل المصروفات وتابع إجمالي الإنفاق</p></div><button onclick="openExpense()">＋ إضافة مصروف</button></div><div class="stats"><div class="stat"><span>إجمالي الشهر</span><b id="expenseMonthTotal">0</b></div><div class="stat"><span>عدد العمليات</span><b id="expenseCount">0</b></div></div><div id="expenseList" class="list"></div></div></section>
 <section id="activity" class="page"><div class="panel">
 <div class="head"><div><h2>سجل نشاط البيت</h2><p class="muted">كل تغيير مسجل باسم صاحبه وتاريخه ووقته</p></div><span class="tag">مشترك بين أفراد البيت</span></div>
@@ -584,6 +596,24 @@ async function seedStockCatalog(){
  }
  await loadAll();
  msg(`تمت إضافة ${added} منتجًا جديدًا موزعًا على أقسامه الصحيحة. الكمية لكل منتج 2 ووحدة القياس مناسبة، وحد التنبيه 1؛ والحالة متوفر.`);
+}
+async function openShoppingManagement(){
+ const presets=['أسبوعية','شهرية','عاجلة'];
+ const missing=presets.filter(n=>!shoppingLists.some(x=>String(x.name||'').trim()===n));
+ if(missing.length){
+  const rows=missing.map(name=>({household_id:household.id,name}));
+  const {error}=await sb.from('shopping_lists').insert(rows);
+  if(error)return msg('تعذر تجهيز القوائم المتفق عليها: '+error.message);
+  await loadAll();
+ }
+ renderShoppingManagement();
+}
+function renderShoppingManagement(){
+ const listHtml=shoppingLists.map(x=>`<div class="manage-row"><div><strong>${esc(x.name)}</strong><small>قائمة مشتريات</small></div><div class="manage-actions"><button class="secondary small" onclick="openShoppingList('${x.id}')">تعديل</button><button class="danger small" onclick="deleteShoppingList('${x.id}').then(renderShoppingManagement)">حذف</button></div></div>`).join('')||'<p class="muted">لا توجد قوائم بعد.</p>';
+ const storeHtml=stores.map(x=>`<div class="manage-row"><div><strong>${esc(x.icon||'🏪')} ${esc(x.name)}</strong><small>${esc(x.store_type||'متجر')}</small></div><div class="manage-actions"><button class="secondary small" onclick="openStore('${x.id}')">تعديل</button><button class="danger small" onclick="deleteStore('${x.id}').then(renderShoppingManagement)">حذف</button></div></div>`).join('')||'<p class="muted">لا توجد متاجر بعد.</p>';
+ modal(`<div class="manage-modal"><div class="head"><div><h3>إدارة المتاجر والقوائم</h3><p class="muted">كل الإعدادات في مكان واحد</p></div><button class="secondary small" onclick="closeModal()">إغلاق</button></div>
+ <div class="manage-section"><div class="manage-section-head"><div><strong>قوائم المشتريات</strong><small>القوائم المتفق عليها: أسبوعية، شهرية، عاجلة</small></div><button onclick="openShoppingList()">＋ إضافة قائمة</button></div>${listHtml}</div>
+ <div class="manage-section"><div class="manage-section-head"><div><strong>المتاجر</strong><small>أضف المتاجر المعتادة واربط المنتجات بها</small></div><button onclick="openStore()">＋ إضافة متجر</button></div>${storeHtml}</div></div>`);
 }
 async function openShoppingList(id=''){let x=shoppingLists.find(v=>v.id===id);modal(`<h3>${x?'تعديل القائمة':'إنشاء قائمة مشتريات'}</h3><div class="form"><div class="field"><label>اسم القائمة</label><input id="slName" value="${esc(x?.name||'')}" placeholder="مثال: السوبرماركت / الخضار / الصيدلية"></div><div class="row"><button onclick="saveShoppingList('${id}')">حفظ</button><button class="secondary" onclick="closeModal()">إلغاء</button>${x?`<button class="danger" onclick="deleteShoppingList('${id}')">حذف القائمة</button>`:''}</div></div>`)}
 async function saveShoppingList(id=''){let name=$('slName').value.trim();if(!name)return msg('اكتب اسم القائمة');let q=id?sb.from('shopping_lists').update({name}).eq('id',id):sb.from('shopping_lists').insert({household_id:household.id,name});let {error}=await q;if(error)return msg(error.message);closeModal();await loadAll();msg('تم حفظ القائمة')}
