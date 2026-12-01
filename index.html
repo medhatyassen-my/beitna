@@ -127,6 +127,11 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 .manage-actions{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:560px){.manage-section-head{align-items:flex-start;flex-direction:column}.manage-row{align-items:flex-start}.manage-actions{flex-shrink:0}}
 
+
+.buy-store-inline{display:flex;align-items:center;gap:7px;margin:5px 0 7px;flex-wrap:wrap}
+.buy-store-inline label{font-size:12px;color:var(--muted,#718096)}
+.buy-store-inline select{max-width:210px;min-width:145px;border:1px solid var(--border,#dbe3ea);border-radius:9px;padding:6px 9px;background:var(--surface,#fff);color:var(--text,#243746);font:inherit;font-size:12px}
+
 </style>
 <style>
 /* Beitna refined blue header and settings styling */
@@ -458,7 +463,7 @@ async function syncLowStockToShopping(){
   const normalizedName=String(x.name||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
   if(activeIds.has(String(x.id))||activeNames.has(normalizedName))continue;
   const preferred=x.preferred_store_ids||(x.preferred_store_id?[x.preferred_store_id]:[]);
-  rows.push({household_id:household.id,name:x.name,quantity:1,unit:x.unit||'وحدة',store_id:preferred.length===1?preferred[0]:null,inventory_item_id:x.id,source:'stock',status:'needed'});
+  rows.push({household_id:household.id,name:x.name,quantity:1,unit:x.unit||'وحدة',store_id:preferred.length?preferred[0]:null,inventory_item_id:x.id,source:'stock',status:'needed'});
  }
  if(!rows.length)return duplicateIds.length;
  const {data,error}=await sb.from('shopping_items').insert(rows).select('*');
@@ -470,6 +475,26 @@ async function syncLowStockToShopping(){
  shoppingSyncError='';
  if(data?.length)buys=[...buys,...data];
  return (data?.length||0)+duplicateIds.length;
+}
+async function assignDefaultStoresToShoppingItems(){
+ const inventoryById=new Map(stock.map(x=>[String(x.id),x]));
+ const candidates=buys.filter(b=>b.source==='stock'&&!b.store_id&&b.inventory_item_id&&!['received','cancelled'].includes(String(b.status||'needed').toLowerCase()));
+ for(const b of candidates){
+  const inv=inventoryById.get(String(b.inventory_item_id));
+  const preferred=inv?.preferred_store_ids||(inv?.preferred_store_id?[inv.preferred_store_id]:[]);
+  if(!preferred.length)continue;
+  const {error}=await sb.from('shopping_items').update({store_id:preferred[0]}).eq('id',b.id).eq('household_id',household.id);
+  if(!error)b.store_id=preferred[0];
+  else console.warn('Could not assign default shopping store:',error.message);
+ }
+}
+async function changeBuyStore(id,storeId){
+ const item=buys.find(x=>x.id===id);if(!item)return;
+ const {error}=await sb.from('shopping_items').update({store_id:storeId||null}).eq('id',id).eq('household_id',household.id);
+ if(error)return msg('تعذر تغيير المتجر: '+error.message);
+ item.store_id=storeId||null;
+ renderShoppingFeature();
+ msg(storeId?'تم نقل المنتج للمتجر المختار':'تم وضع المنتج بدون متجر');
 }
 async function loadAll(){
  if(!household?.id){msg('لم يتم تحديد البيت المرتبط بالحساب');return}
@@ -498,6 +523,7 @@ async function loadAll(){
  activities=a.error?[]:(a.data||[]);expenses=e.error?[]:(e.data||[]);
  shoppingLists=l.error?[]:(l.data||[]);stores=t.error?[]:(t.data||[]);
  await syncLowStockToShopping();
+ await assignDefaultStoresToShoppingItems();
  if(!stock.length){
   const visible=allStock.data||[];
   const groups={};
@@ -623,8 +649,8 @@ async function saveStore(id=''){let name=$('storeName').value.trim();if(!name)re
 async function deleteStore(id){if(!confirm('حذف هذا المتجر؟'))return;let {error}=await sb.from('shopping_stores').delete().eq('id',id);if(error)return msg(error.message);closeModal();await loadAll()}
 function openBuy(){let opts='<option value="">منتج جديد / اكتب الاسم</option>'+stock.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(categoryFor(x))}</option>`).join('');modal(`<h3>إضافة يدوية للمشتريات</h3><div class="form"><div class="field"><label>اختر منتجًا من المخزون (اختياري)</label><select id="bStock" onchange="selectBuyStock()">${opts}</select></div><div class="field"><label>اسم المنتج</label><input id="bn" placeholder="اسم المنتج"></div><div class="row"><div class="field"><label>الكمية المطلوبة</label><input id="bq" type="number" min="0.1" value="1"></div><div class="field"><label>الوحدة</label><input id="bu" placeholder="كيلو/لتر/قطعة"></div></div><div class="field"><label>المتجر المعتاد</label><select id="bStore"><option value="">بدون متجر</option>${stores.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}</select></div><div class="field"><label>السعر المعتاد للوحدة (ر.س)</label><input id="bPrice" type="number" min="0" step="0.01" placeholder="اختياري"></div><div class="field"><label>سعر العرض (اختياري)</label><input id="bOfferPrice" type="number" min="0" step="0.01" placeholder="اتركه فارغًا إن لم يوجد عرض"></div><button onclick="saveBuy()">إضافة إلى المشتريات</button></div>`)}
 function selectBuyStock(){let x=stock.find(v=>v.id===$('bStock').value);if(x){$('bn').value=x.name;$('bu').value=x.unit||'قطعة'}}
-async function addStockToShopping(id){let x=stock.find(v=>v.id===id);if(!x)return;let key=String(x.name||'').trim().toLocaleLowerCase().replace(/\\s+/g,' ');let exists=buys.some(b=>!['received','cancelled'].includes(String(b.status||'needed').toLowerCase())&&(String(b.inventory_item_id||'')===String(id)||String(b.name||'').trim().toLocaleLowerCase().replace(/\\s+/g,' ')===key));if(exists)return msg('المنتج موجود بالفعل في قائمة مشتريات نشطة');let listId=$('shoppingListSelect')?.value;let usualStores=x.preferred_store_ids|| (x.preferred_store_id?[x.preferred_store_id]:[]);let storeId=usualStores.length===1?usualStores[0]:(($('shoppingStoreSelect')?.value||'all')!=='all'?$('shoppingStoreSelect').value:null);let {error}=await sb.from('shopping_items').insert({household_id:household.id,name:x.name,quantity:1,unit:x.unit||'وحدة',list_id:listId&&listId!=='all'?listId:null,store_id:storeId,inventory_item_id:x.id,source:'stock',status:'needed'});if(error)return msg(error.message);await loadAll();go('shopping');msg('تمت إضافة المنتج لقائمة المشتريات')}
-async function saveBuy(){let name=$('bn').value.trim();if(!name)return msg('اكتب اسم المنتج');let stockId=$('bStock')?.value||null;let exists=buys.some(b=>String(b.name).trim().toLowerCase()===name.toLowerCase()&&b.status!=='received'&&b.status!=='cancelled');if(exists)return msg('المنتج موجود بالفعل في قائمة مشتريات نشطة');let listId=$('shoppingListSelect')?.value,storeId=$('bStore')?.value||null;let unitPrice=$('bPrice')?.value===''?null:Number($('bPrice')?.value);let {error}=await sb.from('shopping_items').insert({household_id:household.id,name,quantity:+$('bq').value,unit:$('bu').value||'وحدة',list_id:listId&&listId!=='all'?listId:null,store_id:storeId,unit_price:unitPrice,offer_price:$('bOfferPrice')?.value===''?null:Number($('bOfferPrice')?.value),inventory_item_id:stockId||null,source:stockId?'stock':'manual',status:'needed'});if(error)return msg(error.message);if(stockId&&storeId){await sb.from('inventory_items').update({preferred_store_id:storeId}).eq('id',stockId).eq('household_id',household.id)}closeModal();await loadAll();go('shopping');msg('تمت الإضافة للمشتريات')}
+async function addStockToShopping(id){let x=stock.find(v=>v.id===id);if(!x)return;let key=String(x.name||'').trim().toLocaleLowerCase().replace(/\\s+/g,' ');let exists=buys.some(b=>!['received','cancelled'].includes(String(b.status||'needed').toLowerCase())&&(String(b.inventory_item_id||'')===String(id)||String(b.name||'').trim().toLocaleLowerCase().replace(/\\s+/g,' ')===key));if(exists)return msg('المنتج موجود بالفعل في قائمة مشتريات نشطة');let listId=$('shoppingListSelect')?.value;let usualStores=x.preferred_store_ids|| (x.preferred_store_id?[x.preferred_store_id]:[]);let storeId=usualStores.length?usualStores[0]:(($('shoppingStoreSelect')?.value||'all')!=='all'?$('shoppingStoreSelect').value:null);let {error}=await sb.from('shopping_items').insert({household_id:household.id,name:x.name,quantity:1,unit:x.unit||'وحدة',list_id:listId&&listId!=='all'?listId:null,store_id:storeId,inventory_item_id:x.id,source:'stock',status:'needed'});if(error)return msg(error.message);await loadAll();go('shopping');msg('تمت إضافة المنتج لقائمة المشتريات')}
+async function saveBuy(){let name=$('bn').value.trim();if(!name)return msg('اكتب اسم المنتج');let stockId=$('bStock')?.value||null;let exists=buys.some(b=>String(b.name).trim().toLowerCase()===name.toLowerCase()&&b.status!=='received'&&b.status!=='cancelled');if(exists)return msg('المنتج موجود بالفعل في قائمة مشتريات نشطة');let listId=$('shoppingListSelect')?.value,storeId=$('bStore')?.value||null;let unitPrice=$('bPrice')?.value===''?null:Number($('bPrice')?.value);let {error}=await sb.from('shopping_items').insert({household_id:household.id,name,quantity:+$('bq').value,unit:$('bu').value||'وحدة',list_id:listId&&listId!=='all'?listId:null,store_id:storeId,unit_price:unitPrice,offer_price:$('bOfferPrice')?.value===''?null:Number($('bOfferPrice')?.value),inventory_item_id:stockId||null,source:stockId?'stock':'manual',status:'needed'});if(error)return msg(error.message);closeModal();await loadAll();go('shopping');msg('تمت الإضافة للمشتريات')}
 function editBuy(id){let x=buys.find(v=>v.id===id);if(!x)return;modal(`<h3>تعديل عنصر المشتريات</h3><div class="form"><div class="field"><label>اسم المنتج</label><input id="ebName" value="${esc(x.name)}"></div><div class="row"><div class="field"><label>الكمية</label><input id="ebQty" type="number" min="0.1" value="${x.quantity||1}"></div><div class="field"><label>الوحدة</label><input id="ebUnit" value="${esc(x.unit||'وحدة')}"></div></div><div class="field"><label>القائمة</label><select id="ebList"><option value="">بدون قائمة</option>${shoppingLists.map(z=>`<option value="${z.id}" ${x.list_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><div class="field"><label>المتجر</label><select id="ebStore"><option value="">بدون متجر</option>${stores.map(z=>`<option value="${z.id}" ${x.store_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><div class="field"><label>السعر المعتاد للوحدة (ر.س)</label><input id="ebPrice" type="number" min="0" step="0.01" value="${x.unit_price??''}"></div><div class="field"><label>سعر العرض (اختياري)</label><input id="ebOfferPrice" type="number" min="0" step="0.01" value="${x.offer_price??''}"></div><div class="row"><button onclick="saveBuyEdit('${id}')">حفظ</button><button class="secondary" onclick="closeModal()">إلغاء</button></div></div>`)}
 async function saveBuyEdit(id){let x=buys.find(v=>v.id===id);if(!x)return;let name=$('ebName').value.trim();if(!name)return msg('اكتب اسم المنتج');let {error}=await sb.from('shopping_items').update({name,quantity:Number($('ebQty').value),unit:$('ebUnit').value||'وحدة',list_id:$('ebList').value||null,store_id:$('ebStore').value||null,unit_price:$('ebPrice').value===''?null:Number($('ebPrice').value),offer_price:$('ebOfferPrice').value===''?null:Number($('ebOfferPrice').value)}).eq('id',id).eq('household_id',household.id);if(error)return msg(error.message);closeModal();await loadAll();msg('تم تحديث عنصر المشتريات')}
 async function boughtAuto(id){return addStockToShopping(id)}
@@ -795,7 +821,7 @@ function renderShoppingFeature(){
  if(!filtered.length){list.innerHTML='<div class="empty">لا توجد أصناف هنا حاليًا.</div>';return}
  list.innerHTML=filtered.map(x=>{
   const store=stores.find(z=>z.id===x.store_id),checked=['purchased','received'].includes(x.status),price=x.offer_price??x.unit_price;
-  return `<div class="item ${shoppingTripMode&&checked?'done':''}"><div class="item-main">${shoppingTripMode?`<input type="checkbox" ${checked?'checked':''} onchange="setBuyStatus('${x.id}',this.checked?'purchased':'needed')">`:''}<span class="item-icon">${itemIcon(categoryFor(x))}</span><div class="item-copy"><strong>${esc(x.name)}</strong><small>${esc(categoryFor(x))} · ${x.quantity} ${esc(x.unit)} · ${esc(store?.name||'بدون متجر')}</small><small>${price==null?'السعر غير محدد':(Number(price)*Number(x.quantity||0)).toFixed(2)+' ر.س'} ${x.offer_price!=null?'<span class="offer-tag">عرض يدوي</span>':''}</small><span class="tag">${{needed:'مطلوب شراؤه',purchased:'تم الشراء',received:'تم الاستلام',deferred:'مؤجل',cancelled:'ملغي'}[x.status||'needed']}</span></div></div><div class="item-actions"><button class="secondary small" onclick="editBuy('${x.id}')">تعديل</button><button class="secondary small" onclick="openOffer('${x.id}')">عرض</button>${x.status!=='received'?`<button class="small" onclick="bought('${x.id}')">استلام</button>`:''}<button class="danger small" onclick="del('shopping_items','${x.id}')">حذف</button></div></div>`;
+  return `<div class="item ${shoppingTripMode&&checked?'done':''}"><div class="item-main">${shoppingTripMode?`<input type="checkbox" ${checked?'checked':''} onchange="setBuyStatus('${x.id}',this.checked?'purchased':'needed')">`:''}<span class="item-icon">${itemIcon(categoryFor(x))}</span><div class="item-copy"><strong>${esc(x.name)}</strong><small>${esc(categoryFor(x))} · ${x.quantity} ${esc(x.unit)}</small><div class="buy-store-inline"><label for="buyStore_${x.id}">متجر الشراء:</label><select id="buyStore_${x.id}" onchange="changeBuyStore('${x.id}',this.value)"><option value="">بدون متجر</option>${stores.map(z=>`<option value="${z.id}" ${x.store_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><small>${price==null?'السعر غير محدد':(Number(price)*Number(x.quantity||0)).toFixed(2)+' ر.س'} ${x.offer_price!=null?'<span class="offer-tag">عرض يدوي</span>':''}</small><span class="tag">${{needed:'مطلوب شراؤه',purchased:'تم الشراء',received:'تم الاستلام',deferred:'مؤجل',cancelled:'ملغي'}[x.status||'needed']}</span></div></div><div class="item-actions"><button class="secondary small" onclick="editBuy('${x.id}')">تعديل</button><button class="secondary small" onclick="openOffer('${x.id}')">عرض</button>${x.status!=='received'?`<button class="small" onclick="bought('${x.id}')">استلام</button>`:''}<button class="danger small" onclick="del('shopping_items','${x.id}')">حذف</button></div></div>`;
  }).join('');
 }
 async function finishShopping(){
