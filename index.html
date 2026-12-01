@@ -44,7 +44,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 .top-tools{display:flex;align-items:center;gap:13px;margin-inline:auto}.family-avatar,.family-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}.icon-tool{background:transparent;color:#405366;box-shadow:none}.sync-pill{color:#16a36a}.date-pill{background:#f0f2f5;border-radius:12px;padding:10px 16px;font-size:12px}.top-actions{margin-inline-start:0}.top-actions .user-chip{padding:6px 10px}
 .legacy-tabs{display:none}
 .page{display:none}.page.active{display:block}
-.dashboard-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.dashboard-stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat{min-height:94px;padding:15px 18px 14px 62px;border:1px solid #e8edf1;border-radius:17px;position:relative;box-shadow:0 4px 15px #152c3e08}.stat:after{display:none}.stat b{font-size:28px;margin-top:4px;color:#12354a}.stat i{position:absolute;left:15px;top:16px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:23px;background:#e5f5f1;color:#16866b}.stat-low i{background:#ffebeb;color:#d83c36}.stat-expiry i{background:#fff1dd;color:#f18b12}.stat-buy i{background:#e7f2ff;color:#2785d0}
 .stat-shopping{width:100%;font:inherit;text-align:right;background:#fff;color:inherit;cursor:pointer}
 .stat-shopping i{background:#e5f5f1;color:#16866b}
@@ -274,6 +274,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <section id="home" class="page active">
 <span id="sMeals" class="hidden">0</span><div class="stats dashboard-stats">
  <div class="stat stat-total"><span>إجمالي المنتجات</span><b id="sStock">0</b><i>▣</i></div>
+ <div class="stat stat-purchased"><span>إجمالي تم شراؤه</span><b id="sPurchasedTotal">0</b><i>✓</i></div>
  <div class="stat stat-buy"><span>قارب على النفاد</span><b id="sLow">0</b><i>📦</i></div>
  <div class="stat stat-low"><span>نفد من المخزون</span><b id="sOut">0</b><i>⚠</i></div>
  <div class="stat stat-expiry"><span>قريب من الانتهاء</span><b id="sExpiry">0</b><i>⌛</i></div>
@@ -322,6 +323,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div class="shopping-dashboard-head"><div><h2>ملخص المشتريات</h2><p>نظرة سريعة على احتياجات البيت وحالة التسوق</p></div><span class="shopping-live-label">محدّث تلقائيًا</span></div>
 <div class="shopping-dashboard-grid">
  <div class="shopping-kpi"><span>إجمالي الأصناف النشطة</span><strong id="buyDashTotal">0</strong><small>في جميع القوائم</small></div>
+ <div class="shopping-kpi purchased"><span>إجمالي تم شراؤه</span><strong id="buyDashPurchasedTotal">0</strong><small>إجمالي الكميات المستلمة في السجل</small></div>
  <div class="shopping-kpi needed"><span>مطلوب شراؤه</span><strong id="buyDashNeeded">0</strong><small>لم يتم شراؤه بعد</small></div>
  <div class="shopping-kpi purchased"><span>تم شراؤه</span><strong id="buyDashPurchased">0</strong><small>بانتظار إنهاء التسوق</small></div>
  <div class="shopping-kpi deferred"><span>مؤجل</span><strong id="buyDashDeferred">0</strong><small>أصناف مؤجلة</small></div>
@@ -367,6 +369,7 @@ function openAlertSettings(){msg('حد التنبيه قابل للتعديل ل
 function openStoreManager(){document.querySelector('[data-tab=shopping]')?.click();msg('إدارة المتاجر من شاشة المشتريات')}
 function addFamilyNote(){let n=prompt('اكتب ملاحظة للأسرة');if(!n)return;let a=JSON.parse(localStorage.getItem('beitna_notes')||'[]');a.unshift(n);localStorage.setItem('beitna_notes',JSON.stringify(a));renderDashboardExtras()}
 
+function totalPurchasedQuantity(items=purchaseItems){return (Array.isArray(items)?items:[]).reduce((n,x)=>n+Math.max(0,Number(x.received_quantity??x.purchased_quantity??x.quantity??0)||0),0)}
 function moneyKnown(items){return items.reduce((n,x)=>n+(x.unit_price==null?0:Number(x.unit_price)*Number(x.received_quantity||0)),0)}
 async function loadPurchaseHistory(){
  if(!household?.id)return;
@@ -398,6 +401,9 @@ function renderPurchaseReports(){
 function renderPurchaseDashboard(){
  const today=dateKey(new Date()),todayTx=purchaseTransactions.filter(t=>String(t.purchased_at||'').slice(0,10)===today),todayIds=new Set(todayTx.map(t=>String(t.id))),todayItems=purchaseItems.filter(x=>todayIds.has(String(x.transaction_id)));
  const knownToday=moneyKnown(todayItems).toFixed(2)+' ر.س';
+ const purchasedTotal=totalPurchasedQuantity();
+ if($('sPurchasedTotal'))$('sPurchasedTotal').textContent=Number.isInteger(purchasedTotal)?String(purchasedTotal):purchasedTotal.toLocaleString('en-US',{maximumFractionDigits:3});
+ if($('buyDashPurchasedTotal'))$('buyDashPurchasedTotal').textContent=Number.isInteger(purchasedTotal)?String(purchasedTotal):purchasedTotal.toLocaleString('en-US',{maximumFractionDigits:3});
  const lastDate=purchaseTransactions[0]?new Date(purchaseTransactions[0].purchased_at).toLocaleDateString('ar-SA'):'—';
  const markup=`<div class="shopping-kpi"><span>مشتريات اليوم</span><strong>${knownToday}</strong><small>الأسعار المسجلة فقط</small></div><div class="shopping-kpi"><span>عدد الأصناف اليوم</span><strong>${todayItems.length}</strong><small>في عمليات الشراء المؤكدة</small></div><div class="shopping-kpi"><span>آخر عملية شراء</span><strong>${lastDate}</strong><small>${purchaseTransactions.length} عملية محفوظة</small></div>`;
  ['purchaseDashboard','shoppingPurchaseDashboard'].forEach(id=>{const host=$(id);if(!host)return;if(purchaseHistoryLoadError){host.innerHTML='<div class="empty">تعذر تحميل سجل المشتريات: '+esc(purchaseHistoryLoadError)+'</div>';return;}host.innerHTML=markup;});
