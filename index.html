@@ -77,7 +77,61 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:650px){.shopping-budget{grid-template-columns:1fr 1fr}.shopping-budget .budget-card:last-child{grid-column:1/-1}}
 
 </style>
-</head><body>
+<style>
+/* Beitna refined blue header and settings styling */
+.beitna-header{display:flex;align-items:center;gap:18px;min-height:88px;padding:14px 20px!important;margin:8px 0 18px!important;background:linear-gradient(110deg,#ffffff 0%,#f8fbff 100%)!important;border:1px solid #e5edf7!important;border-radius:24px!important;box-shadow:0 8px 24px rgba(24,82,145,.10)!important;direction:rtl}
+.brand-lockup{display:flex;align-items:center;gap:12px;min-width:190px}
+.brand-mark{width:54px;height:54px;border-radius:17px;background:#fff4e9;color:#ff7848;display:grid;place-items:center;font-size:42px;font-weight:900;line-height:1}
+.brand-copy strong{display:block;font-size:30px;line-height:1.05;color:#0c3158;font-weight:900}
+.brand-copy small{display:block;margin-top:6px;font-size:12px;color:#71839d;font-weight:650;white-space:nowrap}
+.header-divider{width:1px;height:48px;background:#dce6f1;flex:0 0 1px}
+.header-user{display:flex;align-items:center;gap:12px;background:transparent!important;box-shadow:none!important;color:#12345a!important;padding:4px 8px!important;min-width:210px}
+.header-user .avatar{width:48px;height:48px;background:#0862df;color:#fff;border:3px solid #fff;box-shadow:0 3px 10px #0a60d633;font-size:20px}
+.header-user-copy b{display:block;font-size:17px;color:#0e3158}
+.header-user-copy small{display:block;font-size:11px;color:#71839d;margin-top:3px}
+.header-date{display:flex;align-items:center;gap:10px;color:#17385f;font-weight:700;font-size:13px;white-space:nowrap}
+.calendar-mark{font-size:25px;color:#ff7848}
+.online-pill{display:flex;align-items:center;gap:8px;background:#eaf9ee;color:#16833c;border:1px solid #d6f1dd;border-radius:30px;padding:9px 14px;font-size:12px;font-weight:800;white-space:nowrap}
+.online-pill i{width:9px;height:9px;border-radius:50%;background:#16a34a}
+.header-spacer{flex:1}
+.logout-button{background:#f7f9fc!important;border:1px solid #dce5ef!important;color:#17385f!important;box-shadow:none!important;border-radius:13px!important;padding:10px 17px!important}
+.logout-button span{color:#ff7848;font-size:20px;margin-inline-start:5px}
+.family-member-list{display:grid;gap:8px;margin-top:12px}
+.family-member-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8eef6;border-radius:12px;background:#f8fbff}
+.family-member-avatar{width:34px;height:34px;border-radius:50%;background:#e8f2ff;display:grid;place-items:center}
+.family-member-row b,.family-member-row small{display:block}
+.family-member-row small{color:#71839d;font-size:11px;margin-top:2px}
+.settings-drawer{border:1px solid #dfe8f3;box-shadow:0 14px 40px #12345a20}
+.drawer-head{color:#12345a}
+.drawer-section> b{color:#12345a}
+.drawer-row:hover{color:#0862df;background:#f5f9ff}
+@media(max-width:800px){
+ .beitna-header{padding:10px 12px!important;gap:9px;min-height:68px;border-radius:17px!important;flex-wrap:wrap}
+ .brand-lockup{min-width:0;gap:7px}
+ .brand-mark{width:38px;height:38px;font-size:31px;border-radius:12px}
+ .brand-copy strong{font-size:21px}
+ .brand-copy small{font-size:9px;margin-top:3px}
+ .header-divider{height:34px}
+ .header-user{min-width:0;gap:6px;padding:2px!important}
+ .header-user .avatar{width:36px;height:36px;font-size:15px}
+ .header-user-copy b{font-size:12px}
+ .header-user-copy small{display:none}
+ .header-date{font-size:10px;gap:4px}
+ .calendar-mark{font-size:17px}
+ .online-pill{font-size:10px;padding:6px 8px}
+ .logout-button{padding:7px 10px!important;font-size:11px}
+}
+@media(max-width:520px){
+ .beitna-header{justify-content:space-between}
+ .beitna-header .header-divider:nth-of-type(2){display:none}
+ .header-user{order:2}
+ .header-date{order:3}
+ .online-pill{order:4}
+ .header-spacer{display:none}
+ .logout-button{order:5}
+ .brand-lockup{order:1}
+}
+</style>\n</head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button><button class="secondary" onclick="signUp()">إنشاء حساب</button></div><div id="authMsg" class="muted"></div></div></div></div>
 <div id="join" class="auth hidden"><div class="panel"><h2>إنشاء بيت أو الانضمام</h2><p class="muted">أنشئ بيتاً جديداً أو أدخل رمز الدعوة الذي أرسله لك شريكك.</p><div class="form"><div class="field"><label>اسم البيت</label><input id="houseName" value="بيتنا"></div><button onclick="createHouse()">إنشاء بيت جديد</button><div class="field"><label>رمز الدعوة</label><input id="inviteCode" placeholder="أدخل رمز الدعوة"></div><button class="secondary" onclick="joinHouse()">الانضمام إلى بيت موجود</button><div id="joinMsg" class="muted"></div></div></div></div>
@@ -98,10 +152,22 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="side-foot">بيتنا · إدارة المنزل بذكاء</div>
 </aside>
 <div class="workspace">
-<header class="top topbar">
-  <div class="top-greeting"><div class="top-avatar" id="userAvatarTop">م</div><div><b>مرحباً، <span id="userNameTop">مدحت</span></b><small>إدارة منزل أكثر تنظيماً وذكاء</small></div><button class="profile-chevron" onclick="openProfile()">⌄</button></div>
-  <div class="top-tools"><span class="family-avatar">👩🏻</span><span class="family-icon">♟</span><button class="icon-tool" onclick="showInvite()" title="دعوة شريك البيت">♧</button><span class="sync-pill">●</span><span class="date-pill" id="todayDate">الأحد، 30 نوفمبر 2026</span></div>
-  <div class="top-actions"><button class="user-chip" onclick="openProfile()"><span class="avatar" id="userAvatar">م</span><span><b id="userName">حسابي</b><small class="muted" id="userEmail" style="display:block">الملف الشخصي</small></span></button><button class="secondary small" onclick="showInvite()">دعوة شريك البيت</button><button class="secondary small" onclick="signOut()">خروج</button></div>
+<header class="top topbar beitna-header">
+  <div class="brand-lockup">
+    <div class="brand-mark">⌂</div>
+    <div class="brand-copy"><strong>بيتنا</strong><small>إدارة منزل أكثر تنظيماً وذكاء</small></div>
+  </div>
+  <div class="header-divider"></div>
+  <button class="user-chip header-user" onclick="openProfile()">
+    <span class="avatar" id="userAvatar">م</span>
+    <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
+    <span class="profile-chevron">⌄</span>
+  </button>
+  <div class="header-divider"></div>
+  <div class="header-date"><span class="calendar-mark">▦</span><span id="todayDate">الثلاثاء، 1 ديسمبر 2026</span></div>
+  <span class="online-pill"><i></i> متصل</span>
+  <div class="header-spacer"></div>
+  <button class="secondary logout-button" onclick="signOut()">خروج <span>⇥</span></button>
 </header>
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
 <section id="home" class="page active">
@@ -133,6 +199,10 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  </div>
  <aside class="settings-drawer" id="settingsDrawer">
   <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="toggleSettings(false)">×</button></div>
+  <div class="drawer-section"><b>إدارة البيت والأسرة</b>
+    <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
+    <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
+  </div>
   <div class="drawer-section"><b>تخصيص المظهر</b><div class="theme-swatches"><button data-theme="orange" class="selected" onclick="setTheme('orange')"></button><button data-theme="green" onclick="setTheme('green')"></button><button data-theme="blue" onclick="setTheme('blue')"></button><button data-theme="purple" onclick="setTheme('purple')"></button><button data-theme="pink" onclick="setTheme('pink')"></button></div></div>
   <div class="drawer-section"><b>نمط العرض</b><div class="view-options"><button class="selected" onclick="setView('grid',this)">▦ شبكي</button><button onclick="setView('list',this)">☰ قائمة</button></div></div>
   <div class="drawer-section"><b>تخصيص الأيقونات</b><div class="icon-options">🛒　▣　♨　▥　♟</div></div>
@@ -212,6 +282,14 @@ async function afterAuth(){
 }
 async function createHouse(){let name=$('houseName').value.trim()||'بيتنا';let {data,error}=await sb.rpc('create_household',{p_name:name});$('joinMsg').textContent=error?error.message:'تم إنشاء البيت';if(data){household={id:data.id,name,invite_code:data.invite_code};await afterAuth()}}
 async function joinHouse(){let code=$('inviteCode').value.trim().toUpperCase();let {data,error}=await sb.rpc('join_household',{p_invite_code:code});$('joinMsg').textContent=error?error.message:'تم الانضمام';if(data)await afterAuth()}
+async function openFamilySettings(){
+  if(!household?.id) return msg('لم يتم تحديد البيت المرتبط بالحساب');
+  const {data,error}=await sb.from('household_members').select('user_id,role').eq('household_id',household.id);
+  if(error) return modal(`<h3>أفراد العائلة</h3><p>تعذر تحميل قائمة أفراد البيت: ${esc(error.message)}</p><button onclick="closeModal()">إغلاق</button>`);
+  const members=data||[];
+  const rows=members.map((m,i)=>`<div class="family-member-row"><span class="family-member-avatar">${i===0?'👤':'♡'}</span><span><b>${i===0?'عضو في البيت':'فرد من العائلة'}</b><small>${esc(m.role||'عضو')}</small></span></div>`).join('');
+  modal(`<h3>أفراد العائلة</h3><p class="muted">الأعضاء المرتبطون ببيتكم حالياً: ${members.length}</p><div class="family-member-list">${rows||'<p class="muted">لا توجد بيانات أعضاء متاحة للعرض.</p>'}</div><div class="row" style="margin-top:14px"><button onclick="showInvite()">دعوة شريك البيت</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`);
+}
 function showInvite(){modal(`<h3>دعوة شريكك للبيت</h3><p>أرسل هذا الرمز للطرف الآخر بعد إنشاء حسابه:</p><div class="note" style="font-size:22px;text-align:center;letter-spacing:3px">${esc(household.invite_code)}</div><div class="row" style="margin-top:12px"><button onclick="navigator.clipboard.writeText('${esc(household.invite_code)}').then(()=>msg('تم نسخ الرمز'))">نسخ الرمز</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`)}
 async function loadAll(){
  if(!household?.id){msg('لم يتم تحديد البيت المرتبط بالحساب');return}
