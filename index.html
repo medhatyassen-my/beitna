@@ -136,6 +136,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 .catalog-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .catalog-actions button{white-space:nowrap}
 .shopping-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.shopping-actions #finishShoppingBtn[hidden]{display:none!important}
 .shopping-actions #storeSummary{margin-inline-start:auto}
 @media(max-width:700px){.catalog-banner{align-items:flex-start;gap:12px;flex-direction:column}.catalog-actions{width:100%}.catalog-actions button{flex:1 1 auto}.shopping-actions #storeSummary{width:100%;margin-inline-start:0}}
 
@@ -320,7 +321,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <div class="shopping-kpi purchased"><span>تم شراؤه</span><strong id="buyDashPurchased">0</strong><small>بانتظار إنهاء التسوق</small></div>
  <div class="shopping-kpi deferred"><span>مؤجل</span><strong id="buyDashDeferred">0</strong><small>أصناف مؤجلة</small></div>
  <div class="shopping-kpi estimate"><span>التقدير الإجمالي</span><strong id="buyDashEstimate">0.00 ر.س</strong><small>حسب الأسعار المسجلة</small></div>
-</div></div><div class="panel"><div class="head"><div><h2>قائمة المشتريات</h2><p class="muted">تظهر اقتراحات المنتجات التي وصلت لحد التنبيه؛ اختر بنفسك ما تريد إضافته، ويمكنك شراء أي منتج يدويًا</p></div></div><div class="catalog-banner"><div><strong>إدارة المتاجر والقوائم</strong><p>إدارة المتاجر والقوائم الأسبوعية والشهرية والعاجلة من مكان واحد.</p></div><div class="row catalog-actions"><button class="secondary" onclick="openShoppingManagement()">⚙️ إدارة المتاجر والقوائم</button><button class="secondary" onclick="openBuy()">＋ إضافة منتج يدويًا</button><button class="secondary" onclick="openOffer()">🏷️ إضافة عرض يدوي</button></div></div><div class="shopping-actions"><button class="primary" onclick="finishShopping()">إنهاء التسوق</button><button id="tripModeBtn" class="secondary" onclick="toggleShoppingTrip()">🛒 وضع رايح المتجر</button><span id="storeSummary" class="muted"></span></div><div id="storeTabs" class="store-tabs"></div><div class="section-tools"><select id="shoppingListSelect" onchange="render()"><option value="all">كل القوائم</option></select><select id="shoppingStoreSelect" onchange="render()"><option value="all">كل المتاجر</option></select><input id="buySearch" placeholder="ابحث في المشتريات..." oninput="render()"><select id="buyFilter" onchange="render()"><option value="all">كل المشتريات</option><option value="needed">مطلوب شراؤه</option><option value="received">تم الاستلام</option><option value="deferred">مؤجل</option><option value="الورقيات">الورقيات</option><option value="المنظفات">المنظفات</option><option value="المواد الغذائية">المواد الغذائية</option><option value="الثلاجة والفريزر">الثلاجة والفريزر</option><option value="العناية الشخصية">العناية الشخصية</option><option value="مستلزمات المنزل">مستلزمات المنزل</option><option value="المشروبات">المشروبات</option><option value="أخرى">أخرى</option></select></div><div id="buyList" class="list"></div><div id="shoppingBudget" class="shopping-budget"></div></div></section>
+</div></div><div class="panel"><div class="head"><div><h2>قائمة المشتريات</h2><p class="muted">تظهر اقتراحات المنتجات التي وصلت لحد التنبيه؛ اختر بنفسك ما تريد إضافته، ويمكنك شراء أي منتج يدويًا</p></div></div><div class="catalog-banner"><div><strong>إدارة المتاجر والقوائم</strong><p>إدارة المتاجر والقوائم الأسبوعية والشهرية والعاجلة من مكان واحد.</p></div><div class="row catalog-actions"><button class="secondary" onclick="openShoppingManagement()">⚙️ إدارة المتاجر والقوائم</button><button class="secondary" onclick="openBuy()">＋ إضافة منتج يدويًا</button><button class="secondary" onclick="openOffer()">🏷️ إضافة عرض يدوي</button></div></div><div class="shopping-actions"><button id="tripModeBtn" class="secondary" onclick="toggleShoppingTrip()">🛒 وضع رايح المتجر</button><button id="finishShoppingBtn" class="primary" onclick="finishShopping()" hidden>إنهاء التسوق</button><span id="storeSummary" class="muted"></span></div><div id="storeTabs" class="store-tabs"></div><div class="section-tools"><select id="shoppingListSelect" onchange="render()"><option value="all">كل القوائم</option></select><select id="shoppingStoreSelect" onchange="render()"><option value="all">كل المتاجر</option></select><input id="buySearch" placeholder="ابحث في المشتريات..." oninput="render()"><select id="buyFilter" onchange="render()"><option value="all">كل المشتريات</option><option value="needed">مطلوب شراؤه</option><option value="received">تم الاستلام</option><option value="deferred">مؤجل</option><option value="الورقيات">الورقيات</option><option value="المنظفات">المنظفات</option><option value="المواد الغذائية">المواد الغذائية</option><option value="الثلاجة والفريزر">الثلاجة والفريزر</option><option value="العناية الشخصية">العناية الشخصية</option><option value="مستلزمات المنزل">مستلزمات المنزل</option><option value="المشروبات">المشروبات</option><option value="أخرى">أخرى</option></select></div><div id="buyList" class="list"></div><div id="shoppingBudget" class="shopping-budget"></div></div></section>
 <section id="expenses" class="page"><div class="panel"><div class="head"><div><h2>مصروفات البيت</h2><p class="muted">سجل المصروفات وتابع إجمالي الإنفاق</p></div><button onclick="openExpense()">＋ إضافة مصروف</button></div><div class="stats"><div class="stat"><span>إجمالي الشهر</span><b id="expenseMonthTotal">0</b></div><div class="stat"><span>عدد العمليات</span><b id="expenseCount">0</b></div></div><div id="expenseList" class="list"></div></div></section>
 <section id="activity" class="page"><div class="panel">
 <div class="head"><div><h2>سجل نشاط البيت</h2><p class="muted">كل تغيير مسجل باسم صاحبه وتاريخه ووقته</p></div><span class="tag">مشترك بين أفراد البيت</span></div>
@@ -337,7 +338,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id);let sb, user, household, recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=false;let shoppingSyncError='';
+const $=id=>document.getElementById(id);let sb, user, household, recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
 const cfg=JSON.parse(localStorage.getItem('beitna_cloud_cfg')||'{}');document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -690,7 +691,6 @@ async function saveBuy(){let name=$('bn').value.trim();if(!name)return msg('اك
 function editBuy(id){let x=buys.find(v=>v.id===id);if(!x)return;modal(`<h3>تعديل عنصر المشتريات</h3><div class="form"><div class="field"><label>اسم المنتج</label><input id="ebName" value="${esc(x.name)}"></div><div class="row"><div class="field"><label>الكمية</label><input id="ebQty" type="number" min="0.1" value="${x.quantity||1}"></div><div class="field"><label>الوحدة</label><input id="ebUnit" value="${esc(x.unit||'وحدة')}"></div></div><div class="field"><label>القائمة</label><select id="ebList"><option value="">بدون قائمة</option>${shoppingLists.map(z=>`<option value="${z.id}" ${x.list_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><div class="field"><label>المتجر</label><select id="ebStore"><option value="">بدون متجر</option>${stores.map(z=>`<option value="${z.id}" ${x.store_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><div class="field"><label>السعر المعتاد للوحدة (ر.س)</label><input id="ebPrice" type="number" min="0" step="0.01" value="${x.unit_price??''}"></div><div class="field"><label>سعر العرض (اختياري)</label><input id="ebOfferPrice" type="number" min="0" step="0.01" value="${x.offer_price??''}"></div><div class="row"><button onclick="saveBuyEdit('${id}')">حفظ</button><button class="secondary" onclick="closeModal()">إلغاء</button></div></div>`)}
 async function saveBuyEdit(id){let x=buys.find(v=>v.id===id);if(!x)return;let name=$('ebName').value.trim();if(!name)return msg('اكتب اسم المنتج');let {error}=await sb.from('shopping_items').update({name,quantity:Number($('ebQty').value),unit:$('ebUnit').value||'وحدة',list_id:$('ebList').value||null,store_id:$('ebStore').value||null,unit_price:$('ebPrice').value===''?null:Number($('ebPrice').value),offer_price:$('ebOfferPrice').value===''?null:Number($('ebOfferPrice').value)}).eq('id',id).eq('household_id',household.id);if(error)return msg(error.message);closeModal();await loadAll();msg('تم تحديث عنصر المشتريات')}
 async function boughtAuto(id){return addStockToShopping(id)}
-async function bought(id){let x=buys.find(v=>v.id===id);if(!x)return;let qty=Number(prompt('أدخل الكمية التي استلمتها:',String(x.quantity||1)));if(!Number.isFinite(qty)||qty<=0)return msg('أدخل كمية صحيحة');let {error}=await sb.rpc('mark_shopping_item_purchased',{p_item_id:id,p_purchased_quantity:qty});if(error)return msg(error.message);await loadAll();msg('تم تسجيل الاستلام وزيادة المخزون')}
 async function setBuyStatus(id,status){let labels={deferred:'مؤجل',cancelled:'ملغي',needed:'مطلوب شراؤه',purchased:'تم الشراء'};let {error}=await sb.from('shopping_items').update({status}).eq('id',id).eq('household_id',household.id);if(error)return msg(error.message);await loadAll();msg('تم تحديث الحالة: '+(labels[status]||status))}
 async function del(table,id){if(!confirm('تأكيد الحذف؟'))return;let {error}=await sb.from(table).delete().eq('id',id);if(error)msg(error.message);else loadAll()}
 function openExpense(id=null){let x=id?expenses.find(v=>v.id===id):null;modal(`<h3>${x?'تعديل المصروف':'إضافة مصروف جديد'}</h3><div class="form"><div class="field"><label>اسم المصروف</label><input id="et" value="${esc(x?.title||'')}" placeholder="مثال: مشتريات السوبرماركت"></div><div class="row"><div class="field"><label>المبلغ (ر.س)</label><input id="ea" type="number" min="0" step=".01" value="${x?.amount||''}"></div><div class="field"><label>التصنيف</label><select id="ec">${['مشتريات','فواتير','صيانة','مدرسة','صحة','ترفيه','أخرى'].map(v=>`<option ${x?.category===v?'selected':''}>${v}</option>`).join('')}</select></div></div><div class="field"><label>التاريخ</label><input id="ed" type="date" value="${x?.expense_date||dateKey(new Date())}"></div><div class="field"><label>طريقة الدفع</label><select id="ep"><option>بطاقة</option><option>نقدًا</option><option>تحويل</option></select></div><div class="field"><label>ملاحظات</label><textarea id="en" rows="2">${esc(x?.notes||'')}</textarea></div><div class="row"><button onclick="saveExpense('${x?.id||''}')">حفظ</button><button class="secondary" onclick="closeModal()">إلغاء</button></div></div>`)}
@@ -807,7 +807,18 @@ function openStockCategory(c){
 function setStockFilter(c){let f=$('stockFilter');if(f)f.value=f.value===c?'all':c;render()}
 
 function activeStoreItems(){return buys.filter(x=>!['received','cancelled'].includes(String(x.status||'needed'))).map(x=>({...x,_automatic:false}));}
-function toggleShoppingTrip(){shoppingTripMode=!shoppingTripMode;render();msg(shoppingTripMode?'تم تفعيل وضع رايح المتجر':'تم إيقاف وضع رايح المتجر')}
+function toggleShoppingTrip(){
+ if(shoppingTripMode){
+  const pending=buys.some(x=>x.status==='purchased');
+  if(pending)return finishShopping();
+  shoppingTripMode=false;
+  localStorage.setItem('beitna_shopping_trip_mode','false');
+  render();msg('تم إيقاف وضع رايح المتجر');return;
+ }
+ shoppingTripMode=true;
+ localStorage.setItem('beitna_shopping_trip_mode','true');
+ render();msg('بدأت جولة التسوق. حدّد الأصناف التي اشتريتها، ثم أنهِ التسوق للاستلام الجماعي.');
+}
 function selectStoreTab(id){activeStoreTab=id;render()}
 
 function openOffer(id=''){
@@ -827,7 +838,6 @@ async function saveOffer(){
  if(error)return msg(error.message);closeModal();await loadAll();msg('تم حفظ العرض');
 }
 function activeStoreItems(){return buys.filter(x=>!['received','cancelled'].includes(String(x.status||'needed'))).map(x=>({...x,_automatic:false}));}
-function toggleShoppingTrip(){shoppingTripMode=!shoppingTripMode;render();msg(shoppingTripMode?'تم تفعيل وضع رايح المتجر':'تم إيقاف وضع رايح المتجر')}
 function selectStoreTab(id){activeStoreTab=id;render()}
 function renderShoppingFeature(){
  const host=$('storeTabs'),list=$('buyList');if(!host||!list)return;
@@ -853,16 +863,21 @@ function renderShoppingFeature(){
  $('shoppingBudget').innerHTML=`<div class="budget-card"><small>تقدير المتجر / التصفية الحالية</small><strong>${estimate.toFixed(2)} ر.س</strong></div><div class="budget-card"><small>إجمالي كل المتاجر</small><strong>${totalAll.toFixed(2)} ر.س</strong></div><div class="budget-card"><small>أصناف بلا سعر مسجل</small><strong>${unknownAll} صنف</strong></div>`;
  const st=stores.find(x=>x.id===activeStoreTab),title=activeStoreTab==='all'?'كل المتاجر':activeStoreTab==='none'?'بدون متجر':st?.name||'المتجر';
  $('storeSummary').textContent=`${title}: ${filtered.length} صنف · ${unknown} بلا سعر`;
- $('tripModeBtn')?.classList.toggle('active',shoppingTripMode);list.classList.toggle('shopping-trip',shoppingTripMode);
+ $('tripModeBtn')?.classList.toggle('active',shoppingTripMode);
+ const tripBtn=$('tripModeBtn'),finishBtn=$('finishShoppingBtn');
+ if(tripBtn)tripBtn.textContent=shoppingTripMode?'⏸ إيقاف وضع رايح المتجر':'🛒 وضع رايح المتجر';
+ if(finishBtn)finishBtn.hidden=!shoppingTripMode;
+ list.classList.toggle('shopping-trip',shoppingTripMode);
  if(!filtered.length){list.innerHTML='<div class="empty">لا توجد أصناف هنا حاليًا.</div>';return}
  list.innerHTML=filtered.map(x=>{
   const store=stores.find(z=>z.id===x.store_id),checked=['purchased','received'].includes(x.status),price=x.offer_price??x.unit_price;
-  return `<div class="item ${shoppingTripMode&&checked?'done':''}"><div class="item-main">${shoppingTripMode?`<input type="checkbox" ${checked?'checked':''} onchange="setBuyStatus('${x.id}',this.checked?'purchased':'needed')">`:''}<span class="item-icon">${itemIcon(categoryFor(x))}</span><div class="item-copy"><strong>${esc(x.name)}</strong><small>${esc(categoryFor(x))} · ${x.quantity} ${esc(x.unit)}</small><div class="buy-store-inline"><label for="buyStore_${x.id}">متجر الشراء:</label><select id="buyStore_${x.id}" onchange="changeBuyStore('${x.id}',this.value)"><option value="">بدون متجر</option>${stores.map(z=>`<option value="${z.id}" ${x.store_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><small>${price==null?'السعر غير محدد':(Number(price)*Number(x.quantity||0)).toFixed(2)+' ر.س'} ${x.offer_price!=null?'<span class="offer-tag">عرض يدوي</span>':''}</small><span class="tag">${{needed:'مطلوب شراؤه',purchased:'تم الشراء',received:'تم الاستلام',deferred:'مؤجل',cancelled:'ملغي'}[x.status||'needed']}</span></div></div><div class="item-actions"><button class="secondary small" onclick="editBuy('${x.id}')">تعديل</button><button class="secondary small" onclick="openOffer('${x.id}')">عرض</button>${x.status!=='received'?`<button class="small" onclick="bought('${x.id}')">استلام</button>`:''}<button class="danger small" onclick="del('shopping_items','${x.id}')">حذف</button></div></div>`;
+  return `<div class="item ${shoppingTripMode&&checked?'done':''}"><div class="item-main">${shoppingTripMode?`<input type="checkbox" ${checked?'checked':''} onchange="setBuyStatus('${x.id}',this.checked?'purchased':'needed')">`:''}<span class="item-icon">${itemIcon(categoryFor(x))}</span><div class="item-copy"><strong>${esc(x.name)}</strong><small>${esc(categoryFor(x))} · ${x.quantity} ${esc(x.unit)}</small><div class="buy-store-inline"><label for="buyStore_${x.id}">متجر الشراء:</label><select id="buyStore_${x.id}" onchange="changeBuyStore('${x.id}',this.value)"><option value="">بدون متجر</option>${stores.map(z=>`<option value="${z.id}" ${x.store_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><small>${price==null?'السعر غير محدد':(Number(price)*Number(x.quantity||0)).toFixed(2)+' ر.س'} ${x.offer_price!=null?'<span class="offer-tag">عرض يدوي</span>':''}</small><span class="tag">${{needed:'مطلوب شراؤه',purchased:'تم الشراء',received:'تم الاستلام',deferred:'مؤجل',cancelled:'ملغي'}[x.status||'needed']}</span></div></div><div class="item-actions"><button class="secondary small" onclick="editBuy('${x.id}')">تعديل</button><button class="secondary small" onclick="openOffer('${x.id}')">عرض</button><button class="danger small" onclick="del('shopping_items','${x.id}')">حذف</button></div></div>`;
  }).join('');
 }
 let pendingReceiptIds=[];
 function finishShopping(){
- const selected=buys.filter(x=>x.status==='purchased'&&(!activeStoreTab||activeStoreTab==='all'||(activeStoreTab==='none'?!x.store_id:x.store_id===activeStoreTab)));
+ if(!shoppingTripMode)return msg('ابدأ وضع رايح المتجر أولًا');
+ const selected=buys.filter(x=>x.status==='purchased');
  if(!selected.length)return msg('علّم الأصناف التي اشتريتها أولًا في وضع رايح المتجر');
  pendingReceiptIds=selected.map(x=>x.id);
  const total=selected.reduce((n,x)=>n+Number(x.actual_unit_price??x.offer_price??x.unit_price??0)*Number(x.purchased_quantity??x.quantity??0),0);
@@ -890,9 +905,11 @@ async function confirmShoppingReceipt(){
   completed.push(id);
  }
  pendingReceiptIds=[];
+ shoppingTripMode=false;
+ localStorage.setItem('beitna_shopping_trip_mode','false');
  closeModal();
  await loadAll();
- msg('تم إنهاء التسوق وتحديث المخزون بالكميات الفعلية');
+ msg('تم استلام المشتريات وتحديث المخزون بالكميات الفعلية وإنهاء الجولة');
 }
 
 function toggleNotifications(){
