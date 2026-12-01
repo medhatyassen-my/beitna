@@ -139,6 +139,14 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 .shopping-actions #storeSummary{margin-inline-start:auto}
 @media(max-width:700px){.catalog-banner{align-items:flex-start;gap:12px;flex-direction:column}.catalog-actions{width:100%}.catalog-actions button{flex:1 1 auto}.shopping-actions #storeSummary{width:100%;margin-inline-start:0}}
 
+
+.receipt-item{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.receipt-qty-field{min-width:145px;margin:0}
+.receipt-qty-field input{width:100%;box-sizing:border-box}
+.receipt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.receipt-actions button{flex:1 1 190px}
+#confirmReceiptBtn:disabled{opacity:.65;cursor:wait}
+
 </style>
 <style>
 /* Beitna refined blue header and settings styling */
@@ -831,14 +839,39 @@ function renderShoppingFeature(){
   return `<div class="item ${shoppingTripMode&&checked?'done':''}"><div class="item-main">${shoppingTripMode?`<input type="checkbox" ${checked?'checked':''} onchange="setBuyStatus('${x.id}',this.checked?'purchased':'needed')">`:''}<span class="item-icon">${itemIcon(categoryFor(x))}</span><div class="item-copy"><strong>${esc(x.name)}</strong><small>${esc(categoryFor(x))} · ${x.quantity} ${esc(x.unit)}</small><div class="buy-store-inline"><label for="buyStore_${x.id}">متجر الشراء:</label><select id="buyStore_${x.id}" onchange="changeBuyStore('${x.id}',this.value)"><option value="">بدون متجر</option>${stores.map(z=>`<option value="${z.id}" ${x.store_id===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div><small>${price==null?'السعر غير محدد':(Number(price)*Number(x.quantity||0)).toFixed(2)+' ر.س'} ${x.offer_price!=null?'<span class="offer-tag">عرض يدوي</span>':''}</small><span class="tag">${{needed:'مطلوب شراؤه',purchased:'تم الشراء',received:'تم الاستلام',deferred:'مؤجل',cancelled:'ملغي'}[x.status||'needed']}</span></div></div><div class="item-actions"><button class="secondary small" onclick="editBuy('${x.id}')">تعديل</button><button class="secondary small" onclick="openOffer('${x.id}')">عرض</button>${x.status!=='received'?`<button class="small" onclick="bought('${x.id}')">استلام</button>`:''}<button class="danger small" onclick="del('shopping_items','${x.id}')">حذف</button></div></div>`;
  }).join('');
 }
-async function finishShopping(){
+let pendingReceiptIds=[];
+function finishShopping(){
  const selected=buys.filter(x=>x.status==='purchased'&&(!activeStoreTab||activeStoreTab==='all'||(activeStoreTab==='none'?!x.store_id:x.store_id===activeStoreTab)));
  if(!selected.length)return msg('علّم الأصناف التي اشتريتها أولًا في وضع رايح المتجر');
+ pendingReceiptIds=selected.map(x=>x.id);
  const total=selected.reduce((n,x)=>n+Number(x.actual_unit_price??x.offer_price??x.unit_price??0)*Number(x.purchased_quantity??x.quantity??0),0);
- modal(`<h3>إنهاء التسوق</h3><p>تم تحديد ${selected.length} أصناف كمشتراة. راجعها قبل تأكيد الاستلام.</p><div class="list">${selected.map(x=>`<div class="item"><strong>${esc(x.name)}</strong><small>${x.purchased_quantity??x.quantity} ${esc(x.unit)}</small></div>`).join('')}</div><p>الإجمالي المعروف: ${total.toFixed(2)} ر.س</p><p class="muted">الأصناف التي لم تُحدد كمشتراة ستظل في القائمة. تأكيد الاستلام هو الذي يحدّث المخزون.</p><button onclick="confirmShoppingReceipt(${JSON.stringify(selected.map(x=>x.id))})">تأكيد الاستلام وإضافة للمخزون</button><button class="secondary" onclick="closeModal()">مراجعة لاحقًا</button>`);
+ modal(`<h3>إنهاء التسوق</h3><p>تم تحديد ${selected.length} أصناف كمشتراة. راجع الكميات الفعلية قبل تأكيد الاستلام.</p><div class="list">${selected.map(x=>`<div class="item receipt-item"><div><strong>${esc(x.name)}</strong><small>الكمية المطلوبة: ${esc(x.quantity)} ${esc(x.unit)}</small></div><div class="field receipt-qty-field"><label for="receiptQty_${esc(x.id)}">الكمية المستلمة</label><input id="receiptQty_${esc(x.id)}" class="receipt-qty" data-receipt-id="${esc(x.id)}" type="number" min="0.01" step="0.01" value="${Number(x.purchased_quantity??x.quantity??1)}"></div></div>`).join('')}</div><p>الإجمالي المعروف: ${total.toFixed(2)} ر.س</p><p class="muted">يمكنك تعديل الكمية المستلمة لكل صنف. الأصناف غير المحددة كمشتراة ستظل في القائمة، ولن يتحدث المخزون إلا بعد التأكيد.</p><div class="row receipt-actions"><button id="confirmReceiptBtn" onclick="confirmShoppingReceipt()">تأكيد الاستلام وإضافة للمخزون</button><button class="secondary" onclick="closeModal()">مراجعة لاحقًا</button></div>`);
 }
-async function confirmShoppingReceipt(ids){
- closeModal();for(const id of ids){const x=buys.find(v=>v.id===id);if(x)await bought(id)}await loadAll();msg('تم إنهاء التسوق وتحديث المخزون للأصناف المستلمة');
+async function confirmShoppingReceipt(){
+ const btn=$('confirmReceiptBtn');
+ const ids=[...pendingReceiptIds];
+ if(!ids.length)return msg('لا توجد أصناف جاهزة للاستلام');
+ const quantities={};
+ for(const id of ids){
+  const input=$('receiptQty_'+id),qty=Number(input?.value);
+  if(!input||!Number.isFinite(qty)||qty<=0){input?.focus();return msg('أدخل كمية مستلمة صحيحة لكل صنف');}
+  quantities[id]=qty;
+ }
+ if(btn){btn.disabled=true;btn.textContent='جارٍ تحديث المخزون…';}
+ const completed=[];
+ for(const id of ids){
+  const {error}=await sb.rpc('mark_shopping_item_purchased',{p_item_id:id,p_purchased_quantity:quantities[id]});
+  if(error){
+   pendingReceiptIds=ids.filter(x=>!completed.includes(x));
+   if(btn){btn.disabled=false;btn.textContent='إعادة المحاولة للأصناف المتبقية';}
+   return msg('تعذر استلام '+(buys.find(x=>x.id===id)?.name||'أحد الأصناف')+': '+error.message+'؛ الأصناف التي اكتمل استلامها لم تُكرر.');
+  }
+  completed.push(id);
+ }
+ pendingReceiptIds=[];
+ closeModal();
+ await loadAll();
+ msg('تم إنهاء التسوق وتحديث المخزون بالكميات الفعلية');
 }
 
 function toggleNotifications(){
