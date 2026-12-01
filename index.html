@@ -326,8 +326,24 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  </aside>
 </div>
 </section>
-<section id="calendar" class="page"><div class="panel"><div class="head"><div><h2>تقويم الغداء</h2><p class="muted">اضغط على اليوم لتحديد أكلة لأربعة أفراد</p></div><div class="row"><button class="secondary small" onclick="moveMonth(-1)">‹</button><b id="monthLabel"></b><button class="secondary small" onclick="moveMonth(1)">›</button></div></div><div id="calendarGrid" class="calendar"></div></div></section>
-<section id="recipes" class="page"><div class="panel"><div class="head"><div><h2>وصفات العائلة</h2><p class="muted">أكلاتكم الخاصة ومكوناتها</p></div><div class="row"><button class="secondary small" onclick="seedRecipes()">＋ إضافة مكتبة أكلات جاهزة</button><button onclick="openRecipe()">＋ إضافة أكلة</button></div></div><div class="section-tools"><input id="recipeSearch" placeholder="ابحث عن أكلة..." oninput="render()"><select id="recipeFilter" onchange="render()"><option value="all">كل الوصفات</option><option value="egyptian">مصري وعربي</option><option value="chicken">دجاج</option><option value="meat">لحوم</option><option value="sea">أسماك</option><option value="quick">وجبات سريعة</option></select></div><div id="recipeList" class="list"></div></div></section>
+<section id="calendar" class="page">
+<div class="quick-tiles">
+
+   <button onclick="document.querySelector('[data-tab=calendar]').click()"><i>♨</i><b>خطة الوجبات</b><small id="calendarDashMeals">تقويم الغداء</small></button>
+   <button onclick="document.querySelector('[data-tab=recipes]').click()"><i>♡</i><b>الوصفات</b><small id="calendarDashRecipes">وصفات العائلة</small></button>
+   <button onclick="document.querySelector('[data-tab=inventory]').click()"><i>▥</i><b>تقرير المخزون</b><small>تحليل ونظرة عامة</small></button>
+   <button onclick="document.querySelector('[data-tab=activity]').click()"><i>♟</i><b>نشاط الأسرة</b><small>آخر العمليات</small></button>
+     <button onclick="document.querySelector('[data-tab=expenses]').click()"><i>⚙</i><b>مصروفات الشهر</b><small id="calendarDashExpense">إدارة مصروفات البيت</small></button>
+  </div><div class="panel"><div class="head"><div><h2>تقويم الغداء</h2><p class="muted">اضغط على اليوم لتحديد أكلة لأربعة أفراد</p></div><div class="row"><button class="secondary small" onclick="moveMonth(-1)">‹</button><b id="monthLabel"></b><button class="secondary small" onclick="moveMonth(1)">›</button></div></div><div id="calendarGrid" class="calendar"></div></div></section>
+<section id="recipes" class="page">
+<div class="quick-tiles">
+
+   <button onclick="document.querySelector('[data-tab=calendar]').click()"><i>♨</i><b>خطة الوجبات</b><small id="recipesDashMeals">تقويم الغداء</small></button>
+   <button onclick="document.querySelector('[data-tab=recipes]').click()"><i>♡</i><b>الوصفات</b><small id="recipesDashRecipes">وصفات العائلة</small></button>
+   <button onclick="document.querySelector('[data-tab=inventory]').click()"><i>▥</i><b>تقرير المخزون</b><small>تحليل ونظرة عامة</small></button>
+   <button onclick="document.querySelector('[data-tab=activity]').click()"><i>♟</i><b>نشاط الأسرة</b><small>آخر العمليات</small></button>
+     <button onclick="document.querySelector('[data-tab=expenses]').click()"><i>⚙</i><b>مصروفات الشهر</b><small id="recipesDashExpense">إدارة مصروفات البيت</small></button>
+  </div><div class="panel"><div class="head"><div><h2>وصفات العائلة</h2><p class="muted">أكلاتكم الخاصة ومكوناتها</p></div><div class="row"><button class="secondary small" onclick="seedRecipes()">＋ إضافة مكتبة أكلات جاهزة</button><button onclick="openRecipe()">＋ إضافة أكلة</button></div></div><div class="section-tools"><input id="recipeSearch" placeholder="ابحث عن أكلة..." oninput="render()"><select id="recipeFilter" onchange="render()"><option value="all">كل الوصفات</option><option value="egyptian">مصري وعربي</option><option value="chicken">دجاج</option><option value="meat">لحوم</option><option value="sea">أسماك</option><option value="quick">وجبات سريعة</option></select></div><div id="recipeList" class="list"></div></div></section>
 <section id="inventory" class="page"><div class="panel"><div class="head"><div><h2>مخزون البيت</h2><p class="muted">الشراء من القائمة يضيف الكمية للمخزون</p></div><button onclick="openStock()">＋ إضافة منتج</button></div><div class="catalog-banner"><div><strong>قائمة مستلزمات البيت الجاهزة</strong><p>أضف الأصناف المقترحة إلى مخزون بيتكم مرة واحدة، ثم عدّل الكميات أو الأسماء أو احذف أي صنف.</p></div><button id="seedStockButton" onclick="seedStockCatalog()">＋ اضغط هنا لإضافة المنتجات المقترحة</button></div><div class="section-tools stock-tools"><input id="stockSearch" placeholder="ابحث في المخزون..." oninput="render()"><select id="stockFilter" onchange="render()"><option value="all">كل أقسام المخزون</option><option>المواد الغذائية</option><option>الفواكه والخضروات</option><option>الألبان والبيض</option><option>المخبوزات</option><option>أدوات المطبخ</option><option>الثلاجة والفريزر</option><option>العناية الشخصية</option><option>الورقيات</option><option>المنظفات</option><option>المشروبات</option><option>مستلزمات المنزل</option><option>أخرى</option></select><button class="secondary stock-filter-button" onclick="openStockFilters()">☷ الفلاتر <span id="stockFilterCount" class="filter-count">0</span></button></div><div id="stockActiveFilters" class="stock-active-filters"></div><div class="category-pills" id="stockCategories"></div><div id="stockList" class="list"></div></div></section>
 <section id="shopping" class="page"><div class="shopping-dashboard">
 <div class="shopping-dashboard-head"><div><h2>ملخص المشتريات</h2><p>نظرة سريعة على احتياجات البيت وحالة التسوق</p></div><span class="shopping-live-label">محدّث تلقائيًا</span></div>
@@ -454,7 +470,10 @@ function renderDashboardExtras(){
  if($('dashBuyCount'))$('dashBuyCount').textContent=buys.filter(x=>!['received','cancelled'].includes(x.status)).length+' عناصر';
  if($('dashMeals'))$('dashMeals').textContent=meals.length+' وجبات';
  if($('dashRecipes'))$('dashRecipes').textContent=recipes.length+' وصفة';
+ ['calendarDashMeals','recipesDashMeals'].forEach(id=>{if($(id))$(id).textContent=meals.length+' وجبات'});
+ ['calendarDashRecipes','recipesDashRecipes'].forEach(id=>{if($(id))$(id).textContent=recipes.length+' وصفة'});
  if($('dashExpense'))$('dashExpense').textContent='إجمالي '+(expenses.reduce((a,x)=>a+Number(x.amount||0),0)).toLocaleString('en-US')+' ر.س';
+ ['calendarDashExpense','recipesDashExpense'].forEach(id=>{if($(id))$(id).textContent='إجمالي '+(expenses.reduce((a,x)=>a+Number(x.amount||0),0)).toLocaleString('en-US')+' ر.س'});
  let notes=JSON.parse(localStorage.getItem('beitna_notes')||'[]');if($('familyNotes'))$('familyNotes').innerHTML=notes.length?notes.slice(0,4).map(n=>`<div class="dash-row">• ${esc(n)}</div>`).join(''):'<div class="empty">أضف ملاحظة للأسرة</div>';
  let total=expenses.reduce((a,x)=>a+Number(x.amount||0),0);if($('expenseTotal'))$('expenseTotal').innerHTML=total.toLocaleString('en-US')+'<br>ر.س';
  if($('monthSummaryLabel'))$('monthSummaryLabel').textContent=new Intl.DateTimeFormat('ar-SA',{month:'long',year:'numeric'}).format(new Date());
