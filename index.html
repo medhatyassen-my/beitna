@@ -87,6 +87,19 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 
 /* Advanced inventory filters */
 .stock-tools .stock-filter-button{flex:0 0 auto;min-width:116px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #dfe9e8;background:#f3f8f7;color:#176f65}.filter-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:#d8eee9;color:#087568;font-size:11px}.stock-active-filters{display:flex;gap:7px;flex-wrap:wrap;margin:-3px 0 10px}.stock-filter-chip{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#e9f5f1;color:#176f65;padding:6px 10px;font-size:11px}.stock-filter-chip button{padding:0;background:transparent;color:inherit;box-shadow:none;font-size:14px}.filter-group{border:1px solid #e8eeee;border-radius:13px;padding:12px;margin:10px 0}.filter-group h4{margin:0 0 9px;font-size:13px;color:#284657}.filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filter-option{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:10px;background:#f7faf9;font-size:12px}.filter-option input{width:17px;height:17px;flex:0 0 17px;accent-color:var(--green)}.filter-actions{display:flex;gap:8px;position:sticky;bottom:-23px;background:#fff;padding:12px 0 2px}.filter-actions>*{flex:1}@media(max-width:650px){.stock-tools{display:grid;grid-template-columns:1fr 1fr}.stock-tools input{grid-column:1/-1}.stock-tools .stock-filter-button{min-width:0;width:100%}.filter-options{grid-template-columns:1fr 1fr}}
+
+.activity-tools{background:var(--surface-2,#f7f9fc);border:1px solid var(--border,#e5eaf1);border-radius:14px;padding:12px;margin:14px 0}
+.activity-tools-top,.activity-tools-bottom,.activity-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.activity-tools-top{justify-content:space-between;margin-bottom:10px}
+.activity-tools-bottom{padding-top:10px;border-top:1px solid var(--border,#e5eaf1)}
+.activity-hint{font-size:12px;color:var(--muted,#718096);margin:9px 0 0}
+.activity-entry{display:flex;align-items:center;gap:10px}
+.activity-entry .activity-check{width:18px;height:18px;flex:0 0 auto;accent-color:#1769aa}
+.activity-entry-main{flex:1;min-width:0}
+.activity-delete-one{border:0;background:transparent;color:#d94848;padding:7px;border-radius:8px;cursor:pointer}
+.activity-delete-one:hover{background:#fff0f0}
+@media(max-width:600px){.activity-tools-bottom>*{flex:1 1 100%}.activity-actions>*{flex:1}.activity-entry{align-items:flex-start}.activity-delete-one{margin-inline-start:auto}}
+
 </style>
 <style>
 /* Beitna refined blue header and settings styling */
@@ -254,7 +267,15 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <section id="inventory" class="page"><div class="panel"><div class="head"><div><h2>مخزون البيت</h2><p class="muted">الشراء من القائمة يضيف الكمية للمخزون</p></div><button onclick="openStock()">＋ إضافة منتج</button></div><div class="catalog-banner"><div><strong>قائمة مستلزمات البيت الجاهزة</strong><p>أضف الأصناف المقترحة إلى مخزون بيتكم مرة واحدة، ثم عدّل الكميات أو الأسماء أو احذف أي صنف.</p></div><button id="seedStockButton" onclick="seedStockCatalog()">＋ اضغط هنا لإضافة المنتجات المقترحة</button></div><div class="section-tools stock-tools"><input id="stockSearch" placeholder="ابحث في المخزون..." oninput="render()"><select id="stockFilter" onchange="render()"><option value="all">كل أقسام المخزون</option><option>المواد الغذائية</option><option>الفواكه والخضروات</option><option>الألبان والبيض</option><option>المخبوزات</option><option>أدوات المطبخ</option><option>الثلاجة والفريزر</option><option>العناية الشخصية</option><option>الورقيات</option><option>المنظفات</option><option>المشروبات</option><option>مستلزمات المنزل</option><option>أخرى</option></select><button class="secondary stock-filter-button" onclick="openStockFilters()">☷ الفلاتر <span id="stockFilterCount" class="filter-count">0</span></button></div><div id="stockActiveFilters" class="stock-active-filters"></div><div class="category-pills" id="stockCategories"></div><div id="stockList" class="list"></div></div></section>
 <section id="shopping" class="page"><div class="panel"><div class="head"><div><h2>قائمة المشتريات</h2><p class="muted">تظهر اقتراحات المنتجات التي وصلت لحد التنبيه؛ اختر بنفسك ما تريد إضافته، ويمكنك شراء أي منتج يدويًا</p></div><button onclick="openBuy()">＋ إضافة منتج يدويًا</button></div><div class="catalog-banner"><div><strong>قوائم ومتاجر المشتريات</strong><p>أنشئ قوائم منفصلة مثل السوبرماركت والخضار والصيدلية، واربط كل مشترياتك بالمتجر المناسب.</p></div><div class="row"><button class="secondary" onclick="openShoppingList()">＋ قائمة جديدة</button><button class="secondary" onclick="openStore()">＋ إضافة متجر</button></div></div><div id="shoppingBudget" class="shopping-budget"></div><div class="shopping-actions"><button class="secondary" onclick="openOffer()">🏷️ إضافة عرض يدوي</button><button class="secondary" onclick="openShoppingList()">＋ قائمة جديدة</button><button class="primary" onclick="finishShopping()">إنهاء التسوق</button></div><div id="storeTabs" class="store-tabs"></div><div class="store-trip-bar"><button id="tripModeBtn" class="secondary" onclick="toggleShoppingTrip()">🛒 وضع رايح المتجر</button><span id="storeSummary" class="muted"></span></div><div class="section-tools"><select id="shoppingListSelect" onchange="render()"><option value="all">كل القوائم</option></select><select id="shoppingStoreSelect" onchange="render()"><option value="all">كل المتاجر</option></select><input id="buySearch" placeholder="ابحث في المشتريات..." oninput="render()"><select id="buyFilter" onchange="render()"><option value="all">كل المشتريات</option><option value="needed">مطلوب شراؤه</option><option value="received">تم الاستلام</option><option value="deferred">مؤجل</option><option value="الورقيات">الورقيات</option><option value="المنظفات">المنظفات</option><option value="المواد الغذائية">المواد الغذائية</option><option value="الثلاجة والفريزر">الثلاجة والفريزر</option><option value="العناية الشخصية">العناية الشخصية</option><option value="مستلزمات المنزل">مستلزمات المنزل</option><option value="المشروبات">المشروبات</option><option value="أخرى">أخرى</option></select></div><div id="buyList" class="list"></div></div></section>
 <section id="expenses" class="page"><div class="panel"><div class="head"><div><h2>مصروفات البيت</h2><p class="muted">سجل المصروفات وتابع إجمالي الإنفاق</p></div><button onclick="openExpense()">＋ إضافة مصروف</button></div><div class="stats"><div class="stat"><span>إجمالي الشهر</span><b id="expenseMonthTotal">0</b></div><div class="stat"><span>عدد العمليات</span><b id="expenseCount">0</b></div></div><div id="expenseList" class="list"></div></div></section>
-<section id="activity" class="page"><div class="panel"><div class="head"><div><h2>سجل نشاط البيت</h2><p class="muted">كل تغيير مسجل باسم صاحبه وتاريخه ووقته</p></div><span class="tag">مشترك بين أفراد البيت</span></div><div id="activityList" class="list"><div class="empty">جاري تحميل سجل النشاط…</div></div></div></section><section id="reports" class="page"><div class="panel"><div class="head"><h2>تقارير البيت</h2></div><div class="grid2"><div class="item"><strong>إجمالي المنتجات</strong><b id="reportStock">—</b></div><div class="item"><strong>النواقص</strong><b id="reportLow">—</b></div></div><p class="muted">ملخص مباشر من بيانات المخزون والمشتريات والمصروفات.</p></div></section>
+<section id="activity" class="page"><div class="panel">
+<div class="head"><div><h2>سجل نشاط البيت</h2><p class="muted">كل تغيير مسجل باسم صاحبه وتاريخه ووقته</p></div><span class="tag">مشترك بين أفراد البيت</span></div>
+<div class="activity-tools">
+ <div class="activity-tools-top"><span id="activityCount" class="muted">0 نشاط</span><div class="activity-actions"><button class="secondary small" onclick="toggleActivitySelection(true)">تحديد الكل</button><button class="secondary small" onclick="toggleActivitySelection(false)">إلغاء التحديد</button></div></div>
+ <div class="activity-tools-bottom"><button class="danger small" id="deleteSelectedActivities" onclick="confirmDeleteActivities('selected')" disabled>حذف المحدد <span id="selectedActivityCount">0</span></button><button class="secondary small" onclick="confirmDeleteActivities('older')">حذف الأقدم من 90 يومًا</button><button class="danger small" onclick="confirmDeleteActivities('all')">مسح السجل بالكامل</button></div>
+ <p class="activity-hint">الحذف يخص سجل النشاط فقط، ولا يؤثر على المخزون أو المشتريات أو الوصفات.</p>
+</div>
+<div id="activityList" class="list"><div class="empty">جاري تحميل سجل النشاط…</div></div>
+</div></section><section id="reports" class="page"><div class="panel"><div class="head"><h2>تقارير البيت</h2></div><div class="grid2"><div class="item"><strong>إجمالي المنتجات</strong><b id="reportStock">—</b></div><div class="item"><strong>النواقص</strong><b id="reportLow">—</b></div></div><p class="muted">ملخص مباشر من بيانات المخزون والمشتريات والمصروفات.</p></div></section>
 </div></div>
 
 <div class="foot">بيتنا · مساحة عائلية مشتركة وآمنة</div></div>
@@ -562,7 +583,47 @@ async function saveExpense(id=''){let title=$('et').value.trim(),amount=Number($
 function renderExpenses(){let total=expenses.filter(x=>String(x.expense_date).startsWith(monthKey(new Date()))).reduce((a,x)=>a+Number(x.amount||0),0);if($('expenseMonthTotal'))$('expenseMonthTotal').textContent=total.toLocaleString('ar-SA',{maximumFractionDigits:2})+' ر.س';if($('expenseCount'))$('expenseCount').textContent=expenses.length;if($('expenseList'))$('expenseList').innerHTML=expenses.length?expenses.map(x=>`<div class="item"><div><strong>${esc(x.title)}</strong><small>${esc(x.category)} · ${esc(x.expense_date)} · ${esc(x.payment_method||'')}</small></div><div class="item-actions"><b>${Number(x.amount).toFixed(2)} ر.س</b><button class="secondary small" onclick="openExpense('${x.id}')">تعديل</button><button class="danger small" onclick="del('household_expenses','${x.id}')">حذف</button></div></div>`).join(''):'<div class="empty">لم تسجل مصروفات بعد.</div>'}
 function modal(s){$('modalContent').innerHTML=s;$('modalback').classList.add('show')}function closeModal(){$('modalback').classList.remove('show')}
 
-function renderActivity(){let el=$('activityList');if(!el)return;if(!activities.length){el.innerHTML='<div class="empty">لا توجد أنشطة مسجلة حتى الآن. ستظهر هنا الإضافات والتعديلات والحذف تلقائياً.</div>';return}el.innerHTML=activities.map(a=>{let action=({INSERT:'أضاف',UPDATE:'عدّل',DELETE:'حذف',PURCHASED:'أكمل شراء'})[a.action]||'نفّذ إجراءً على';let table=({recipes:'وصفة',recipe_ingredients:'مكوّناً لوصفة',inventory_items:'منتجاً في المخزون',shopping_items:'عنصراً في المشتريات',meal_plans:'وجبة في التقويم'})[a.entity_table]||a.entity_table;let when=new Date(a.created_at).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'});return `<div class="item"><div><strong>${esc(a.actor_name||'عضو بالبيت')} ${action} ${esc(table)}</strong><small>${esc(a.entity_name||'عنصر')} · ${esc(a.actor_email||'')}</small></div><span class="activity-time">${esc(when)}</span></div>`}).join('')}
+function renderActivity(){
+ const el=$('activityList');if(!el)return;
+ const count=$('activityCount');if(count)count.textContent=activities.length+' نشاط';
+ if(!activities.length){el.innerHTML='<div class="empty">لا توجد أنشطة مسجلة حاليًا.</div>';updateActivitySelectionCount();return}
+ el.innerHTML=activities.map(a=>{
+  let action=({INSERT:'أضاف',UPDATE:'عدّل',DELETE:'حذف',PURCHASED:'أكمل شراء'})[a.action]||'نفّذ إجراءً على';
+  let table=({recipes:'وصفة',recipe_ingredients:'مكوّناً لوصفة',inventory_items:'منتجاً في المخزون',shopping_items:'عنصراً في المشتريات',meal_plans:'وجبة في التقويم'})[a.entity_table]||a.entity_table;
+  let when=new Date(a.created_at).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'});
+  return `<div class="item activity-entry"><input class="activity-check" type="checkbox" data-activity-id="${esc(a.id)}" onchange="updateActivitySelectionCount()"><div class="activity-entry-main"><strong>${esc(a.actor_name||'عضو بالبيت')} ${action} ${esc(table)}</strong><small>${esc(a.entity_name||'عنصر')} · ${esc(a.actor_email||'')}</small><small class="activity-time">${esc(when)}</small></div><button class="activity-delete-one" title="حذف هذا النشاط" aria-label="حذف هذا النشاط" onclick="confirmDeleteActivities('one','${esc(a.id)}')">🗑️</button></div>`;
+ }).join('');
+ updateActivitySelectionCount();
+}
+function selectedActivityIds(){return [...document.querySelectorAll('.activity-check:checked')].map(x=>x.dataset.activityId).filter(Boolean)}
+function updateActivitySelectionCount(){
+ const n=selectedActivityIds().length,el=$('selectedActivityCount'),btn=$('deleteSelectedActivities');
+ if(el)el.textContent=String(n);if(btn)btn.disabled=n===0;
+}
+function toggleActivitySelection(on){
+ document.querySelectorAll('.activity-check').forEach(x=>x.checked=!!on);
+ updateActivitySelectionCount();
+}
+function confirmDeleteActivities(mode,id){
+ let title=mode==='one'?'حذف هذا النشاط؟':mode==='selected'?'حذف الأنشطة المحددة؟':mode==='older'?'حذف الأنشطة الأقدم من 90 يومًا؟':'مسح سجل النشاط بالكامل؟';
+ let n=mode==='one'?1:mode==='selected'?selectedActivityIds().length:mode==='older'?activities.filter(a=>new Date(a.created_at)<new Date(Date.now()-90*86400000)).length:activities.length;
+ if(!n)return msg('لا توجد سجلات مطابقة للحذف');
+ const description=mode==='all'?'سيتم حذف جميع سجلات النشاط الخاصة بهذا البيت نهائيًا.':mode==='older'?'سيتم حذف سجلات النشاط الأقدم من 90 يومًا فقط.':'سيتم حذف '+n+' سجل نشاط نهائيًا.';
+ modal(`<h3>${title}</h3><p>${description}</p><p class="muted">لن يتم حذف أي منتج أو مشتريات أو وصفات.</p>${mode==='all'?'<div class="field"><label>اكتب «مسح» للتأكيد</label><input id="activityDeletePhrase" placeholder="مسح"></div>':''}<div class="row" style="margin-top:14px;gap:8px"><button class="danger" onclick="executeDeleteActivities('${mode}','${id||''}')">تأكيد الحذف</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>`);
+}
+async function executeDeleteActivities(mode,id){
+ if(!household?.id)return msg('لم يتم تحديد البيت');
+ if(mode==='all'&&$('activityDeletePhrase')?.value.trim()!=='مسح')return msg('اكتب كلمة مسح للتأكيد');
+ let q=sb.from('activity_logs').delete().eq('household_id',household.id);
+ if(mode==='one')q=q.eq('id',id);
+ else if(mode==='selected'){const ids=selectedActivityIds();if(!ids.length)return msg('حدد نشاطًا واحدًا على الأقل');q=q.in('id',ids)}
+ else if(mode==='older')q=q.lt('created_at',new Date(Date.now()-90*86400000).toISOString());
+ const {error}=await q;
+ if(error)return msg('تعذر حذف سجل النشاط: '+error.message);
+ closeModal();
+ await loadAll();
+ msg('تم حذف سجلات النشاط المحددة');
+}
 function refreshIdentity(){let meta=user?.user_metadata||{};let name=meta.full_name||meta.name||user?.email?.split('@')[0]||'حسابي';$('userName').textContent=name;$('userEmail').textContent=user?.email||'';$('userAvatar').textContent=[...name][0]||'م'}
 function openProfile(){let name=user?.user_metadata?.full_name||user?.user_metadata?.name||'';modal(`<h3>الملف الشخصي</h3><p class="muted">الاسم الذي سيظهر لك ولشريكك في التطبيق وسجل النشاط.</p><div class="field"><label>الاسم الظاهر</label><input id="profileName" value="${esc(name)}" placeholder="اكتب اسمك"></div><div class="row" style="margin-top:14px"><button onclick="saveProfile()">حفظ الاسم</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>`)}
 async function saveProfile(){let name=$('profileName').value.trim();if(!name)return msg('اكتب الاسم الذي تريد ظهوره');let {data,error}=await sb.auth.updateUser({data:{full_name:name}});if(error)return msg(error.message);user=data.user;refreshIdentity();closeModal();msg('تم تحديث الاسم')}
