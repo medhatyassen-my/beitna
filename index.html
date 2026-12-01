@@ -453,15 +453,24 @@ async function finishShopping(){
  const selected=buys.filter(x=>x.status==='purchased'&&(listId==='all'||x.list_id===listId)&&(activeStoreTab==='all'||(activeStoreTab==='none'?!x.store_id:x.store_id===activeStoreTab)));
  if(!selected.length)return msg('حدد الأصناف التي اشتريتها أولًا');
  const total=selected.reduce((n,x)=>n+Number(x.offer_price??x.unit_price??0)*Number(x.quantity||0),0);
- modal(`<h3>إنهاء التسوق</h3><p>اشتريت ${selected.length} أصناف. عند التأكيد ستُضاف كمياتها إلى المخزون تلقائيًا.</p><div class="list">${selected.map(x=>`<div class="item"><strong>${esc(x.name)}</strong><small>${x.quantity} ${esc(x.unit)}</small></div>`).join('')}</div><p>الإجمالي المعروف: ${total.toFixed(2)} ر.س</p><p class="muted">الأصناف غير المحددة ستظل في قائمة المشتريات. لا تحتاج إلى تسجيل استلام كل صنف على حدة.</p><div class="row"><button class="primary" onclick="confirmShoppingTrip()">تأكيد وإنهاء</button><button class="secondary" onclick="closeModal()">رجوع</button></div>`);
+ modal(`<h3>إنهاء التسوق</h3><p>اشتريت ${selected.length} أصناف. يمكنك كتابة الكمية التي اشتريتها لكل صنف، أو تركها فارغة ليُضاف 1 تلقائيًا.</p><div class="list">${selected.map(x=>`<div class="item" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><strong>${esc(x.name)}</strong><small>الوحدة: ${esc(x.unit||'وحدة')}</small></div><label style="display:flex;align-items:center;gap:8px;white-space:nowrap">الكمية <input id="receivedQty_${esc(x.id)}" type="number" min="0.01" step="0.01" placeholder="1" inputmode="decimal" style="width:88px;min-width:88px"></label></div>`).join('')}</div><p class="muted">إذا تركت الكمية فارغة، سيضيف التطبيق وحدة واحدة. الأصناف غير المحددة ستظل في قائمة المشتريات.</p><p>الإجمالي التقديري الحالي: ${total.toFixed(2)} ر.س</p><div class="row"><button class="primary" onclick="confirmShoppingTrip()">تأكيد وإنهاء</button><button class="secondary" onclick="closeModal()">رجوع</button></div>`);
 }
 async function confirmShoppingTrip(){
  const listId=$('shoppingListSelect')?.value||'all';
  const selected=buys.filter(x=>x.status==='purchased'&&(listId==='all'||x.list_id===listId)&&(activeStoreTab==='all'||(activeStoreTab==='none'?!x.store_id:x.store_id===activeStoreTab)));
  if(!selected.length)return closeModal();
+ const received=[];
  for(const x of selected){
-   const {error}=await sb.rpc('mark_shopping_item_purchased',{p_item_id:x.id,p_purchased_quantity:Number(x.quantity||1)});
-   if(error)return msg('تعذر إنهاء التسوق عند الصنف '+x.name+': '+error.message);
+   const field=$('receivedQty_'+x.id);
+   const raw=field?.value?.trim()||'';
+   const qty=raw===''?1:Number(raw);
+   if(!Number.isFinite(qty)||qty<=0){if(field)field.focus();return msg('أدخل كمية صحيحة للصنف '+x.name+' أو اتركها فارغة لإضافة 1');}
+   received.push({item:x,quantity:qty});
+ }
+ for(const entry of received){
+   const {item,quantity}=entry;
+   const {error}=await sb.rpc('mark_shopping_item_purchased',{p_item_id:item.id,p_purchased_quantity:quantity});
+   if(error)return msg('تعذر إنهاء التسوق عند الصنف '+item.name+': '+error.message);
  }
  closeModal();shoppingTripMode=false;await loadAll();msg(`تم إنهاء التسوق وتحديث المخزون لـ ${selected.length} أصناف`);
 }
