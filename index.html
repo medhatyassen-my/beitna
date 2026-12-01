@@ -150,6 +150,9 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 
 
 .shopping-purchase-overview{margin:14px 0}.shopping-purchase-overview .shopping-dashboard-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.purchase-history-panel{margin:14px 0}.purchase-home-panel .shopping-dashboard-grid{grid-template-columns:1fr;gap:6px}.purchase-home-panel .shopping-kpi{background:var(--surface,#fff);border:1px solid var(--line,#e3e9ee);border-radius:12px;padding:9px 11px}.purchase-home-panel .shopping-kpi span,.shopping-purchase-overview .shopping-kpi span{color:var(--muted,#64748b)}.purchase-home-panel .shopping-kpi strong{color:var(--text,#17324a);display:block;font-size:18px;margin:4px 0}.shopping-purchase-overview .shopping-kpi strong{color:var(--text,#17324a);display:block;font-size:22px;margin:7px 0}.purchase-home-recent{margin-top:14px;border-top:1px solid var(--line,#e3e9ee);padding-top:10px}.purchase-home-recent-title{font-weight:700;margin-bottom:8px}.purchase-home-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line,#e3e9ee)}.purchase-home-row span{display:flex;flex-direction:column;gap:3px}.purchase-home-row small{color:var(--muted,#64748b)}.purchase-home-row strong{white-space:nowrap;color:var(--text,#17324a)}
+
+.meal-reports-panel{margin-top:18px}.meal-report-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.meal-report-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 18px}.meal-report-stats .stat b{font-size:26px}.meal-report-columns{margin-top:12px}.meal-report-bar{height:7px;background:#edf1f3;border-radius:10px;overflow:hidden;margin-top:7px}.meal-report-bar span{display:block;height:100%;background:var(--accent);border-radius:10px}.meal-report-row{display:block}.meal-report-row small{color:var(--muted)}@media(max-width:800px){.meal-report-filters,.meal-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.sidebar,.topbar,.meal-report-filters,.meal-reports-panel button{display:none!important}.workspace{padding:0!important}.page{display:none!important}#reports.page{display:block!important}.meal-reports-panel{box-shadow:none;border:0}}
 </style>
 <style>
 /* Beitna refined blue header and settings styling */
@@ -373,7 +376,28 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <p class="activity-hint">الحذف يخص سجل النشاط فقط، ولا يؤثر على المخزون أو المشتريات أو الوصفات.</p>
 </div>
 <div id="activityList" class="list"><div class="empty">جاري تحميل سجل النشاط…</div></div>
-</div></section><section id="reports" class="page"><div class="panel"><div class="head"><h2>تقارير البيت</h2></div><div class="grid2"><div class="item"><strong>إجمالي المنتجات</strong><b id="reportStock">—</b></div><div class="item"><strong>النواقص</strong><b id="reportLow">—</b></div><div class="item"><strong>إجمالي المشتريات المسعّرة</strong><b id="reportPurchaseTotal">—</b></div><div class="item"><strong>عدد عمليات الشراء</strong><b id="reportPurchaseCount">—</b></div></div><div class="head" style="margin-top:18px"><h3>الإنفاق حسب المتجر</h3></div><div id="reportPurchaseStores" class="list"></div><div class="head" style="margin-top:18px"><h3>الأكثر شراءً</h3></div><div id="reportTopProducts" class="list"></div><p class="muted">إجمالي الإنفاق يجمع الأسعار المسجلة فقط؛ الأصناف التي لم يُدخل لها سعر لا تُحسب كصفر.</p></div></section>
+</div></section><section id="reports" class="page"><div class="panel"><div class="head"><h2>تقارير البيت</h2></div><div class="grid2"><div class="item"><strong>إجمالي المنتجات</strong><b id="reportStock">—</b></div><div class="item"><strong>النواقص</strong><b id="reportLow">—</b></div><div class="item"><strong>إجمالي المشتريات المسعّرة</strong><b id="reportPurchaseTotal">—</b></div><div class="item"><strong>عدد عمليات الشراء</strong><b id="reportPurchaseCount">—</b></div></div><div class="head" style="margin-top:18px"><h3>الإنفاق حسب المتجر</h3></div><div id="reportPurchaseStores" class="list"></div><div class="head" style="margin-top:18px"><h3>الأكثر شراءً</h3></div><div id="reportTopProducts" class="list"></div><p class="muted">إجمالي الإنفاق يجمع الأسعار المسجلة فقط؛ الأصناف التي لم يُدخل لها سعر لا تُحسب كصفر.</p></div>
+<div class="panel meal-reports-panel">
+ <div class="head"><div><h2>تقارير الأكلات وخطة الوجبات</h2><p class="muted">تحليل الوجبات المسجلة وتكرار الأكلات خلال الفترة المحددة</p></div><button class="secondary small" onclick="window.print()">طباعة التقرير</button></div>
+ <div class="meal-report-filters">
+  <div class="field"><label>الفترة</label><select id="mealReportPeriod" onchange="toggleMealReportDates();renderMealReports()"><option value="month">الشهر الحالي</option><option value="last30">آخر 30 يومًا</option><option value="year">السنة الحالية</option><option value="all">كل الفترة</option><option value="custom">فترة مخصصة</option></select></div>
+  <div class="field meal-report-custom hidden" id="mealReportFromWrap"><label>من تاريخ</label><input id="mealReportFrom" type="date" onchange="renderMealReports()"></div>
+  <div class="field meal-report-custom hidden" id="mealReportToWrap"><label>إلى تاريخ</label><input id="mealReportTo" type="date" onchange="renderMealReports()"></div>
+ </div>
+ <div class="stats meal-report-stats">
+  <div class="stat"><span>إجمالي الوجبات المخططة</span><b id="mealReportTotal">0</b></div>
+  <div class="stat"><span>أيام بها خطة</span><b id="mealReportDays">0</b></div>
+  <div class="stat"><span>أكلات مختلفة</span><b id="mealReportVariety">0</b></div>
+  <div class="stat"><span>متوسط الوجبات في اليوم المخطط</span><b id="mealReportAverage">0</b></div>
+ </div>
+ <div class="grid2 meal-report-columns">
+  <div><div class="head"><h3>الأكثر تكرارًا</h3></div><div id="mealReportTop" class="list"></div></div>
+  <div><div class="head"><h3>الأقل تكرارًا</h3></div><div id="mealReportLeast" class="list"></div></div>
+ </div>
+ <div class="head" style="margin-top:20px"><h3>تكرار كل أكلة</h3></div><div id="mealReportAllRecipes" class="list"></div>
+ <div class="head" style="margin-top:20px"><h3>ملخص الوجبات حسب الشهر</h3></div><div id="mealReportMonths" class="list"></div>
+ <p class="muted">التقرير يعتمد على الوجبات المحفوظة في التقويم فقط. لا يتم تسجيل حالة «تم التنفيذ» أو «تم التخطي»، ولا يحدث أي خصم من المخزون.</p>
+</div></div></section>
 </div></div>
 
 <div class="foot">بيتنا · مساحة عائلية مشتركة وآمنة</div></div>
@@ -421,7 +445,28 @@ function openPurchaseDetails(id){
  modal(`<h3>تفاصيل عملية الشراء</h3><p class="muted">${new Date(t.purchased_at).toLocaleString('ar-SA',{dateStyle:'full',timeStyle:'short'})}</p><div class="list">${its.map(x=>`<div class="item"><div><strong>${esc(x.product_name)}</strong><small>${esc(x.store_name||'بدون متجر')} · ${Number(x.received_quantity)} ${esc(x.unit||'')}</small></div><div class="field"><label>الكمية المستلمة</label><input id="purchaseQty_${x.id}" type="number" min="0.01" step="0.01" value="${Number(x.received_quantity)}"><label>سعر الوحدة (ر.س)</label><input id="purchasePrice_${x.id}" type="number" min="0" step="0.01" placeholder="غير مسجل" value="${x.unit_price==null?'':Number(x.unit_price)}"><label>المتجر</label><input id="purchaseStore_${x.id}" value="${esc(x.store_name||'بدون متجر')}"></div><button class="secondary small" onclick="savePurchaseItem('${x.id}','${id}')">حفظ</button></div>`).join('')}</div><p class="muted">أي تعديل يُسجل تلقائيًا في سجل تعديلات المشتريات.</p><button class="secondary" onclick="closeModal()">إغلاق</button>`);
 }
 async function savePurchaseItem(itemId,txId){const raw=$('purchasePrice_'+itemId)?.value??'',price=raw===''?null:Number(raw),qty=Number($('purchaseQty_'+itemId)?.value),store=$('purchaseStore_'+itemId)?.value.trim()||'بدون متجر';if(price!==null&&(!Number.isFinite(price)||price<0))return msg('أدخل سعرًا صحيحًا أو اتركه فارغًا');if(!Number.isFinite(qty)||qty<=0)return msg('أدخل كمية صحيحة');const {error}=await sb.rpc('update_purchase_item',{p_item_id:itemId,p_new_quantity:qty,p_new_price:price,p_new_store_name:store});if(error)return msg('تعذر حفظ التعديل: '+error.message);await loadPurchaseHistory();openPurchaseDetails(txId);msg('تم حفظ التعديل وتوثيقه');}
+function toggleMealReportDates(){const custom=$('mealReportPeriod')?.value==='custom';$('mealReportFromWrap')?.classList.toggle('hidden',!custom);$('mealReportToWrap')?.classList.toggle('hidden',!custom);}
+function mealReportRange(){const mode=$('mealReportPeriod')?.value||'month',now=new Date(),today=dateKey(now);let from='',to=today;if(mode==='month')from=monthKey(now)+'-01';else if(mode==='last30'){const d=new Date(now);d.setDate(d.getDate()-29);from=dateKey(d);}else if(mode==='year')from=now.getFullYear()+'-01-01';else if(mode==='custom'){from=$('mealReportFrom')?.value||'';to=$('mealReportTo')?.value||today;}return {from,to,mode};}
+function renderMealReports(){
+ const host=$('mealReportAllRecipes');if(!host)return;
+ const {from,to,mode}=mealReportRange();let rows=(Array.isArray(meals)?meals:[]).filter(x=>{const d=String(x.meal_date||'').slice(0,10);return (!from||d>=from)&&(!to||d<=to)});
+ const counts=new Map();rows.forEach(x=>counts.set(String(x.recipe_id),(counts.get(String(x.recipe_id))||0)+1));
+ const known=recipes.map(r=>({id:String(r.id),name:r.name||'أكلة بدون اسم',count:counts.get(String(r.id))||0}));
+ const ranked=known.filter(x=>x.count>0).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ar'));
+ const days=new Set(rows.map(x=>String(x.meal_date).slice(0,10))).size,unique=ranked.length;
+ $('mealReportTotal').textContent=rows.length;$('mealReportDays').textContent=days;$('mealReportVariety').textContent=unique;$('mealReportAverage').textContent=days?(rows.length/days).toFixed(1):'0';
+ const max=Math.max(1,...ranked.map(x=>x.count));
+ const card=x=>`<div class="item meal-report-row"><div style="width:100%"><div style="display:flex;justify-content:space-between;gap:10px"><strong>${esc(x.name)}</strong><b>${x.count} مرة</b></div><div class="meal-report-bar"><span style="width:${Math.round(x.count/max*100)}%"></span></div></div></div>`;
+ $('mealReportTop').innerHTML=ranked.length?ranked.slice(0,5).map(card).join(''):'<div class="empty">لا توجد وجبات في الفترة المحددة.</div>';
+ const least=ranked.length?[...ranked].sort((a,b)=>a.count-b.count||a.name.localeCompare(b.name,'ar')).slice(0,5):[];
+ $('mealReportLeast').innerHTML=least.length?least.map(card).join(''):'<div class="empty">لا توجد بيانات كافية.</div>';
+ $('mealReportAllRecipes').innerHTML=ranked.length?ranked.map(card).join(''):'<div class="empty">لم يتم تسجيل وجبات في هذه الفترة.</div>';
+ const months={};rows.forEach(x=>{const key=String(x.meal_date||'').slice(0,7);if(!key)return;months[key]=(months[key]||0)+1;});
+ const monthRows=Object.entries(months).sort((a,b)=>b[0].localeCompare(a[0]));
+ $('mealReportMonths').innerHTML=monthRows.length?monthRows.map(([k,v])=>{const [y,m]=k.split('-').map(Number),label=new Date(y,m-1,1).toLocaleDateString('ar-SA',{month:'long',year:'numeric'});return `<div class="item"><strong>${label}</strong><b>${v} وجبة</b></div>`}).join(''):'<div class="empty">لا توجد بيانات شهرية للفترة المحددة.</div>';
+}
 function renderPurchaseReports(){
+ renderMealReports();
  const total=moneyKnown(purchaseItems),storesAgg={},productsAgg={};purchaseItems.forEach(x=>{const st=x.store_name||'بدون متجر';storesAgg[st]=(storesAgg[st]||0)+(x.unit_price==null?0:Number(x.unit_price)*Number(x.received_quantity||0));const nm=x.product_name||'منتج';productsAgg[nm]=(productsAgg[nm]||0)+Number(x.received_quantity||0)});
  if($('reportPurchaseTotal'))$('reportPurchaseTotal').textContent=total.toFixed(2)+' ر.س';if($('reportPurchaseCount'))$('reportPurchaseCount').textContent=purchaseTransactions.length;
  if($('reportPurchaseStores'))$('reportPurchaseStores').innerHTML=Object.entries(storesAgg).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="item"><strong>${esc(n)}</strong><b>${v.toFixed(2)} ر.س</b></div>`).join('')||'<div class="empty">لا توجد بيانات مشتريات بعد</div>';
@@ -682,7 +727,7 @@ function subscribe(){
   .on('postgres_changes',{event:'*',schema:'public',table:'shopping_items',filter:'household_id=eq.'+h},()=>loadAll())
   .subscribe();
 }
-function go(tab){document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='calendar')renderCalendar();if(tab==='home')renderDashboardShopping()}document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function go(tab){document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='calendar')renderCalendar();if(tab==='reports'){toggleMealReportDates();renderMealReports();}if(tab==='home')renderDashboardShopping()}document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let calendarView='week';
 function setCalendarView(view){calendarView=view;renderCalendar()}
