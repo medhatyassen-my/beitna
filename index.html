@@ -471,9 +471,9 @@ function renderDashboardExtras(){
  const todayKey=dateKey(new Date()),currentMonthKey=monthKey(new Date());
  const futureMeals=meals.filter(x=>x.meal_date&&x.meal_date>todayKey);
  const plannedFutureDaysThisMonth=new Set(futureMeals.filter(x=>x.meal_date.startsWith(currentMonthKey)).map(x=>x.meal_date)).size;
- if($('dashMeals'))$('dashMeals').textContent=futureMeals.length+' وجبات مستقبلية · '+plannedFutureDaysThisMonth+' أيام مخططة هذا الشهر';
+ const futureMealsLabel=futureMeals.length+' وجبات مستقبلية · '+plannedFutureDaysThisMonth+' أيام مخططة هذا الشهر';
+ ['dashMeals','calendarDashMeals','recipesDashMeals'].forEach(id=>{if($(id))$(id).textContent=futureMealsLabel});
  if($('dashRecipes'))$('dashRecipes').textContent=recipes.length+' وصفة';
- ['calendarDashMeals','recipesDashMeals'].forEach(id=>{if($(id))$(id).textContent=meals.length+' وجبات'});
  ['calendarDashRecipes','recipesDashRecipes'].forEach(id=>{if($(id))$(id).textContent=recipes.length+' وصفة'});
  if($('dashExpense'))$('dashExpense').textContent='إجمالي '+(expenses.reduce((a,x)=>a+Number(x.amount||0),0)).toLocaleString('en-US')+' ر.س';
  ['calendarDashExpense','recipesDashExpense'].forEach(id=>{if($(id))$(id).textContent='إجمالي '+(expenses.reduce((a,x)=>a+Number(x.amount||0),0)).toLocaleString('en-US')+' ر.س'});
