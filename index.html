@@ -496,6 +496,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="drawer-section"><b>إدارة البيت والأسرة</b>
     <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
+    <button class="drawer-row" id="userManagementButton" onclick="openUserManagement()">إدارة المستخدمين والأدوار　›</button>
   </div>
   <div class="drawer-section"><b>تخصيص المظهر</b><div class="theme-swatches"><button data-theme="orange" class="selected" onclick="setTheme('orange')"></button><button data-theme="green" onclick="setTheme('green')"></button><button data-theme="blue" onclick="setTheme('blue')"></button><button data-theme="purple" onclick="setTheme('purple')"></button><button data-theme="pink" onclick="setTheme('pink')"></button></div></div>
   <div class="drawer-section"><b>نمط العرض</b><div class="view-options"><button class="selected" onclick="setView('grid',this)">▦ شبكي</button><button onclick="setView('list',this)">☰ قائمة</button></div></div>
@@ -582,7 +583,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id);let sb, user, household, recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
+const $=id=>document.getElementById(id);let sb, user, household, currentRole='PENDING', recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
 const cfg=JSON.parse(localStorage.getItem('beitna_cloud_cfg')||'{}');document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -717,13 +718,16 @@ async function afterAuth(){
  if(!user){show('auth');return}
  // اقرأ عضوية المستخدم الحالي فقط؛ لا تختَر أول بيت عشوائيًا من جدول الأعضاء.
  const {data,error}=await sb.from('household_members')
-  .select('household_id,households(id,name,invite_code)')
+  .select('household_id,role,households(id,name,invite_code)')
   .eq('user_id',user.id)
   .maybeSingle();
  if(error){show('join');const joinMsg=$('joinMsg');if(joinMsg)joinMsg.textContent='تعذر قراءة بيانات البيت: '+error.message;return}
  if(!data || !data.households){household=null;show('join');return}
- household=data.households;
+ household=data.households; currentRole=data.role||'PENDING';
+ if(currentRole==='PENDING'){show('join');$('joinMsg').textContent='تم ربط حسابك بالبيت، لكن لم يتم تعيين دور لك بعد. اطلب من ADMIN تعيين صلاحياتك.';return;}
  show('app');
+ const um=$('userManagementButton');if(um)um.style.display=currentRole==='ADMIN'?'':'none';
+ document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{const adminOnly=['recipes','expenses','reports','activity'];b.style.display=(currentRole==='SHOPPING_SHORTAGES'&&adminOnly.includes(b.dataset.tab))?'none':'';});
  const houseLabel=$('houseLabel'); if(houseLabel) houseLabel.textContent=household.name+' · 4 أفراد';
  await refreshIdentity();
  await loadAll();
@@ -732,14 +736,29 @@ async function afterAuth(){
 async function createHouse(){let name=$('houseName').value.trim()||'بيتنا';let {data,error}=await sb.rpc('create_household',{p_name:name});$('joinMsg').textContent=error?error.message:'تم إنشاء البيت';if(data){household={id:data.id,name,invite_code:data.invite_code};await afterAuth()}}
 async function joinHouse(){let code=$('inviteCode').value.trim().toUpperCase();let {data,error}=await sb.rpc('join_household',{p_invite_code:code});$('joinMsg').textContent=error?error.message:'تم الانضمام';if(data)await afterAuth()}
 async function openFamilySettings(){
+  if(currentRole==='PENDING')return msg('لا توجد صلاحيات مفعلة لهذا الحساب');
   if(!household?.id) return msg('لم يتم تحديد البيت المرتبط بالحساب');
   const {data,error}=await sb.from('household_members').select('user_id,role').eq('household_id',household.id);
   if(error) return modal(`<h3>أفراد العائلة</h3><p>تعذر تحميل قائمة أفراد البيت: ${esc(error.message)}</p><button onclick="closeModal()">إغلاق</button>`);
   const members=data||[];
-  const rows=members.map((m,i)=>`<div class="family-member-row"><span class="family-member-avatar">${i===0?'👤':'♡'}</span><span><b>${i===0?'عضو في البيت':'فرد من العائلة'}</b><small>${esc(m.role||'عضو')}</small></span></div>`).join('');
+  const rows=members.map((m,i)=>`<div class="family-member-row"><span class="family-member-avatar">${m.role==='ADMIN'?'🛡️':'♡'}</span><span><b>${i===0?'عضو في البيت':'فرد من العائلة'}</b><small>${esc(m.role||'PENDING')}</small></span></div>`).join('');
   modal(`<h3>أفراد العائلة</h3><p class="muted">الأعضاء المرتبطون ببيتكم حالياً: ${members.length}</p><div class="family-member-list">${rows||'<p class="muted">لا توجد بيانات أعضاء متاحة للعرض.</p>'}</div><div class="row" style="margin-top:14px"><button onclick="showInvite()">دعوة شريك البيت</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`);
 }
-function showInvite(){modal(`<h3>دعوة شريكك للبيت</h3><p>أرسل هذا الرمز للطرف الآخر بعد إنشاء حسابه:</p><div class="note" style="font-size:22px;text-align:center;letter-spacing:3px">${esc(household.invite_code)}</div><div class="row" style="margin-top:12px"><button onclick="navigator.clipboard.writeText('${esc(household.invite_code)}').then(()=>msg('تم نسخ الرمز'))">نسخ الرمز</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`)}
+async function openUserManagement(){
+ if(currentRole!=='ADMIN')return msg('إدارة المستخدمين متاحة للـ ADMIN فقط');
+ const {data,error}=await sb.rpc('list_household_members',{p_household_id:household.id});
+ if(error)return modal(`<h3>إدارة المستخدمين</h3><p>تعذر تحميل المستخدمين: ${esc(error.message)}</p><button onclick="closeModal()">إغلاق</button>`);
+ const rows=(data||[]).map(m=>`<div class="family-member-row" style="align-items:center"><span class="family-member-avatar">${m.role==='ADMIN'?'🛡️':'👤'}</span><span style="flex:1;min-width:0"><b>${esc(m.display_name||m.email||'مستخدم')}</b><small>${esc(m.email||'')} · ${esc(m.role)}</small></span><select id="role_${m.user_id}" style="max-width:190px"><option value="PENDING" ${m.role==='PENDING'?'selected':''}>Pending</option><option value="ADMIN" ${m.role==='ADMIN'?'selected':''}>ADMIN</option><option value="SHOPPING_SHORTAGES" ${m.role==='SHOPPING_SHORTAGES'?'selected':''}>SHOPPING_SHORTAGES</option></select><button class="small" onclick="saveMemberRole('${m.user_id}')">حفظ</button></div>`).join('');
+ modal(`<h3>إدارة المستخدمين والأدوار</h3><p class="muted">البيت: ${esc(household.name)} · إنشاء الحساب يتم عبر تسجيل المستخدم، ثم ينضم برمز البيت ويظهر هنا بحالة Pending لتعيين دوره.</p><div class="note">التدفق: Create User (إنشاء حساب) ← Assign to Household (رمز الدعوة) ← Assign Role ← Activate User.</div><div class="family-member-list">${rows||'<p class="muted">لا يوجد أعضاء.</p>'}</div><div class="row" style="margin-top:14px"><button class="secondary" onclick="showInvite()">نسخ دعوة البيت</button><button onclick="closeModal()">إغلاق</button></div>`);
+}
+async function saveMemberRole(userId){
+ const role=$('role_'+userId)?.value;if(!role)return;
+ if(currentRole!=='ADMIN')return msg('غير مصرح');
+ const {error}=await sb.rpc('assign_household_role',{p_household_id:household.id,p_user_id:userId,p_role:role});
+ if(error)return msg('تعذر حفظ الدور: '+error.message);
+ msg('تم تحديث دور المستخدم');await openUserManagement();
+}
+function showInvite(){if(currentRole!=='ADMIN')return msg('دعوة المستخدمين متاحة للـ ADMIN فقط');modal(`<h3>دعوة شريكك للبيت</h3><p>أرسل هذا الرمز للطرف الآخر بعد إنشاء حسابه:</p><div class="note" style="font-size:22px;text-align:center;letter-spacing:3px">${esc(household.invite_code)}</div><div class="row" style="margin-top:12px"><button onclick="navigator.clipboard.writeText('${esc(household.invite_code)}').then(()=>msg('تم نسخ الرمز'))">نسخ الرمز</button><button class="secondary" onclick="closeModal()">إغلاق</button></div>`)}
 function statusForQuantity(x){
  const quantity=Number(x?.quantity||0);
  const minimum=Number(x?.minimum_quantity||0);
