@@ -740,22 +740,62 @@ async function openFamilySettings(){
   const rows=members.map((m,i)=>`<div class="family-member-row"><span class="family-member-avatar">${m.role==='ADMIN'?'🛡️':'♡'}</span><span><b>${i===0?'عضو في البيت':'فرد من العائلة'}</b><small>${esc(m.role||'PENDING')}</small></span></div>`).join('');
   modal(`<h3>أفراد العائلة</h3><p class="muted">الأعضاء المرتبطون ببيتكم حالياً: ${members.length}</p><div class="family-member-list">${rows||'<p class="muted">لا توجد بيانات أعضاء متاحة للعرض.</p>'}</div><div class="row" style="margin-top:14px"><button class="secondary" onclick="closeModal()">إغلاق</button></div>`);
 }
-async function openUserManagement(){
- if(currentRole!=='ADMIN'||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com')return msg('إدارة الحسابات متاحة للأدمن الرئيسي فقط');
- const {data,error}=await sb.rpc('list_household_members',{p_household_id:household.id});
- if(error)return modal(`<h3>إدارة المستخدمين</h3><p>تعذر تحميل المستخدمين: ${esc(error.message)}</p><button onclick="closeModal()">إغلاق</button>`);
- const rows=(data||[]).map(m=>`<div class="family-member-row" style="align-items:center"><span class="family-member-avatar">${m.role==='ADMIN'?'🛡️':'👤'}</span><span style="flex:1;min-width:0"><b>${esc(m.display_name||m.email||'مستخدم')}</b><small>${esc(m.email||'')} · ${esc(m.role)}</small></span><select id="role_${m.user_id}" style="max-width:190px"><option value="PENDING" ${m.role==='PENDING'?'selected':''}>Pending</option><option value="ADMIN" ${m.role==='ADMIN'?'selected':''}>ADMIN</option><option value="SHOPPING_SHORTAGES" ${m.role==='SHOPPING_SHORTAGES'?'selected':''}>SHOPPING_SHORTAGES</option></select><button class="small" onclick="saveMemberRole('${m.user_id}')">حفظ</button></div>`).join('');
- modal(`<h3>إدارة المستخدمين والأدوار</h3><p class="muted">البيت: ${esc(household.name)} · إدارة الأدوار تتم من خلال خدمة الإدارة الآمنة.</p><div class="family-member-list">${rows||'<p class="muted">لا يوجد أعضاء.</p>'}</div><div class="row" style="margin-top:14px"><button onclick="closeModal()">إغلاق</button></div>`);
-}
-async function saveMemberRole(userId){
- const role=$('role_'+userId)?.value;if(!role)return;
- if(currentRole!=='ADMIN')return msg('غير مصرح');
+let adminManagementData={households:[],users:[]};
+async function adminManageRequest(body){
  const {data:sessionData}=await sb.auth.getSession();
  const accessToken=sessionData?.session?.access_token;
- if(!accessToken)return msg('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
- const {data,error}=await sb.functions.invoke('admin-manage-user',{body:{action:'update_membership',user_id:userId,household_id:household.id,role},headers:{Authorization:`Bearer ${accessToken}`}});
- if(error||data?.error)return msg('تعذر حفظ الدور: '+(data?.error||error.message));
- msg('تم تحديث دور المستخدم');await openUserManagement();
+ if(!accessToken)throw new Error('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
+ const {data,error}=await sb.functions.invoke('admin-manage-user',{body,headers:{Authorization:`Bearer ${accessToken}`}});
+ if(error||data?.error)throw new Error(data?.error||error.message);
+ return data;
+}
+function adminDate(value){return value?String(value).slice(0,10):''}
+async function openUserManagement(){
+ if(currentRole!=='ADMIN'||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com')return msg('إدارة الحسابات متاحة للأدمن الرئيسي فقط');
+ try{adminManagementData=await adminManageRequest({action:'list_admin_data'});renderUserManagement();}
+ catch(e){modal(`<h3>إدارة المستخدمين</h3><p>تعذر تحميل البيانات: ${esc(e.message)}</p><button onclick="closeModal()">إغلاق</button>`)}
+}
+function renderUserManagement(){
+ const houses=adminManagementData.households||[], users=adminManagementData.users||[];
+ const houseOptions=houses.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
+ const cards=users.map(m=>`<section class="panel" style="padding:12px;margin:10px 0;box-shadow:none;border:1px solid var(--line)">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(m.display_name||m.email||'مستخدم')}</b><small>${esc(m.email)} · ${esc((houses.find(h=>h.id===m.household_id)||{}).name||'بيت')}</small></div>
+  <div class="row" style="margin-top:9px;align-items:end;flex-wrap:wrap">
+   <div class="field"><label>دور العضوية</label><select id="am_role_${m.user_id}"><option value="PENDING" ${m.role==='PENDING'?'selected':''}>PENDING</option><option value="ADMIN" ${m.role==='ADMIN'?'selected':''}>ADMIN</option><option value="SHOPPING_SHORTAGES" ${m.role==='SHOPPING_SHORTAGES'?'selected':''}>SHOPPING_SHORTAGES</option></select></div>
+   <div class="field"><label>حالة العضوية</label><select id="am_member_active_${m.user_id}"><option value="true" ${m.is_active?'selected':''}>نشطة</option><option value="false" ${!m.is_active?'selected':''}>موقوفة</option></select></div>
+   <div class="field"><label>بداية العضوية</label><input id="am_member_from_${m.user_id}" type="date" value="${adminDate(m.valid_from)}"></div>
+   <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${m.user_id}" type="date" value="${adminDate(m.valid_until)}"></div>
+   <button class="small" onclick="saveManagedMembership('${m.user_id}','${m.household_id}')">حفظ العضوية</button>
+  </div>
+  <div class="row" style="margin-top:8px;align-items:end;flex-wrap:wrap">
+   <div class="field"><label>حالة الحساب</label><select id="am_account_status_${m.user_id}"><option value="ACTIVE" ${m.account_status==='ACTIVE'?'selected':''}>نشط</option><option value="SUSPENDED" ${m.account_status==='SUSPENDED'?'selected':''}>موقوف</option></select></div>
+   <div class="field"><label>بداية صلاحية الحساب</label><input id="am_account_from_${m.user_id}" type="date" value="${adminDate(m.account_valid_from)}"></div>
+   <div class="field"><label>نهاية صلاحية الحساب</label><input id="am_account_until_${m.user_id}" type="date" value="${adminDate(m.account_valid_until)}"></div>
+   <button class="secondary small" onclick="saveManagedAccount('${m.user_id}')">حفظ الحساب</button>
+  </div>
+ </section>`).join('');
+ modal(`<h3>إدارة المستخدمين والأدوار</h3><p class="muted">الأدمن الرئيسي: ${esc(user.email)}. التغييرات تُسجل في سجل الإدارة.</p>
+ <details open style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0"><summary style="font-weight:700;cursor:pointer">إنشاء حساب جديد</summary>
+ <div class="form" style="margin-top:12px"><div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
+ <div class="row"><div class="field"><label>البيت</label><select id="am_new_house" multiple size="3">${houseOptions}</select></div><div class="field"><label>الدور</label><select id="am_new_role"><option value="SHOPPING_SHORTAGES">SHOPPING_SHORTAGES</option><option value="ADMIN">ADMIN</option><option value="PENDING">PENDING</option></select></div></div>
+ <div class="row"><div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div><div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div></div>
+ <div class="row"><div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div><div class="field"><label>نهاية العضوية (اختياري)</label><input id="am_new_member_until" type="date"></div></div>
+ <button onclick="createManagedUser()" ${houses.length?'':'disabled'}>إنشاء الحساب وربطه بالبيت</button></div></details>
+ <h4>الحسابات والعضويات الحالية (${users.length})</h4><div style="max-height:48vh;overflow:auto">${cards||'<p class="muted">لا توجد عضويات.</p>'}</div><div class="row" style="margin-top:12px"><button class="secondary" onclick="closeModal()">إغلاق</button><button class="secondary" onclick="openUserManagement()">تحديث القائمة</button></div>`);
+}
+async function createManagedUser(){
+ const email=$('am_new_email')?.value.trim(),password=$('am_new_password')?.value||'',selectedHouses=Array.from($('am_new_house')?.selectedOptions||[]).map(o=>o.value),role=$('am_new_role')?.value;
+ if(!email||!password||!selectedHouses.length)return msg('أكمل البريد وكلمة المرور واختر بيتًا واحدًا على الأقل');
+ try{await adminManageRequest({action:'create',email,password,display_name:$('am_new_name').value.trim(),account_valid_from:$('am_new_account_from').value||null,account_valid_until:$('am_new_account_until').value||null,memberships:selectedHouses.map(householdId=>({household_id:householdId,role,valid_from:$('am_new_member_from').value||null,valid_until:$('am_new_member_until').value||null}))});msg('تم إنشاء الحساب وربطه بالبيوت المحددة');await openUserManagement();}
+ catch(e){msg('تعذر إنشاء الحساب: '+e.message)}
+}
+async function saveManagedAccount(userId){
+ try{await adminManageRequest({action:'update_account',user_id:userId,status:$('am_account_status_'+userId).value,valid_from:$('am_account_from_'+userId).value||null,valid_until:$('am_account_until_'+userId).value||null});msg('تم تحديث الحساب');await openUserManagement();}
+ catch(e){msg('تعذر تحديث الحساب: '+e.message)}
+}
+async function saveManagedMembership(userId,householdId){
+ try{await adminManageRequest({action:'update_membership',user_id:userId,household_id:householdId,role:$('am_role_'+userId).value,is_active:$('am_member_active_'+userId).value==='true',valid_from:$('am_member_from_'+userId).value||null,valid_until:$('am_member_until_'+userId).value||null});msg('تم تحديث العضوية');await openUserManagement();}
+ catch(e){msg('تعذر تحديث العضوية: '+e.message)}
 }
 function statusForQuantity(x){
  const quantity=Number(x?.quantity||0);
