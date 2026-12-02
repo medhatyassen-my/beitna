@@ -493,7 +493,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  </div>
  <aside class="settings-drawer" id="settingsDrawer">
   <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="toggleSettings(false)">×</button></div>
-  <div class="drawer-section"><b>إدارة البيت والأسرة</b>
+  <div class="drawer-section" id="householdAdminSettings"><b>إدارة البيت والأسرة</b>
     <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
     <button class="drawer-row" id="userManagementButton" onclick="toggleSettings(false);go('adminUsers')">إدارة المستخدمين والأدوار　›</button>
@@ -734,6 +734,7 @@ async function afterAuth(){
  show('app');
   const isPrimaryAdmin=currentRole==='ADMIN' && (user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
   const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
+  const householdAdminSettings=$('householdAdminSettings');if(householdAdminSettings)householdAdminSettings.style.display=currentRole==='ADMIN'?'':'none';
   const adminNav=$('adminUsersNav');if(adminNav)adminNav.style.display=isPrimaryAdmin?'':'none';
   document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{const adminOnly=['recipes','expenses','reports','activity'];if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}b.style.display=(currentRole==='SHOPPING_SHORTAGES'&&adminOnly.includes(b.dataset.tab))?'none':'';});
  const houseLabel=$('houseLabel'); if(houseLabel) houseLabel.textContent=household.name+' · 4 أفراد';
@@ -742,7 +743,7 @@ async function afterAuth(){
  subscribe();
 }
 async function openFamilySettings(){
-  if(currentRole==='PENDING')return msg('لا توجد صلاحيات مفعلة لهذا الحساب');
+  if(currentRole!=='ADMIN')return msg('عرض أفراد العائلة متاح للأدمن فقط');
   if(!household?.id) return msg('لم يتم تحديد البيت المرتبط بالحساب');
   const {data,error}=await sb.from('household_members').select('user_id,role').eq('household_id',household.id);
   if(error) return modal(`<h3>أفراد العائلة</h3><p>تعذر تحميل قائمة أفراد البيت: ${esc(error.message)}</p><button onclick="closeModal()">إغلاق</button>`);
