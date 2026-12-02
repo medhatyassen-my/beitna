@@ -452,6 +452,17 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 }
 @media(max-width:420px){.header-date{display:none!important}.brand-copy small{max-width:140px}.side-nav button{flex-basis:62px!important;width:62px!important;min-width:62px!important}.side-settings{flex-basis:60px!important;width:60px!important}}
 </style>
+
+<style id="profile-security-styles">
+.profile-settings-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:22px;margin-top:14px}
+.profile-photo-area{display:flex;align-items:center;gap:16px;padding:16px;background:#f7fafc;border:1px solid #e8eef3;border-radius:15px}
+.profile-photo-preview{width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#2165b8,#3986d7);color:#fff;font-size:28px;font-weight:800;border:3px solid white;box-shadow:0 3px 12px #163c6522}
+.profile-photo-preview img{width:100%;height:100%;object-fit:cover}
+.profile-photo-area .button-like{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:10px;background:#eaf1f7;color:#25445f;font-size:12px;font-weight:700;cursor:pointer}
+.profile-password-area{display:grid;gap:10px;padding:16px;background:#fbfcfd;border:1px solid #e8eef3;border-radius:15px}
+@media(max-width:800px){.profile-settings-layout{grid-template-columns:1fr}.profile-photo-area{align-items:flex-start}.profile-password-area .grid2{grid-template-columns:1fr}}
+.header-user .avatar{overflow:hidden}.header-user .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -544,6 +555,11 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="settings-page-heading"><div><span class="settings-kicker">BEITNA PREFERENCES</span><h2>إعدادات بيتنا</h2><p>خصص تجربة إدارة المنزل بما يناسب أسرتك</p></div><button class="secondary" onclick="go('home')">← العودة للرئيسية</button></div>
   <div class="settings-page-grid">
   <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="go('home')">العودة للرئيسية</button></div>
+  <div class="drawer-section primary-wide" id="personalProfileSettings"><b>الملف الشخصي والأمان</b>
+    <div class="profile-settings-layout">
+      <div class="profile-photo-area"><div class="profile-photo-preview" id="settingsAvatarPreview">م</div><div><b>الصورة الشخصية</b><p class="muted">تظهر بجانب اسمك في أعلى التطبيق</p><div class="row"><label class="button-like" for="profileAvatarFile">اختيار صورة</label><button class="secondary small" type="button" onclick="removeProfileAvatar()">حذف الصورة</button></div><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadProfileAvatar(this)"></div></div>
+      <div class="profile-password-area"><b>تغيير كلمة المرور</b><p class="muted">استخدم كلمة مرور قوية لا تقل عن 8 أحرف</p><div class="grid2"><div class="field"><label>كلمة المرور الحالية</label><input id="profileCurrentPassword" type="password" autocomplete="current-password"></div><div class="field"><label>كلمة المرور الجديدة</label><input id="profileNewPassword" type="password" autocomplete="new-password"></div></div><div class="field"><label>تأكيد كلمة المرور الجديدة</label><input id="profileConfirmPassword" type="password" autocomplete="new-password"></div><button type="button" onclick="changeMyPassword()">تحديث كلمة المرور</button></div>
+  </div>
   <div class="drawer-section" id="householdAdminSettings"><b>إدارة البيت والأسرة</b>
     <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
@@ -765,7 +781,7 @@ function renderDashboardExtras(){
  if($('monthSummary'))$('monthSummary').innerHTML=`<div>المشتريات <b>${total.toLocaleString('en-US')} ر.س</b></div><div>النواقص <b>${low.length}</b></div><div>المنتجات <b>${stock.length}</b></div>`;
  let d=$('todayDate');if(d)d.textContent=new Intl.DateTimeFormat('ar-SA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
  let ut=$('userNameTop');if(ut)ut.textContent=$('userName')?.textContent||'مدحت';
- let av=$('userAvatarTop');if(av)av.textContent=$('userAvatar')?.textContent||'م';
+ let av=$('userAvatarTop');if(av)av.innerHTML=$('userAvatar')?.innerHTML||'م';
 }
 function init(){if(!cfg.url||!cfg.key){show('config');return}sb=supabase.createClient(cfg.url,cfg.key);sb.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await afterAuth()}else show('auth')});sb.auth.onAuthStateChange(async(_e,s)=>{if(s){user=s.user;await afterAuth()}else show('auth')})}
 function saveConfig(){localStorage.setItem('beitna_cloud_cfg',JSON.stringify({url:$('sbUrl').value.trim(),key:$('sbKey').value.trim()}));location.reload()}
@@ -1231,9 +1247,14 @@ async function executeDeleteActivities(mode,id){
  await loadAll();
  msg('تم حذف سجلات النشاط المحددة');
 }
-function refreshIdentity(){let meta=user?.user_metadata||{};let name=meta.full_name||meta.name||user?.email?.split('@')[0]||'حسابي';$('userName').textContent=name;$('userEmail').textContent=user?.email||'';$('userAvatar').textContent=[...name][0]||'م'}
-function openProfile(){let name=user?.user_metadata?.full_name||user?.user_metadata?.name||'';modal(`<h3>الملف الشخصي</h3><p class="muted">الاسم الذي سيظهر لك ولشريكك في التطبيق وسجل النشاط.</p><div class="field"><label>الاسم الظاهر</label><input id="profileName" value="${esc(name)}" placeholder="اكتب اسمك"></div><div class="row" style="margin-top:14px"><button onclick="saveProfile()">حفظ الاسم</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>`)}
+function avatarMarkup(url,letter){return url?`<img src="${esc(url)}" alt="" onerror="this.remove()">`:(letter||'م')}
+function refreshIdentity(){let meta=user?.user_metadata||{};let name=meta.full_name||meta.name||user?.email?.split('@')[0]||'حسابي';let letter=[...name][0]||'م';$('userName').textContent=name;$('userEmail').textContent=user?.email||'';$('userAvatar').innerHTML=avatarMarkup(meta.avatar_url,letter);let preview=$('settingsAvatarPreview');if(preview)preview.innerHTML=avatarMarkup(meta.avatar_url,letter)}
+function openProfile(){let name=user?.user_metadata?.full_name||user?.user_metadata?.name||'';modal(`<h3>الملف الشخصي</h3><p class="muted">تعديل الاسم الظاهر في التطبيق.</p><div class="field"><label>الاسم الظاهر</label><input id="profileName" value="${esc(name)}" placeholder="اكتب اسمك"></div><div class="row" style="margin-top:14px"><button onclick="saveProfile()">حفظ الاسم</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>`)}
 async function saveProfile(){let name=$('profileName').value.trim();if(!name)return msg('اكتب الاسم الذي تريد ظهوره');let {data,error}=await sb.auth.updateUser({data:{full_name:name}});if(error)return msg(error.message);user=data.user;refreshIdentity();closeModal();msg('تم تحديث الاسم')}
+async function uploadProfileAvatar(input){const file=input?.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type))return msg('اختر صورة JPG أو PNG أو WEBP');if(file.size>5*1024*1024)return msg('حجم الصورة يجب ألا يتجاوز 5 ميجابايت');try{const img=await createImageBitmap(file);const canvas=document.createElement('canvas');const side=320;canvas.width=side;canvas.height=side;const scale=Math.max(side/img.width,side/img.height),w=img.width*scale,h=img.height*scale;const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,side,side);ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));const path=`${user.id}/avatar.jpg`;const {error:upErr}=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg'});if(upErr)throw upErr;const {data:pub}=sb.storage.from('avatars').getPublicUrl(path);const url=pub.publicUrl+(pub.publicUrl.includes('?')?'&':'?')+'v='+Date.now();const {data,error}=await sb.auth.updateUser({data:{avatar_url:url,avatar_path:path}});if(error)throw error;user=data.user;refreshIdentity();msg('تم تحديث صورتك الشخصية')}catch(e){console.error(e);msg('تعذر رفع الصورة: '+(e.message||'تحقق من إعداد مخزن الصور avatars'))}finally{input.value=''}}
+async function removeProfileAvatar(){const path=user?.user_metadata?.avatar_path;if(path){const {error}=await sb.storage.from('avatars').remove([path]);if(error)return msg('تعذر حذف الصورة: '+error.message)}const {data,error}=await sb.auth.updateUser({data:{avatar_url:null,avatar_path:null}});if(error)return msg(error.message);user=data.user;refreshIdentity();msg('تم حذف الصورة الشخصية')}
+async function changeMyPassword(){const current=$('profileCurrentPassword')?.value||'',next=$('profileNewPassword')?.value||'',confirm=$('profileConfirmPassword')?.value||'';if(!current||!next||!confirm)return msg('أكمل حقول كلمة المرور الثلاثة');if(next.length<8)return msg('كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف');if(next!==confirm)return msg('تأكيد كلمة المرور غير مطابق');if(next===current)return msg('اختر كلمة مرور مختلفة عن الحالية');const {error:verifyErr}=await sb.auth.signInWithPassword({email:user.email,password:current});if(verifyErr)return msg('كلمة المرور الحالية غير صحيحة');const {error}=await sb.auth.updateUser({password:next});if(error)return msg('تعذر تحديث كلمة المرور: '+error.message);$('profileCurrentPassword').value='';$('profileNewPassword').value='';$('profileConfirmPassword').value='';msg('تم تغيير كلمة المرور بنجاح')}
+
 const STOCK_CATEGORIES=['المواد الغذائية','الفواكه والخضروات','الألبان والبيض','المخبوزات','أدوات المطبخ','الثلاجة والفريزر','العناية الشخصية','الورقيات','المنظفات','المشروبات','مستلزمات المنزل','أخرى'];
 function categoryFor(item){
   if(item && typeof item==='object' && item.category && STOCK_CATEGORIES.includes(item.category)) return item.category;
