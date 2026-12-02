@@ -463,6 +463,23 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:800px){.profile-settings-layout{grid-template-columns:1fr}.profile-photo-area{align-items:flex-start}.profile-password-area .grid2{grid-template-columns:1fr}}
 .header-user .avatar{overflow:hidden}.header-user .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
+
+<style id="profile-accordion-styles">
+.settings-page-grid>.profile-accordion{grid-column:1/-1;display:block;margin:0;background:#fff;border:1px solid #e8edf2;border-radius:17px;padding:0;box-shadow:0 5px 18px #18334b07;overflow:hidden}
+.profile-accordion>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 19px;cursor:pointer;user-select:none;color:#243b50}
+.profile-accordion>summary::-webkit-details-marker{display:none}
+.profile-accordion>summary>span:nth-child(2){display:grid;gap:4px;flex:1}
+.profile-accordion>summary b{font-size:13px}
+.profile-accordion>summary small{font-size:11px;color:#82909b;font-weight:400}
+.profile-accordion .accordion-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#f1f6f7;font-size:17px}
+.profile-accordion .accordion-chevron{font-size:20px;color:#82909b;transition:transform .18s}
+.profile-accordion[open] .accordion-chevron{transform:rotate(180deg)}
+.profile-accordion[open]>summary{border-bottom:1px solid #edf0f2;background:#fcfdfd}
+.profile-accordion .accordion-content{padding:16px 18px}
+.profile-accordion .profile-photo-area,.profile-accordion .profile-password-area{margin:0}
+@media(max-width:800px){.profile-accordion .profile-password-area .grid2{grid-template-columns:1fr}.profile-accordion .profile-photo-area{align-items:flex-start}}
+</style>
+
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -555,11 +572,18 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="settings-page-heading"><div><span class="settings-kicker">BEITNA PREFERENCES</span><h2>إعدادات بيتنا</h2><p>خصص تجربة إدارة المنزل بما يناسب أسرتك</p></div><button class="secondary" onclick="go('home')">← العودة للرئيسية</button></div>
   <div class="settings-page-grid">
   <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="go('home')">العودة للرئيسية</button></div>
-  <div class="drawer-section primary-wide" id="personalProfileSettings"><b>الملف الشخصي والأمان</b>
-    <div class="profile-settings-layout">
-      <div class="profile-photo-area"><div class="profile-photo-preview" id="settingsAvatarPreview">م</div><div><b>الصورة الشخصية</b><p class="muted">تظهر بجانب اسمك في أعلى التطبيق</p><div class="row"><label class="button-like" for="profileAvatarFile">اختيار صورة</label><button class="secondary small" type="button" onclick="removeProfileAvatar()">حذف الصورة</button></div><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadProfileAvatar(this)"></div></div>
-      <div class="profile-password-area"><b>تغيير كلمة المرور</b><p class="muted">استخدم كلمة مرور قوية لا تقل عن 8 أحرف</p><div class="grid2"><div class="field"><label>كلمة المرور الحالية</label><input id="profileCurrentPassword" type="password" autocomplete="current-password"></div><div class="field"><label>كلمة المرور الجديدة</label><input id="profileNewPassword" type="password" autocomplete="new-password"></div></div><div class="field"><label>تأكيد كلمة المرور الجديدة</label><input id="profileConfirmPassword" type="password" autocomplete="new-password"></div><button type="button" onclick="changeMyPassword()">تحديث كلمة المرور</button></div>
-  </div>
+  <details class="settings-accordion profile-accordion" id="profilePhotoAccordion">
+    <summary><span class="accordion-icon">📷</span><span><b>الصورة الشخصية</b><small>تغيير الصورة التي تظهر بجانب اسمك</small></span><span class="accordion-chevron">⌄</span></summary>
+    <div class="accordion-content">
+      <div class="profile-photo-area"><div class="profile-photo-preview" id="settingsAvatarPreview">م</div><div><b>صورتك الشخصية</b><p class="muted">تظهر بجانب اسمك في أعلى التطبيق</p><div class="row"><label class="button-like" for="profileAvatarFile">اختيار صورة</label><button class="secondary small" type="button" onclick="removeProfileAvatar()">حذف الصورة</button></div><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadProfileAvatar(this)"></div></div>
+    </div>
+  </details>
+  <details class="settings-accordion profile-accordion" id="profilePasswordAccordion">
+    <summary><span class="accordion-icon">🔒</span><span><b>تغيير كلمة المرور</b><small>تحديث كلمة مرور حسابك بأمان</small></span><span class="accordion-chevron">⌄</span></summary>
+    <div class="accordion-content">
+      <div class="profile-password-area"><p class="muted">استخدم كلمة مرور قوية لا تقل عن 8 أحرف</p><div class="grid2"><div class="field"><label>كلمة المرور الحالية</label><input id="profileCurrentPassword" type="password" autocomplete="current-password"></div><div class="field"><label>كلمة المرور الجديدة</label><input id="profileNewPassword" type="password" autocomplete="new-password"></div></div><div class="field"><label>تأكيد كلمة المرور الجديدة</label><input id="profileConfirmPassword" type="password" autocomplete="new-password"></div><button type="button" onclick="changeMyPassword()">تحديث كلمة المرور</button></div>
+    </div>
+  </details>
   <div class="drawer-section" id="householdAdminSettings"><b>إدارة البيت والأسرة</b>
     <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
