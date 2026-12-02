@@ -417,6 +417,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
     <button data-tab="expenses"><span>▤</span> المصروفات</button>
     <button data-tab="reports"><span>▥</span> التقارير</button>
     <button data-tab="activity"><span>♧</span> نشاط الأسرة</button>
+    <button data-tab="adminUsers" id="adminUsersNav" style="display:none;padding-inline-start:28px"><span>♙</span> إدارة المستخدمين</button>
   </nav>
   <button class="side-settings" onclick="toggleSettings(true)"><span>⚙</span> الإعدادات</button>
   <div class="side-foot">بيتنا · إدارة المنزل بذكاء</div>
@@ -495,7 +496,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="drawer-section"><b>إدارة البيت والأسرة</b>
     <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
-    <button class="drawer-row" id="userManagementButton" onclick="openUserManagement()">إدارة المستخدمين والأدوار　›</button>
+    <button class="drawer-row" id="userManagementButton" onclick="toggleSettings(false);go('adminUsers')">إدارة المستخدمين والأدوار　›</button>
   </div>
   <div class="drawer-section"><b>تخصيص المظهر</b><div class="theme-swatches"><button data-theme="orange" class="selected" onclick="setTheme('orange')"></button><button data-theme="green" onclick="setTheme('green')"></button><button data-theme="blue" onclick="setTheme('blue')"></button><button data-theme="purple" onclick="setTheme('purple')"></button><button data-theme="pink" onclick="setTheme('pink')"></button></div></div>
   <div class="drawer-section"><b>نمط العرض</b><div class="view-options"><button class="selected" onclick="setView('grid',this)">▦ شبكي</button><button onclick="setView('list',this)">☰ قائمة</button></div></div>
@@ -552,7 +553,14 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <p class="activity-hint">الحذف يخص سجل النشاط فقط، ولا يؤثر على المخزون أو المشتريات أو الوصفات.</p>
 </div>
 <div id="activityList" class="list"><div class="empty">جاري تحميل سجل النشاط…</div></div>
-</div></section><section id="reports" class="page">
+</div></section>
+<section id="adminUsers" class="page">
+ <div class="panel">
+  <div class="head"><div><h2>إدارة المستخدمين والأدوار</h2><p class="muted">إدارة الحسابات والعضويات وصلاحية الوصول إلى بيوتكم</p></div><button class="secondary small" onclick="openUserManagement()">↻ تحديث</button></div>
+  <div id="adminUsersContent"><div class="empty">جاري تحميل بيانات المستخدمين…</div></div>
+ </div>
+</section>
+<section id="reports" class="page">
 <div class="panel meal-reports-panel">
  <div class="head"><div><h2>تقارير الأكلات وخطة الوجبات</h2><p class="muted">تحليل الوجبات المسجلة وتكرار الأكلات خلال الفترة المحددة</p></div><button class="secondary small" onclick="window.print()">طباعة التقرير</button></div>
  <div class="meal-report-filters">
@@ -724,8 +732,10 @@ async function afterAuth(){
  household=data.households; currentRole=data.role||'PENDING';
  if(currentRole==='PENDING'){show('join');$('joinMsg').textContent='تم ربط حسابك بالبيت، لكن لم يتم تعيين دور لك بعد. اطلب من ADMIN تعيين صلاحياتك.';return;}
  show('app');
- const um=$('userManagementButton');if(um)um.style.display=(currentRole==='ADMIN' && (user?.email||'').toLowerCase()==='medhat.yassen@gmail.com')?'':'none';
- document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{const adminOnly=['recipes','expenses','reports','activity'];b.style.display=(currentRole==='SHOPPING_SHORTAGES'&&adminOnly.includes(b.dataset.tab))?'none':'';});
+  const isPrimaryAdmin=currentRole==='ADMIN' && (user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
+  const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
+  const adminNav=$('adminUsersNav');if(adminNav)adminNav.style.display=isPrimaryAdmin?'':'none';
+  document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{const adminOnly=['recipes','expenses','reports','activity'];if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}b.style.display=(currentRole==='SHOPPING_SHORTAGES'&&adminOnly.includes(b.dataset.tab))?'none':'';});
  const houseLabel=$('houseLabel'); if(houseLabel) houseLabel.textContent=household.name+' · 4 أفراد';
  await refreshIdentity();
  await loadAll();
@@ -752,36 +762,37 @@ async function adminManageRequest(body){
 function adminDate(value){return value?String(value).slice(0,10):''}
 async function openUserManagement(){
  if(currentRole!=='ADMIN'||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com')return msg('إدارة الحسابات متاحة للأدمن الرئيسي فقط');
+ const target=$('adminUsersContent');if(target)target.innerHTML='<div class="empty">جاري تحميل بيانات المستخدمين…</div>';
  try{adminManagementData=await adminManageRequest({action:'list_admin_data'});renderUserManagement();}
- catch(e){modal(`<h3>إدارة المستخدمين</h3><p>تعذر تحميل البيانات: ${esc(e.message)}</p><button onclick="closeModal()">إغلاق</button>`)}
+ catch(e){if(target)target.innerHTML=`<div class="empty">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:12px"><button class="secondary small" onclick="openUserManagement()">إعادة المحاولة</button></div></div>`;}
 }
 function renderUserManagement(){
+ const target=$('adminUsersContent');if(!target)return;
  const houses=adminManagementData.households||[], users=adminManagementData.users||[];
  const houseOptions=houses.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
- const cards=users.map(m=>`<section class="panel" style="padding:12px;margin:10px 0;box-shadow:none;border:1px solid var(--line)">
-  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(m.display_name||m.email||'مستخدم')}</b><small>${esc(m.email)} · ${esc((houses.find(h=>h.id===m.household_id)||{}).name||'بيت')}</small></div>
-  <div class="row" style="margin-top:9px;align-items:end;flex-wrap:wrap">
+ const cards=users.map(m=>`<section class="panel" style="padding:16px;margin:12px 0;box-shadow:none;border:1px solid var(--line)">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>${esc(m.display_name||m.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(m.email)} · ${esc((houses.find(h=>h.id===m.household_id)||{}).name||'بيت')}</small></div><span class="tag">${m.account_status==='ACTIVE'?'حساب نشط':'حساب موقوف'}</span></div>
+  <div class="row" style="margin-top:14px;align-items:end;flex-wrap:wrap">
    <div class="field"><label>دور العضوية</label><select id="am_role_${m.user_id}"><option value="PENDING" ${m.role==='PENDING'?'selected':''}>PENDING</option><option value="ADMIN" ${m.role==='ADMIN'?'selected':''}>ADMIN</option><option value="SHOPPING_SHORTAGES" ${m.role==='SHOPPING_SHORTAGES'?'selected':''}>SHOPPING_SHORTAGES</option></select></div>
    <div class="field"><label>حالة العضوية</label><select id="am_member_active_${m.user_id}"><option value="true" ${m.is_active?'selected':''}>نشطة</option><option value="false" ${!m.is_active?'selected':''}>موقوفة</option></select></div>
    <div class="field"><label>بداية العضوية</label><input id="am_member_from_${m.user_id}" type="date" value="${adminDate(m.valid_from)}"></div>
    <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${m.user_id}" type="date" value="${adminDate(m.valid_until)}"></div>
    <button class="small" onclick="saveManagedMembership('${m.user_id}','${m.household_id}')">حفظ العضوية</button>
   </div>
-  <div class="row" style="margin-top:8px;align-items:end;flex-wrap:wrap">
+  <div class="row" style="margin-top:10px;align-items:end;flex-wrap:wrap">
    <div class="field"><label>حالة الحساب</label><select id="am_account_status_${m.user_id}"><option value="ACTIVE" ${m.account_status==='ACTIVE'?'selected':''}>نشط</option><option value="SUSPENDED" ${m.account_status==='SUSPENDED'?'selected':''}>موقوف</option></select></div>
    <div class="field"><label>بداية صلاحية الحساب</label><input id="am_account_from_${m.user_id}" type="date" value="${adminDate(m.account_valid_from)}"></div>
    <div class="field"><label>نهاية صلاحية الحساب</label><input id="am_account_until_${m.user_id}" type="date" value="${adminDate(m.account_valid_until)}"></div>
    <button class="secondary small" onclick="saveManagedAccount('${m.user_id}')">حفظ الحساب</button>
   </div>
  </section>`).join('');
- modal(`<h3>إدارة المستخدمين والأدوار</h3><p class="muted">الأدمن الرئيسي: ${esc(user.email)}. التغييرات تُسجل في سجل الإدارة.</p>
- <details open style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0"><summary style="font-weight:700;cursor:pointer">إنشاء حساب جديد</summary>
- <div class="form" style="margin-top:12px"><div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
- <div class="row"><div class="field"><label>البيت</label><select id="am_new_house" multiple size="3">${houseOptions}</select></div><div class="field"><label>الدور</label><select id="am_new_role"><option value="SHOPPING_SHORTAGES">SHOPPING_SHORTAGES</option><option value="ADMIN">ADMIN</option><option value="PENDING">PENDING</option></select></div></div>
- <div class="row"><div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div><div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div></div>
- <div class="row"><div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div><div class="field"><label>نهاية العضوية (اختياري)</label><input id="am_new_member_until" type="date"></div></div>
+ target.innerHTML=`<details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)"><summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد</summary>
+ <div class="form" style="margin-top:16px"><div class="grid2"><div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
+ <div class="grid2"><div class="field"><label>البيت</label><select id="am_new_house" multiple size="3">${houseOptions}</select></div><div class="field"><label>الدور</label><select id="am_new_role"><option value="SHOPPING_SHORTAGES">SHOPPING_SHORTAGES</option><option value="ADMIN">ADMIN</option><option value="PENDING">PENDING</option></select></div></div>
+ <div class="grid2"><div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div><div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div></div>
+ <div class="grid2"><div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div><div class="field"><label>نهاية العضوية (اختياري)</label><input id="am_new_member_until" type="date"></div></div>
  <button onclick="createManagedUser()" ${houses.length?'':'disabled'}>إنشاء الحساب وربطه بالبيت</button></div></details>
- <h4>الحسابات والعضويات الحالية (${users.length})</h4><div style="max-height:48vh;overflow:auto">${cards||'<p class="muted">لا توجد عضويات.</p>'}</div><div class="row" style="margin-top:12px"><button class="secondary" onclick="closeModal()">إغلاق</button><button class="secondary" onclick="openUserManagement()">تحديث القائمة</button></div>`);
+ <div class="head" style="margin-top:8px"><div><h3 style="margin:0">الحسابات والعضويات الحالية</h3><p class="muted">${users.length} عضوية مسجلة</p></div></div><div>${cards||'<p class="empty">لا توجد عضويات.</p>'}</div>`;
 }
 async function createManagedUser(){
  const email=$('am_new_email')?.value.trim(),password=$('am_new_password')?.value||'',selectedHouses=Array.from($('am_new_house')?.selectedOptions||[]).map(o=>o.value),role=$('am_new_role')?.value;
@@ -962,7 +973,16 @@ function subscribe(){
   .on('postgres_changes',{event:'*',schema:'public',table:'shopping_items',filter:'household_id=eq.'+h},()=>loadAll())
   .subscribe();
 }
-function go(tab){document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='calendar')renderCalendar();if(tab==='reports'){toggleMealReportDates();renderMealReports();}if(tab==='home')renderDashboardShopping()}document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function go(tab){
+ if(tab==='adminUsers' && (currentRole!=='ADMIN'||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com'))return msg('إدارة الحسابات متاحة للأدمن الرئيسي فقط');
+ document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab));
+ if(tab==='calendar')renderCalendar();
+ if(tab==='reports'){toggleMealReportDates();renderMealReports();}
+ if(tab==='home')renderDashboardShopping();
+ if(tab==='adminUsers')openUserManagement();
+}
+document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let calendarView='week';
 function setCalendarView(view){calendarView=view;renderCalendar()}
