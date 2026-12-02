@@ -43,6 +43,30 @@ Deno.serve(async (req) => {
       return error;
     };
 
+    if (action === "list_admin_data") {
+      const [{ data: households, error: housesErr }, { data: accessRows, error: accessListErr }, { data: memberships, error: membersErr }] = await Promise.all([
+        admin.from("households").select("id,name").order("name"),
+        admin.from("user_access").select("user_id,status,valid_from,valid_until"),
+        admin.from("household_members").select("user_id,household_id,role,is_active,valid_from,valid_until")
+      ]);
+      if (housesErr || accessListErr || membersErr) return response({ error: housesErr?.message || accessListErr?.message || membersErr?.message }, 500);
+      const authUsers: any[] = [];
+      for (let page = 1; page <= 10; page++) {
+        const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 100 });
+        if (error) return response({ error: error.message }, 500);
+        authUsers.push(...(data.users || []));
+        if (!data.users || data.users.length < 100) break;
+      }
+      const authById = new Map(authUsers.map(u => [u.id, u]));
+      const accessById = new Map((accessRows || []).map(a => [a.user_id, a]));
+      const users = (memberships || []).map(m => {
+        const au: any = authById.get(m.user_id);
+        const ua: any = accessById.get(m.user_id);
+        return { ...m, email: au?.email || "", display_name: au?.user_metadata?.display_name || au?.user_metadata?.full_name || "", account_status: ua?.status || "UNKNOWN", account_valid_from: ua?.valid_from || null, account_valid_until: ua?.valid_until || null };
+      });
+      return response({ households: households || [], users });
+    }
+
     if (action === "create") {
       const email = String(body.email || "").trim().toLowerCase(), password = String(body.password || ""), displayName = String(body.display_name || "").trim();
       const memberships = Array.isArray(body.memberships) ? body.memberships : [];
@@ -117,4 +141,3 @@ Deno.serve(async (req) => {
     return response({ error: error instanceof Error ? error.message : "Unexpected server error." }, 500);
   }
 });
-
