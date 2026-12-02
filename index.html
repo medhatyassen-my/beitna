@@ -203,6 +203,8 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 .header-spacer{flex:1}
 .logout-button{background:#f7f9fc!important;border:1px solid #dce5ef!important;color:#17385f!important;box-shadow:none!important;border-radius:13px!important;padding:10px 17px!important}
 .logout-button span{color:#ff7848;font-size:20px;margin-inline-start:5px}
+.header-settings-button{background:#fff8f0!important;border:1px solid #f5d9bd!important;color:#17385f!important;box-shadow:none!important;border-radius:13px!important;padding:10px 14px!important;font-weight:750!important;white-space:nowrap}
+.header-settings-button:hover{background:#fff1e3!important;border-color:#f2bd8b!important}
 .family-member-list{display:grid;gap:8px;margin-top:12px}
 .family-member-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8eef6;border-radius:12px;background:#f8fbff}
 .family-member-avatar{width:34px;height:34px;border-radius:50%;background:#e8f2ff;display:grid;place-items:center}
@@ -226,7 +228,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  .header-date{font-size:10px;gap:4px}
  .calendar-mark{font-size:17px}
  .online-pill{font-size:10px;padding:6px 8px}
- .logout-button{padding:7px 10px!important;font-size:11px}
+ .logout-button,.header-settings-button{padding:7px 10px!important;font-size:11px}
 }
 @media(max-width:520px){
  .beitna-header{justify-content:space-between}
@@ -235,7 +237,8 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  .header-date{order:3}
  .online-pill{order:4}
  .header-spacer{display:none}
- .logout-button{order:5}
+ .header-settings-button{order:5}
+ .logout-button{order:6}
  .brand-lockup{order:1}
 }
 
@@ -249,7 +252,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 .notification-menu>button>span:first-child{font-size:20px}
 .notification-menu small{display:block;color:#71839d;font-size:11px;margin-top:3px}
 @media(max-width:800px){.header-left-tools{gap:6px}.notification-bell{width:36px;height:36px}.notification-menu{left:auto;right:0;width:min(270px,85vw)}}
-@media(max-width:520px){.beitna-header{gap:7px}.header-left-tools{order:4;width:100%;justify-content:flex-start}.logout-button{order:5}.header-user{order:2}.brand-lockup{order:1}}
+@media(max-width:520px){.beitna-header{gap:7px}.header-left-tools{order:4;width:100%;justify-content:flex-start}.header-settings-button{order:5}.logout-button{order:6}.header-user{order:2}.brand-lockup{order:1}}
 \n
 #purchaseDashboard .shopping-kpi{background:#f7fafc;border:1px solid #dce5eb}#purchaseDashboard .shopping-kpi span{color:#526575}#purchaseDashboard .shopping-kpi strong{color:#17324a}.purchase-history-panel{margin-top:16px}.purchase-history-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.purchase-transaction{align-items:flex-start}.purchase-transaction small{display:block;margin-top:5px;color:var(--muted)}.purchase-transaction .item-actions{align-items:flex-end;flex-direction:column}#purchaseDashboard .shopping-kpi{min-width:0}.receipt-item{gap:12px}
 </style>\n
@@ -279,6 +282,122 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:900px){.shopping-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:560px){.shopping-dashboard{padding:15px!important}.shopping-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.shopping-kpi{min-height:108px;padding:12px!important}.shopping-kpi strong{font-size:24px!important}.shopping-dashboard-head h2{font-size:17px!important}}
 @media(max-width:360px){.shopping-dashboard-grid{grid-template-columns:1fr!important}}
+</style>
+
+
+<style id="beitna-mobile-first-v1">
+/* Mobile-first family experience: preserve desktop layout, improve touch use on phones */
+@media(max-width:800px){
+ html{scroll-padding-bottom:92px} body{font-size:15px;-webkit-text-size-adjust:100%}
+ .workspace{padding:10px 10px calc(92px + env(safe-area-inset-bottom))!important}
+ .beitna-header{position:relative!important;top:auto!important;margin-bottom:12px!important;background:#ffffff!important;border:1px solid #e7edf0!important;box-shadow:0 5px 18px #1733440b!important}
+ .brand-copy small{white-space:normal;line-height:1.35}
+ .header-left-tools{gap:8px}.notification-bell{width:42px;height:42px}
+ .sidebar{height:calc(68px + env(safe-area-inset-bottom))!important;padding:5px 4px calc(5px + env(safe-area-inset-bottom))!important;overflow:visible!important;background:linear-gradient(180deg,#263443,#172536)!important;border-radius:16px 16px 0 0;box-shadow:0 -5px 22px #14253624}
+ .side-nav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px!important;align-items:stretch}
+ .side-nav button{min-width:0!important;width:100%!important;padding:5px 1px!important;min-height:54px;display:flex!important;justify-content:center;align-items:center;gap:3px!important;font-size:clamp(8px,2.15vw,10px)!important;line-height:1.15;white-space:normal;text-align:center;border-radius:10px!important;box-shadow:none!important}
+ .side-nav button span{width:auto!important;font-size:18px!important;line-height:1.1}
+ .side-nav button.active{background:#159b89!important;box-shadow:0 3px 10px #0b171c35!important}
+ .panel{padding:15px!important;border-radius:17px!important;margin-bottom:12px!important}
+ .head{align-items:flex-start;gap:8px;flex-wrap:wrap}.head h2{font-size:17px!important}
+ .dashboard-stats{gap:9px!important}.stat{min-height:88px!important;padding:13px 54px 12px 10px!important;border-radius:15px!important}.stat b{font-size:25px!important}.stat i{right:10px!important;left:auto!important;width:37px!important;height:37px!important;font-size:19px!important}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.category-tile{min-height:92px;padding:10px 6px!important}.category-art{height:40px!important;font-size:27px!important}
+ .quick-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.quick-tiles button{min-height:94px}
+ .dashboard-three{grid-template-columns:1fr!important;gap:10px!important}.dash-list{min-height:0!important}
+ .section-tools{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}.section-tools>*{min-width:0!important;width:100%!important}
+ .row{gap:7px}.row>*{min-width:0}
+ button,input,select,textarea{font-size:14px;min-height:43px}button.small{min-height:38px}
+ .item{padding:12px!important;gap:8px!important}.item-actions{display:flex;flex-wrap:wrap}
+ .modalback{padding:8px!important;align-items:flex-end!important}.modal{width:100%!important;max-width:none!important;max-height:88dvh!important;border-radius:20px 20px 12px 12px!important;padding:18px!important}
+ .toast{bottom:calc(78px + env(safe-area-inset-bottom))!important;left:10px!important;right:10px!important;text-align:center}
+ .meal-report-filters,.meal-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .shopping-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ /* Weekly agenda: one readable day per row instead of seven squeezed columns */
+ #calendarGrid.week-view{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+ #calendarGrid.week-view .weekday{display:none!important}
+ #calendarGrid.week-view .day{min-height:76px!important;padding:12px 14px!important;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:3px 10px;border-radius:15px!important}
+ #calendarGrid.week-view .day>b{grid-row:1 / span 3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f0f4f6;color:#20394a;font-size:17px}
+ #calendarGrid.week-view .day.today>b{background:var(--accent)!important;color:#fff!important}
+ #calendarGrid.week-view .meal{font-size:13px!important;line-height:1.55!important;margin:0!important}
+ #calendarGrid.week-view .day .muted{font-size:12px!important;margin:0!important;align-self:center}
+ #calendarGrid.week-view .day .subtle{font-size:11px}
+ /* Monthly overview remains a compact calendar, with readable touch targets */
+ #calendarGrid.month-view{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}
+ #calendarGrid.month-view .weekday{display:block!important;font-size:9px!important;padding:4px 0!important;white-space:nowrap}
+ #calendarGrid.month-view .day{min-height:68px!important;padding:5px 3px!important;border-radius:10px!important;overflow:hidden}
+ #calendarGrid.month-view .day>b{font-size:12px}
+ #calendarGrid.month-view .meal{font-size:9px!important;line-height:1.25!important;margin-top:5px!important;overflow-wrap:anywhere}
+ #calendarGrid.month-view .day .muted{font-size:8px!important;margin-top:4px!important}
+ #calendarGrid.month-view .day .subtle{font-size:8px!important}
+}
+@media(max-width:380px){
+ .side-nav button{font-size:7.5px!important}.side-nav button span{font-size:16px!important}
+ .brand-copy strong{font-size:19px!important}.header-date{font-size:9px!important}
+ #calendarGrid.month-view .day{min-height:60px!important}
+ .meal-report-stats .stat{padding-inline-start:10px!important}
+}
+@media(min-width:801px){#calendarGrid.week-view{grid-template-columns:repeat(7,minmax(0,1fr))}}
+</style>
+
+
+<style id="beitna-mobile-polish-dec2026">
+/* Precise mobile polish: compact header, readable controls, safe bottom navigation */
+@media(max-width:800px){
+  .workspace{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+  .beitna-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand user" "tools actions";align-items:center!important;gap:8px 10px!important;padding:10px 12px!important;min-height:0!important}
+  .brand-lockup{grid-area:brand!important;min-width:0!important}
+  .header-user{grid-area:user!important;min-width:0!important;justify-self:end}
+  .header-divider,.header-spacer{display:none!important}
+  .header-left-tools{grid-area:tools!important;display:flex!important;align-items:center!important;gap:8px!important;width:auto!important;min-width:0;flex-wrap:wrap!important}
+  .header-date{font-size:11px!important;white-space:nowrap}
+  .online-pill{padding:6px 9px!important}
+  .notification-bell{width:42px!important;height:42px!important;flex:0 0 42px}
+  .beitna-header>.header-settings-button,.beitna-header>.logout-button{grid-area:actions;justify-self:end;min-height:42px!important;padding:8px 12px!important;font-size:12px!important}
+  .beitna-header>.logout-button{grid-area:actions;transform:translateX(-1px)}
+  .beitna-header>.header-settings-button{margin-inline-end:74px}
+  .beitna-header>.logout-button{position:absolute;inset-inline-end:12px;bottom:10px}
+  .beitna-header>.header-settings-button{position:absolute;inset-inline-end:84px;bottom:10px;margin:0}
+  .header-left-tools{padding-inline-end:164px;min-height:42px}
+  .sidebar{height:calc(76px + env(safe-area-inset-bottom))!important;padding:5px 6px calc(5px + env(safe-area-inset-bottom))!important}
+  .side-nav{display:flex!important;justify-content:flex-start!important;gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;width:100%;padding:0 2px 2px;overscroll-behavior-x:contain}
+  .side-nav::-webkit-scrollbar{display:none}
+  .side-nav button{flex:0 0 76px!important;width:76px!important;min-width:76px!important;min-height:62px!important;padding:6px 4px!important;font-size:11px!important;line-height:1.25!important;white-space:normal!important;gap:4px!important}
+  .side-nav button span{font-size:19px!important}
+  button,input,select,textarea{font-size:15px!important;min-height:46px!important}
+  button.small{font-size:13px!important;min-height:40px!important;padding:8px 11px!important}
+  .item strong,.item-copy strong{font-size:15px!important;line-height:1.45}
+  .item small,.item-copy small,.subtle{font-size:12px!important;line-height:1.5}
+  .field label{font-size:13px!important}
+  .stock-tools .stock-filter-button{min-height:46px!important}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:520px){
+  .beitna-header{grid-template-columns:minmax(0,1fr) auto!important}
+  .brand-copy strong{font-size:21px!important}
+  .brand-copy small{font-size:10px!important;max-width:175px}
+  .header-user .avatar{width:34px!important;height:34px!important}
+  .header-user-copy b{font-size:12px!important}
+  .header-left-tools{gap:6px!important;padding-inline-end:154px!important}
+  .header-date{font-size:10px!important}
+  .online-pill{font-size:10px!important}
+  .beitna-header>.header-settings-button{inset-inline-end:80px!important;padding-inline:9px!important}
+  .beitna-header>.logout-button{inset-inline-end:10px!important;padding-inline:9px!important}
+}
+@media(max-width:380px){
+  .beitna-header{padding:9px!important}
+  .brand-copy small{max-width:145px}
+  .header-left-tools{padding-inline-end:145px!important}
+  .header-date{display:none!important}
+  .side-nav button{flex-basis:72px!important;width:72px!important;min-width:72px!important;font-size:10px!important}
+}
+@media(min-width:801px){
+  .beitna-header{gap:12px!important;padding:12px 16px!important;min-height:76px!important}
+  .brand-mark{width:46px!important;height:46px!important;font-size:36px!important}
+  .brand-copy strong{font-size:26px!important}
+  .header-user{min-width:170px!important}
+  .header-user .avatar{width:42px!important;height:42px!important}
+  .header-left-tools{gap:9px!important}
+}
 </style>
 
 </head><body>
@@ -330,6 +449,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
       </div>
     </div>
   </div>
+  <button class="secondary header-settings-button" type="button" onclick="toggleSettings(true)" aria-label="الإعدادات" title="الإعدادات">⚙ الإعدادات</button>
   <button class="secondary logout-button" onclick="signOut()">خروج <span>⇥</span></button>
 </header>
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
@@ -788,7 +908,7 @@ function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(
 let calendarView='week';
 function setCalendarView(view){calendarView=view;renderCalendar()}
 function moveMonth(n){if(calendarView==='week')month.setDate(month.getDate()+n*7);else month.setMonth(month.getMonth()+n);renderCalendar()}
-function renderCalendar(){let y=month.getFullYear(),m=month.getMonth(),f=new Date(y,m,1),l=new Date(y,m+1,0),start,end;if(calendarView==='week'){start=new Date(month.getFullYear(),month.getMonth(),month.getDate());start.setDate(start.getDate()-start.getDay());end=new Date(start);end.setDate(start.getDate()+6);$('monthLabel').textContent=start.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' – '+end.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});}else{start=f;end=l;$('monthLabel').textContent=f.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});}if($('calendarWeekBtn')){$('calendarWeekBtn').classList.toggle('secondary',calendarView!=='week');$('calendarMonthBtn').classList.toggle('secondary',calendarView!=='month');}let g=$('calendarGrid');g.innerHTML=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].map(x=>`<div class="weekday">${x}</div>`).join('');if(calendarView==='month')g.innerHTML+=' <div></div>'.repeat(f.getDay());let count=calendarView==='week'?7:l.getDate();for(let i=0;i<count;i++){let d=calendarView==='week'?new Date(start.getFullYear(),start.getMonth(),start.getDate()+i):new Date(y,m,i+1),k=dateKey(d),dayMeals=meals.filter(x=>x.meal_date===k);let isToday=k===dateKey(new Date());let mealHtml=dayMeals.map(p=>{let r=recipes.find(x=>x.id===p.recipe_id);return r?`<div class="meal">• ${esc(r.name)} <span class="subtle">(${Number(p.servings||r.servings||4)} أفراد)</span></div>`:''}).join('');g.insertAdjacentHTML('beforeend',`<div class="day ${isToday?'today':''}" onclick="editMeal('${k}')"><b>${d.getDate()}</b>${mealHtml||'<div class="muted" style="margin-top:10px;font-size:10px">＋ أضف غداء</div>'}${dayMeals.length>1?`<div class="subtle" style="margin-top:5px">${dayMeals.length} وجبات</div>`:''}</div>`);}updateMealNeeds();}
+function renderCalendar(){let y=month.getFullYear(),m=month.getMonth(),f=new Date(y,m,1),l=new Date(y,m+1,0),start,end;if(calendarView==='week'){start=new Date(month.getFullYear(),month.getMonth(),month.getDate());start.setDate(start.getDate()-start.getDay());end=new Date(start);end.setDate(start.getDate()+6);$('monthLabel').textContent=start.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' – '+end.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});}else{start=f;end=l;$('monthLabel').textContent=f.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});}if($('calendarWeekBtn')){$('calendarWeekBtn').classList.toggle('secondary',calendarView!=='week');$('calendarMonthBtn').classList.toggle('secondary',calendarView!=='month');}let g=$('calendarGrid');g.classList.toggle('week-view',calendarView==='week');g.classList.toggle('month-view',calendarView==='month');g.innerHTML=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].map(x=>`<div class="weekday">${x}</div>`).join('');if(calendarView==='month')g.innerHTML+=' <div></div>'.repeat(f.getDay());let count=calendarView==='week'?7:l.getDate();for(let i=0;i<count;i++){let d=calendarView==='week'?new Date(start.getFullYear(),start.getMonth(),start.getDate()+i):new Date(y,m,i+1),k=dateKey(d),dayMeals=meals.filter(x=>x.meal_date===k);let isToday=k===dateKey(new Date());let mealHtml=dayMeals.map(p=>{let r=recipes.find(x=>x.id===p.recipe_id);return r?`<div class="meal">• ${esc(r.name)} <span class="subtle">(${Number(p.servings||r.servings||4)} أفراد)</span></div>`:''}).join('');g.insertAdjacentHTML('beforeend',`<div class="day ${isToday?'today':''}" onclick="editMeal('${k}')"><b>${d.getDate()}</b>${mealHtml||'<div class="muted" style="margin-top:10px;font-size:10px">＋ أضف غداء</div>'}${dayMeals.length>1?`<div class="subtle" style="margin-top:5px">${dayMeals.length} وجبات</div>`:''}</div>`);}updateMealNeeds();}
 
 function normalizeIngredientName(v){return String(v||'').trim().toLocaleLowerCase().replace(/\s+/g,' ')}
 function normalizeIngredientUnit(v){return String(v||'').trim().toLocaleLowerCase().replace(/\s+/g,' ')}
