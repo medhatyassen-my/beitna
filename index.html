@@ -402,6 +402,56 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 }
 </style>
 
+
+<style id="beitna-header-settings-refresh">
+/* Refined desktop header and dedicated settings page */
+.beitna-header{display:flex!important;align-items:center!important;gap:14px!important;min-height:78px!important;padding:12px 18px!important;margin:8px 0 18px!important;border:1px solid #e6ebf1!important;border-radius:20px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 8px 24px rgba(23,45,66,.07)!important;backdrop-filter:blur(14px);direction:rtl}
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:170px}
+.brand-mark{width:46px!important;height:46px!important;border-radius:15px!important;background:linear-gradient(145deg,#fff4e8,#ffead7)!important;color:#f28a18!important;font-size:35px!important;box-shadow:inset 0 0 0 1px #f8dfc5}
+.brand-copy strong{font-size:25px!important;color:#1b3043!important;letter-spacing:-.4px}
+.brand-copy small{font-size:11px!important;color:#7b8996!important;margin-top:4px}
+.header-divider{height:42px!important;background:#e8edf2!important}
+.header-user{min-width:185px!important;padding:5px 9px!important;border:1px solid #edf0f4!important;border-radius:15px!important;background:#fbfcfd!important;gap:10px!important}
+.header-user .avatar{width:42px!important;height:42px!important;border-radius:13px!important;background:linear-gradient(145deg,#2165b8,#3986d7)!important;border:0!important;box-shadow:0 4px 10px #2165b822!important}
+.header-user-copy b{font-size:14px!important;color:#20364a!important}
+.header-user-copy small{font-size:10px!important;color:#8793a0!important}
+.header-left-tools{display:flex;align-items:center;gap:10px!important;flex-wrap:nowrap}
+.header-date{font-size:12px!important;color:#536779!important;gap:8px!important}
+.calendar-mark{font-size:21px!important;color:#f28a18!important}
+.online-pill{padding:8px 12px!important;font-size:11px!important;background:#edf9f2!important;border-color:#d9f0e2!important}
+.notification-bell{width:42px!important;height:42px!important;background:#fff!important;border:1px solid #e7edf2!important;box-shadow:0 3px 10px #18334b0a!important}
+.logout-button{min-height:42px!important;padding:9px 15px!important;border-radius:13px!important;background:#fff7f4!important;border:1px solid #f5e1d9!important;color:#a94d36!important;font-weight:750!important}
+.logout-button span{color:#e8784c!important}
+.side-settings{display:flex!important;margin-top:auto!important;min-height:48px;justify-content:flex-start;border-top:1px solid #ffffff25!important;border-radius:12px!important;padding:12px!important;color:#f3f6f8!important;background:transparent!important;box-shadow:none!important}
+.side-settings.active{background:linear-gradient(110deg,var(--accent),var(--accent2))!important;color:#fff!important;box-shadow:0 7px 18px #ff850d35!important}
+.settings-page{padding:4px 2px 24px}
+.settings-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;margin-bottom:16px;border:1px solid #e8edf2;border-radius:20px;background:linear-gradient(115deg,#fff 0%,#fffaf4 100%);box-shadow:0 6px 20px #18334b08}
+.settings-page-heading h2{margin:5px 0 4px;font-size:23px;color:#1e3448}
+.settings-page-heading p{margin:0;color:#7a8996;font-size:12px}
+.settings-kicker{font-size:9px;letter-spacing:1.6px;font-weight:800;color:#e18a2a}
+.settings-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.settings-page-grid .drawer-section,.settings-page-grid .drawer-head{background:#fff;border:1px solid #e8edf2;border-radius:17px;padding:17px 18px;box-shadow:0 5px 18px #18334b07}
+.settings-page-grid .drawer-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:#20384c;font-size:17px}
+.settings-page-grid .drawer-section>b{display:block;color:#243b50;font-size:13px;margin-bottom:8px}
+.settings-page-grid .drawer-row{padding:11px 3px;color:#536779;font-size:12px}
+.settings-page-grid .theme-swatches{margin-top:12px}
+.settings-page-grid .primary-wide{grid-column:1/-1}
+.settings-note{grid-column:1/-1;margin:0;padding:12px 15px;border-radius:12px;background:#f5f8fa;color:#758493;font-size:11px}
+@media(max-width:1000px){.beitna-header{gap:9px!important;padding:10px 12px!important}.brand-lockup{min-width:140px}.header-user{min-width:150px!important}.header-user-copy small{display:none}.header-left-tools{gap:7px!important}.header-date{font-size:11px!important}}
+@media(max-width:800px){
+ .beitna-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand user" "tools logout"!important;gap:9px 8px!important;min-height:0!important;padding:11px 12px!important;border-radius:17px!important}
+ .brand-lockup{grid-area:brand!important;min-width:0!important}.brand-mark{width:39px!important;height:39px!important;font-size:30px!important}.brand-copy strong{font-size:21px!important}.brand-copy small{font-size:9px!important;max-width:170px;white-space:normal}
+ .header-user{grid-area:user!important;min-width:0!important;justify-self:end!important;padding:2px!important;border:0!important;background:transparent!important}.header-user .avatar{width:35px!important;height:35px!important}.header-user-copy b{font-size:11px!important}.header-user-copy small{display:none!important}
+ .header-left-tools{grid-area:tools!important;display:flex!important;align-items:center!important;gap:6px!important;min-width:0;width:auto!important;flex-wrap:wrap!important;padding:0!important}.header-date{font-size:10px!important}.calendar-mark{font-size:17px!important}.online-pill{font-size:10px!important;padding:6px 8px!important}.notification-bell{width:36px!important;height:36px!important}
+ .beitna-header>.logout-button{grid-area:logout!important;position:static!important;justify-self:end!important;min-height:38px!important;padding:7px 11px!important;font-size:11px!important}
+ .sidebar{height:calc(78px + env(safe-area-inset-bottom))!important;padding:5px 6px calc(5px + env(safe-area-inset-bottom))!important;overflow:visible!important}
+ .side-brand,.side-house,.side-foot{display:none!important}.side-nav{display:flex!important;align-items:stretch!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;width:100%;padding:0 2px 2px}.side-nav::-webkit-scrollbar{display:none}
+ .side-nav button{flex:0 0 70px!important;width:70px!important;min-width:70px!important;min-height:62px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:5px 3px!important;font-size:9px!important;white-space:normal!important}.side-nav button span{font-size:17px!important;width:auto!important}
+ .side-settings{display:flex!important;flex:0 0 66px!important;width:66px!important;min-height:62px!important;margin:0!important;border:0!important;border-radius:11px!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;padding:5px 3px!important;font-size:9px!important;white-space:normal!important}.side-settings span{font-size:17px!important;width:auto!important}
+ .settings-page-grid{grid-template-columns:1fr}.settings-page-heading{padding:16px;align-items:flex-start}.settings-page-heading h2{font-size:20px}.settings-page-heading button{font-size:11px;padding:8px 10px}
+}
+@media(max-width:420px){.header-date{display:none!important}.brand-copy small{max-width:140px}.side-nav button{flex-basis:62px!important;width:62px!important;min-width:62px!important}.side-settings{flex-basis:60px!important;width:60px!important}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -419,7 +469,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
     <button data-tab="activity"><span>♧</span> نشاط الأسرة</button>
     <button data-tab="adminUsers" id="adminUsersNav" style="display:none;padding-inline-start:28px"><span>♙</span> إدارة المستخدمين</button>
   </nav>
-  <button class="side-settings" onclick="toggleSettings(true)"><span>⚙</span> الإعدادات</button>
+  <button class="side-settings" data-tab="settings" onclick="go('settings')"><span>⚙</span> الإعدادات</button>
   <div class="side-foot">بيتنا · إدارة المنزل بذكاء</div>
 </aside>
 <div class="workspace">
@@ -451,7 +501,6 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
       </div>
     </div>
   </div>
-  <button class="secondary header-settings-button" type="button" onclick="toggleSettings(true)" aria-label="الإعدادات" title="الإعدادات">⚙ الإعدادات</button>
   <button class="secondary logout-button" onclick="signOut()">خروج <span>⇥</span></button>
 </header>
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
@@ -491,8 +540,13 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
    <div class="panel"><div class="head"><h2>ملخص الشهر</h2><span class="tag" id="monthSummaryLabel"></span></div><div class="summary-content"><div class="summary-numbers" id="monthSummary"></div><div class="donut"><span id="expenseTotal">0<br>ر.س</span></div></div></div>
   </div>
  </div>
- <aside class="settings-drawer" id="settingsDrawer">
-  <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="toggleSettings(false)">×</button></div>
+
+</div>
+</section>
+ <section id="settings" class="page settings-page">
+  <div class="settings-page-heading"><div><span class="settings-kicker">BEITNA PREFERENCES</span><h2>إعدادات بيتنا</h2><p>خصص تجربة إدارة المنزل بما يناسب أسرتك</p></div><button class="secondary" onclick="go('home')">← العودة للرئيسية</button></div>
+  <div class="settings-page-grid">
+  <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="go('home')">العودة للرئيسية</button></div>
   <div class="drawer-section" id="householdAdminSettings"><b>إدارة البيت والأسرة</b>
     <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
@@ -502,10 +556,11 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="drawer-section"><b>نمط العرض</b><div class="view-options"><button class="selected" onclick="setView('grid',this)">▦ شبكي</button><button onclick="setView('list',this)">☰ قائمة</button></div></div>
   <div class="drawer-section"><b>تخصيص الأيقونات</b><div class="icon-options">🛒　▣　♨　▥　♟</div></div>
   <div class="drawer-section"><button class="drawer-row" onclick="openCategoryManager()">تعديل الأقسام　›</button><button class="drawer-row" onclick="openUnitManager()">الوحدات والكميات　›</button><button class="drawer-row" onclick="openAlertSettings()">حدود التنبيه الافتراضية　›</button><button class="drawer-row" onclick="openStoreManager()">إدارة المتاجر　›</button><button class="drawer-row" onclick="msg('النسخ الاحتياطي والمزامنة مفعّلان عبر Supabase')">النسخ الاحتياطي والمزامنة　●</button></div>
-  <button class="primary-wide" onclick="toggleSettings(false)">حفظ التغييرات　✓</button>
- </aside>
-</div>
-</section>
+  <p class="settings-note">يتم حفظ تخصيص المظهر ونمط العرض تلقائيًا على هذا الجهاز.</p>
+
+  </div>
+ </section>
+
 <section id="calendar" class="page">
 <div class="quick-tiles">
 
@@ -599,7 +654,7 @@ function show(id){['config','auth','join','app'].forEach(x=>$(x).classList.toggl
 
 const DASH_CATS=[['المواد الغذائية','🥫'],['الفواكه والخضروات','🥦'],['الألبان والبيض','🥛'],['المخبوزات','🥖'],['أدوات المطبخ','🍲'],['الثلاجة والفريزر','🥩'],['العناية الشخصية','🧴'],['الورقيات','🧻'],['المنظفات','🧽'],['المشروبات','☕'],['مستلزمات المنزل','🧺'],['أخرى','📦']];
 function showToast(t){msg(t)}
-function toggleSettings(open){$('settingsDrawer')?.classList.toggle('open',!!open)}
+function toggleSettings(open){if(open)go('settings');else go('home')}
 function setTheme(name){document.documentElement.dataset.theme=name;localStorage.setItem('beitna_theme',name);document.querySelectorAll('.theme-swatches button').forEach(b=>b.classList.toggle('selected',b.dataset.theme===name))}
 function setView(name,el){document.documentElement.dataset.view=name;localStorage.setItem('beitna_view',name);document.querySelectorAll('.view-options button').forEach(b=>b.classList.toggle('selected',b===el));$('dashboardCategories')?.classList.toggle('list-view',name==='list')}
 function openCategoryManager(){msg('يمكنك إدارة أقسام المخزون من شاشة المخزون');document.querySelector('[data-tab=inventory]')?.click()}
@@ -976,11 +1031,12 @@ function subscribe(){
 }
 function go(tab){
  if(tab==='adminUsers' && (currentRole!=='ADMIN'||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com'))return msg('إدارة الحسابات متاحة للأدمن الرئيسي فقط');
- document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ document.querySelectorAll('.tabs button,.side-nav button,.side-settings').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab));
  if(tab==='calendar')renderCalendar();
  if(tab==='reports'){toggleMealReportDates();renderMealReports();}
  if(tab==='home')renderDashboardShopping();
+ if(tab==='settings')window.scrollTo({top:0,behavior:'smooth'});
  if(tab==='adminUsers')openUserManagement();
 }
 document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
