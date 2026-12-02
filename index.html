@@ -466,7 +466,6 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
     <button data-tab="recipes"><span>♨</span> الوجبات والوصفات</button>
     <button data-tab="expenses"><span>▤</span> المصروفات</button>
     <button data-tab="reports"><span>▥</span> التقارير</button>
-    <button data-tab="adminUsers" id="adminUsersNav" style="display:none;padding-inline-start:28px"><span>♙</span> إدارة المستخدمين</button>
   </nav>
   <button class="side-settings" data-tab="settings" onclick="go('settings')"><span>⚙</span> الإعدادات</button>
   <div class="side-foot">بيتنا · إدارة المنزل بذكاء</div>
@@ -787,7 +786,6 @@ async function afterAuth(){
   const isPrimaryAdmin=currentRole==='ADMIN' && (user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
   const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
   const householdAdminSettings=$('householdAdminSettings');if(householdAdminSettings)householdAdminSettings.style.display=currentRole==='ADMIN'?'':'none';
-  const adminNav=$('adminUsersNav');if(adminNav)adminNav.style.display=isPrimaryAdmin?'':'none';
   document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{const adminOnly=['recipes','expenses','reports','activity'];if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}b.style.display=(currentRole==='SHOPPING_SHORTAGES'&&adminOnly.includes(b.dataset.tab))?'none':'';});
  const houseLabel=$('houseLabel'); if(houseLabel) houseLabel.textContent=household.name+' · 4 أفراد';
  await refreshIdentity();
