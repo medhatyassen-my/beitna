@@ -666,7 +666,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <article class="daily-card daily-shopping"><div class="daily-card-top"><span class="daily-icon">🛒</span><span class="daily-status">قائمة الشراء</span></div><div class="daily-card-label">مشتريات معلقة</div><strong id="dailyShoppingValue">0</strong><small id="dailyShoppingNote">أصناف تحتاج شراء</small><button type="button" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات ←</button></article>
   <article class="daily-card daily-expenses"><div class="daily-card-top"><span class="daily-icon">💰</span><span class="daily-status">هذا الشهر</span></div><div class="daily-card-label">مصروفات الشهر</div><strong id="dailyExpensesValue">0.00 ر.س</strong><small>من سجل مصروفات البيت</small><button type="button" onclick="document.querySelector('[data-tab=expenses]').click()">عرض المصروفات ←</button></article>
   <article class="daily-card daily-alerts"><div class="daily-card-top"><span class="daily-icon">🔔</span><span class="daily-status">متابعة البيت</span></div><div class="daily-card-label">تنبيهات تحتاج متابعة</div><strong id="dailyAlertsValue">0</strong><small id="dailyAlertsNote">نواقص أو منتجات قريبة من الانتهاء</small><button type="button" onclick="setHomeDashboard('inventory',document.querySelector('[data-home-dash=inventory]'))">عرض التنبيهات ←</button></article>
-  <article class="daily-card daily-next-meal"><div class="daily-card-top"><span class="daily-icon">📅</span><span class="daily-status">القادمة</span></div><div class="daily-card-label">الوجبة القادمة</div><strong id="dailyNextMealValue">لا توجد</strong><small id="dailyNextMealNote">لم يتم تسجيل وجبة قادمة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض التقويم ←</button></article>
+  
  </div>
 </section>
  <div class="dashboard-three">
@@ -931,10 +931,7 @@ function renderHomeDailySummary(){
  const alerts=stock.filter(x=>['low','out','buying'].includes(stockState(x))).length+soon.length;
  putText('dailyAlertsValue',String(alerts));
  putText('dailyAlertsNote',alerts?`${stock.filter(x=>['low','out','buying'].includes(stockState(x))).length} نواقص · ${soon.length} صلاحية قريبة`:'لا توجد تنبيهات تحتاج متابعة');
- const next=meals.filter(x=>x.meal_date>today).sort((a,b)=>a.meal_date.localeCompare(b.meal_date))[0];
- const nextRecipe=next?recipes.find(x=>x.id===next.recipe_id):null;
- putText('dailyNextMealValue',nextRecipe?.name||'لا توجد وجبة');
- putText('dailyNextMealNote',next?new Date(next.meal_date+'T12:00:00').toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'short'}):'لم يتم تسجيل وجبة قادمة');
+
 }
 
 function renderHomeDashboardDetails(){
@@ -960,7 +957,10 @@ function renderHomeDashboardDetails(){
  const max=Math.max(1,...chartData.flatMap(x=>[x.p,x.e]));
  put('homeMonthlyChart',chartData.map(x=>`<div class="month-chart-col"><div class="month-chart-total">${Math.round(x.p+x.e).toLocaleString('en-US')}</div><div class="month-chart-bars"><div class="month-chart-bar purchase" title="المشتريات: ${x.p.toFixed(2)} ر.س" style="height:${Math.max(2,x.p/max*100)}%"></div><div class="month-chart-bar expense" title="المصروفات: ${x.e.toFixed(2)} ر.س" style="height:${Math.max(2,x.e/max*100)}%"></div></div><span class="month-chart-label">${x.label}</span></div>`).join(''));
  const today=dateKey(new Date()),todayMeal=meals.find(x=>x.meal_date===today),todayRecipe=recipes.find(x=>x.id===todayMeal?.recipe_id);
- put('homeKitchenKpis',kpi('الوصفات',recipes.length,'وصفات محفوظة')+kpi('وجبات هذا الشهر',meals.filter(x=>String(x.meal_date||'').startsWith(thisMonth)).length,'مخططة في التقويم')+kpi('وجبات قادمة',meals.filter(x=>x.meal_date>today).length,'بعد اليوم')+kpi('مكونات الوصفات',recipes.reduce((a,r)=>a+(r.recipe_ingredients||[]).length,0),'مكونات مرتبطة بالوصفات'));
+ const nextKitchenMeal=meals.filter(x=>x.meal_date>today).sort((a,b)=>a.meal_date.localeCompare(b.meal_date))[0];
+ const nextKitchenRecipe=nextKitchenMeal?recipes.find(x=>x.id===nextKitchenMeal.recipe_id):null;
+ const nextKitchenDate=nextKitchenMeal?new Date(nextKitchenMeal.meal_date+'T12:00:00').toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'short'}):'لا توجد وجبة قادمة مسجلة';
+ put('homeKitchenKpis',kpi('الوصفات',recipes.length,'وصفات محفوظة')+kpi('وجبات هذا الشهر',meals.filter(x=>String(x.meal_date||'').startsWith(thisMonth)).length,'مخططة في التقويم')+kpi('الوجبة القادمة',nextKitchenRecipe?.name||'لا توجد',nextKitchenDate)+kpi('وجبات قادمة',meals.filter(x=>x.meal_date>today).length,'بعد اليوم')+kpi('مكونات الوصفات',recipes.reduce((a,r)=>a+(r.recipe_ingredients||[]).length,0),'مكونات مرتبطة بالوصفات'));
  put('homeTodayMeal',todayRecipe?`<div class="dash-row"><span>${esc(todayRecipe.name)}<small>وجبة اليوم</small></span><span class="tag status-ok">مخططة</span></div>`:'<div class="empty">لم يتم تحديد وجبة لليوم بعد.</div>');
  const upcoming=meals.filter(x=>x.meal_date>today).sort((a,b)=>a.meal_date.localeCompare(b.meal_date)).slice(0,5);
  put('homeUpcomingMeals',upcoming.length?upcoming.map(m=>{const r=recipes.find(x=>x.id===m.recipe_id);return `<div class="dash-row"><span>${esc(r?.name||'وجبة') }<small>${esc(m.meal_date)}</small></span><span class="tag">قادمة</span></div>`}).join(''):'<div class="empty">لا توجد وجبات قادمة مسجلة.</div>');
