@@ -567,6 +567,15 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:700px){#home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#home .daily-card{min-height:90px!important}}
 @media(max-width:390px){#home .home-daily-grid{grid-template-columns:1fr!important}}
 </style>
+<style>
+/* Restore home shortcut cards to the same visual scale as the top KPI cards */
+#home .home-quick-tiles{gap:10px!important;margin:12px 0 14px!important}
+#home .home-quick-tiles button{min-height:114px!important;height:114px!important;padding:14px 12px!important;gap:6px!important;border-radius:16px!important}
+#home .home-quick-tiles i{font-size:27px!important;line-height:1.15!important}
+#home .home-quick-tiles b{font-size:14px!important;line-height:1.3!important}
+#home .home-quick-tiles small{font-size:11px!important;line-height:1.25!important}
+@media(max-width:800px){#home .home-quick-tiles{grid-template-columns:repeat(4,minmax(190px,1fr))!important;overflow-x:auto!important;overflow-y:hidden!important;padding-bottom:8px!important}#home .home-quick-tiles button{min-width:190px!important;min-height:114px!important;height:114px!important}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
