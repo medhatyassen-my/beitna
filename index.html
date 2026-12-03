@@ -526,6 +526,16 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 #home .home-daily-summary{margin:0 0 14px}
 #home .stock-sync-banner{margin:10px 0 12px}
 #home .home-dashboard-tabs{margin:0 0 14px}
+#home .home-quick-tiles{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 16px}
+#home .home-quick-tiles button{min-height:112px;padding:14px 10px;gap:6px}
+#home .home-quick-tiles i{font-size:26px}
+#home .home-quick-tiles b{font-size:13px}
+#home .home-quick-tiles small{font-size:11px}
+/* Keep the four home shortcuts on one horizontal row */
+#home .home-quick-tiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-wrap:nowrap;}
+@media(max-width:800px){#home .home-quick-tiles{grid-template-columns:repeat(4,minmax(190px,1fr))!important;overflow-x:auto;overflow-y:hidden;padding-bottom:8px;scroll-snap-type:x proximity}#home .home-quick-tiles button{scroll-snap-align:start;min-width:190px}}
+
+
 @media(max-width:900px){.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -615,6 +625,12 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <article class="daily-card daily-next-meal"><div class="daily-card-top"><span class="daily-icon">📅</span><span class="daily-status">القادمة</span></div><div class="daily-card-label">الوجبة القادمة</div><strong id="dailyNextMealValue">لا توجد</strong><small id="dailyNextMealNote">لم يتم تسجيل وجبة قادمة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض التقويم ←</button></article>
  </div>
 </section>
+ <div class="quick-tiles home-quick-tiles" aria-label="اختصارات سريعة">
+  <button type="button" onclick="document.querySelector('[data-tab=calendar]').click()"><i>♨</i><b>خطة الوجبات</b><small>وجبات مستقبلية · تقويم الغداء</small></button>
+  <button type="button" onclick="document.querySelector('[data-tab=recipes]').click()"><i>♡</i><b>الوصفات</b><small>44 وصفة محفوظة</small></button>
+  <button type="button" onclick="document.querySelector('[data-tab=inventory]').click()"><i>▥</i><b>تقرير المخزون</b><small>تحليل ونظرة عامة</small></button>
+  <button type="button" onclick="document.querySelector('[data-tab=expenses]').click()"><i>⚙</i><b>مصروفات الشهر</b><small>إجمالي الإنفاق المسجل</small></button>
+ </div>
  <div class="dashboard-three">
   <div class="panel dash-card"><div class="head"><h2>قائمة المشتريات 🛒</h2><span class="tag" id="dashBuyCount">0 عناصر</span></div><div id="dashShopping" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض القائمة بالكامل</button><button class="primary-wide" onclick="openBuy()">＋ قائمة جديدة</button></div>
   <div class="panel dash-card"><div class="head"><h2>أحدث التنبيهات 🔔</h2></div><p class="subtle">الأصناف التي تحتاج متابعة أو شراء</p><div id="dashLow" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات</button></div>
