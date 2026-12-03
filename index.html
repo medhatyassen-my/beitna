@@ -521,6 +521,14 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:800px){.profile-accordion .profile-password-area .grid2{grid-template-columns:1fr}.profile-accordion .profile-photo-area{align-items:flex-start}}
 </style>
 
+<style id="home-clean-layout-style">
+.dashboard-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+#home .home-daily-summary{margin:0 0 14px}
+#home .stock-sync-banner{margin:10px 0 12px}
+#home .home-dashboard-tabs{margin:0 0 14px}
+@media(max-width:900px){.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -576,31 +584,15 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <!-- Keep legacy counters available for existing app logic, while replacing the visible generic stats. -->
 <div class="stats dashboard-stats" aria-label="إحصائيات المخزون والمشتريات">
  <div class="stat stat-total"><span>إجمالي المنتجات</span><b id="sStock">0</b><i>▣</i></div>
- <div class="stat stat-purchased"><span>إجمالي تم شراؤه</span><b id="sPurchasedTotal">0</b><i>✓</i></div>
+ <span id="sPurchasedTotal" class="hidden">0</span>
  <div class="stat stat-buy"><span>قارب على النفاد</span><b id="sLow">0</b><i>📦</i></div>
  <div class="stat stat-low"><span>نفد من المخزون</span><b id="sOut">0</b><i>⚠</i></div>
  <div class="stat stat-expiry"><span>قريب من الانتهاء</span><b id="sExpiry">0</b><i>⌛</i></div>
  <button class="stat stat-shopping" type="button" onclick="document.querySelector('[data-tab=shopping]').click()" aria-label="عرض الأصناف المضافة للمشتريات"><span>أُضيفت للمشتريات</span><b id="sAutoBuy">0</b><i>🛒</i></button>
 </div>
-<section class="home-daily-summary" aria-label="ملخص البيت اليوم">
- <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · DAILY OVERVIEW</span><h2>ملخص البيت اليوم</h2><p>كل ما تحتاج متابعته في مكان واحد</p></div><span class="daily-date" id="dailySummaryDate"></span></div>
- <div class="home-daily-grid">
-  <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
-  <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
-  <article class="daily-card daily-shopping"><div class="daily-card-top"><span class="daily-icon">🛒</span><span class="daily-status">قائمة الشراء</span></div><div class="daily-card-label">مشتريات معلقة</div><strong id="dailyShoppingValue">0</strong><small id="dailyShoppingNote">أصناف تحتاج شراء</small><button type="button" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات ←</button></article>
-  <article class="daily-card daily-expenses"><div class="daily-card-top"><span class="daily-icon">💰</span><span class="daily-status">هذا الشهر</span></div><div class="daily-card-label">مصروفات الشهر</div><strong id="dailyExpensesValue">0.00 ر.س</strong><small>من سجل مصروفات البيت</small><button type="button" onclick="document.querySelector('[data-tab=expenses]').click()">عرض المصروفات ←</button></article>
-  <article class="daily-card daily-alerts"><div class="daily-card-top"><span class="daily-icon">🔔</span><span class="daily-status">متابعة البيت</span></div><div class="daily-card-label">تنبيهات تحتاج متابعة</div><strong id="dailyAlertsValue">0</strong><small id="dailyAlertsNote">نواقص أو منتجات قريبة من الانتهاء</small><button type="button" onclick="setHomeDashboard('inventory',document.querySelector('[data-home-dash=inventory]'))">عرض التنبيهات ←</button></article>
-  <article class="daily-card daily-next-meal"><div class="daily-card-top"><span class="daily-icon">📅</span><span class="daily-status">القادمة</span></div><div class="daily-card-label">الوجبة القادمة</div><strong id="dailyNextMealValue">لا توجد</strong><small id="dailyNextMealNote">لم يتم تسجيل وجبة قادمة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض التقويم ←</button></article>
- </div>
-</section>
 
-  <div class="quick-tiles">
 
-   <button onclick="document.querySelector('[data-tab=calendar]').click()"><i>♨</i><b>خطة الوجبات</b><small id="dashMeals">تقويم الغداء</small></button>
-   <button onclick="document.querySelector('[data-tab=recipes]').click()"><i>♡</i><b>الوصفات</b><small id="dashRecipes">وصفات العائلة</small></button>
-   <button onclick="document.querySelector('[data-tab=inventory]').click()"><i>▥</i><b>تقرير المخزون</b><small>تحليل ونظرة عامة</small></button>
-     <button onclick="document.querySelector('[data-tab=expenses]').click()"><i>⚙</i><b>مصروفات الشهر</b><small id="dashExpense">إدارة مصروفات البيت</small></button>
-  </div>
+  
 <div class="stock-sync-banner" id="stockSyncBanner"><b>🛒 مزامنة ذكية للمشتريات</b><span id="stockSyncText">أي منتج قارب على النفاد أو نفد سيُضاف تلقائيًا لقائمة المشتريات دون تكرار.</span><i>✓</i></div>
 
 
@@ -612,6 +604,17 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <button type="button" data-home-dash="tasks" onclick="setHomeDashboard('tasks',this)">✓ المهام</button>
 </div>
 <div class="home-dashboard-view active" id="homeDash-overview">
+ <section class="home-daily-summary" aria-label="ملخص البيت اليوم">
+ <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · DAILY OVERVIEW</span><h2>ملخص البيت اليوم</h2><p>كل ما تحتاج متابعته في مكان واحد</p></div><span class="daily-date" id="dailySummaryDate"></span></div>
+ <div class="home-daily-grid">
+  <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
+  <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
+  <article class="daily-card daily-shopping"><div class="daily-card-top"><span class="daily-icon">🛒</span><span class="daily-status">قائمة الشراء</span></div><div class="daily-card-label">مشتريات معلقة</div><strong id="dailyShoppingValue">0</strong><small id="dailyShoppingNote">أصناف تحتاج شراء</small><button type="button" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات ←</button></article>
+  <article class="daily-card daily-expenses"><div class="daily-card-top"><span class="daily-icon">💰</span><span class="daily-status">هذا الشهر</span></div><div class="daily-card-label">مصروفات الشهر</div><strong id="dailyExpensesValue">0.00 ر.س</strong><small>من سجل مصروفات البيت</small><button type="button" onclick="document.querySelector('[data-tab=expenses]').click()">عرض المصروفات ←</button></article>
+  <article class="daily-card daily-alerts"><div class="daily-card-top"><span class="daily-icon">🔔</span><span class="daily-status">متابعة البيت</span></div><div class="daily-card-label">تنبيهات تحتاج متابعة</div><strong id="dailyAlertsValue">0</strong><small id="dailyAlertsNote">نواقص أو منتجات قريبة من الانتهاء</small><button type="button" onclick="setHomeDashboard('inventory',document.querySelector('[data-home-dash=inventory]'))">عرض التنبيهات ←</button></article>
+  <article class="daily-card daily-next-meal"><div class="daily-card-top"><span class="daily-icon">📅</span><span class="daily-status">القادمة</span></div><div class="daily-card-label">الوجبة القادمة</div><strong id="dailyNextMealValue">لا توجد</strong><small id="dailyNextMealNote">لم يتم تسجيل وجبة قادمة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض التقويم ←</button></article>
+ </div>
+</section>
  <div class="dashboard-three">
   <div class="panel dash-card"><div class="head"><h2>قائمة المشتريات 🛒</h2><span class="tag" id="dashBuyCount">0 عناصر</span></div><div id="dashShopping" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض القائمة بالكامل</button><button class="primary-wide" onclick="openBuy()">＋ قائمة جديدة</button></div>
   <div class="panel dash-card"><div class="head"><h2>أحدث التنبيهات 🔔</h2></div><p class="subtle">الأصناف التي تحتاج متابعة أو شراء</p><div id="dashLow" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات</button></div>
