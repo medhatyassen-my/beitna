@@ -1754,4 +1754,39 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 }
 </style>
 
+
+<style id="beitna-home-status-compact-final">
+/* Final compact home-status layout: title aligned to the right, shorter hero, lighter monthly-expenses card. */
+@media(min-width:801px){
+ #home .home-daily-summary{min-height:0!important;height:auto!important;padding:15px 18px 14px!important;margin:8px 0 12px!important;border-radius:22px!important}
+ #home .home-daily-heading{min-height:52px!important;height:auto!important;padding-inline-start:0!important;margin:0 0 9px!important;align-items:center!important;justify-content:space-between!important}
+ #home .home-daily-heading>div{margin-inline-start:auto!important;margin-inline-end:0!important;text-align:right!important}
+ #home .home-daily-heading h2{font-size:23px!important;line-height:1.2!important;margin:2px 0!important}
+ #home .home-daily-heading p{font-size:11px!important;margin:0!important}
+ #home .daily-date{font-size:10px!important;padding:6px 10px!important}
+ #home .home-daily-summary:before{width:21%!important;opacity:.85!important}
+ #home .home-daily-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
+ #home .daily-card{height:96px!important;min-height:96px!important;padding:8px 10px!important;border-radius:15px!important}
+ #home .daily-card-top{margin-bottom:3px!important}
+ #home .daily-icon{width:25px!important;height:25px!important;font-size:15px!important}
+ #home .daily-status{font-size:9px!important;padding:4px 7px!important}
+ #home .daily-card-label{font-size:10px!important}
+ #home .daily-card strong{font-size:19px!important;line-height:1.15!important;margin:2px 0!important}
+ #home .daily-card small{font-size:9px!important;min-height:11px!important}
+ #home .daily-card button{font-size:9px!important;padding-top:3px!important}
+ #home .daily-expenses strong{font-size:16px!important;font-weight:800!important}
+ #home .daily-expenses small{font-size:8px!important}
+ #home .daily-expenses button{font-size:8px!important}
+}
+@media(max-width:800px){
+ #home .home-daily-summary{min-height:0!important;padding:13px!important}
+ #home .home-daily-heading{min-height:0!important;padding:0!important;margin:0 0 9px!important}
+ #home .home-daily-heading>div{margin-inline-start:auto!important;text-align:right!important}
+ #home .home-daily-heading h2{font-size:20px!important}
+ #home .home-daily-grid{gap:8px!important}
+ #home .daily-card{height:auto!important;min-height:96px!important;padding:9px!important}
+ #home .daily-expenses strong{font-size:16px!important}
+}
+</style>
+
 </body></html>
