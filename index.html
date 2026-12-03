@@ -576,6 +576,14 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 #home .home-quick-tiles small{font-size:11px!important;line-height:1.25!important}
 @media(max-width:800px){#home .home-quick-tiles{grid-template-columns:repeat(4,minmax(190px,1fr))!important;overflow-x:auto!important;overflow-y:hidden!important;padding-bottom:8px!important}#home .home-quick-tiles button{min-width:190px!important;min-height:114px!important;height:114px!important}}
 </style>
+
+<style id="beitna-home-status-top-refinement">
+.home-daily-summary{margin:14px 0 16px;padding:16px 18px;border-radius:22px;background:linear-gradient(112deg,#f1f6ff 0%,#f3faf8 52%,#fff8ee 100%);border:1px solid #dfe9eb;box-shadow:0 10px 28px rgba(34,67,96,.065)}
+.home-daily-heading{margin-bottom:13px}
+.home-daily-heading h2{font-size:20px;font-weight:850;letter-spacing:-.2px}
+.home-daily-heading p{font-size:12px}
+@media(max-width:600px){.home-daily-summary{padding:12px;margin:10px 0 12px}.home-daily-heading h2{font-size:17px}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -650,16 +658,8 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  </div>
 
 
-<div class="home-dashboard-tabs" role="tablist" aria-label="لوحات بيتنا">
- <button class="active" type="button" data-home-dash="overview" onclick="setHomeDashboard('overview',this)">🏠 العامة</button>
- <button type="button" data-home-dash="inventory" onclick="setHomeDashboard('inventory',this)">📦 المخزون</button>
- <button type="button" data-home-dash="shopping" onclick="setHomeDashboard('shopping',this)">🛒 المشتريات</button>
- <button type="button" data-home-dash="kitchen" onclick="setHomeDashboard('kitchen',this)">🍲 المطبخ</button>
- <button type="button" data-home-dash="tasks" onclick="setHomeDashboard('tasks',this)">✓ المهام</button>
-</div>
-<div class="home-dashboard-view active" id="homeDash-overview">
- <section class="home-daily-summary" aria-label="ملخص البيت اليوم">
- <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · DAILY OVERVIEW</span><h2>ملخص البيت اليوم</h2><p>كل ما تحتاج متابعته في مكان واحد</p></div><span class="daily-date" id="dailySummaryDate"></span></div>
+ <section class="home-daily-summary" aria-label="حالة البيت اليوم">
+ <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · HOME STATUS</span><h2>حالة البيت اليوم</h2><p>كل ما تحتاج متابعته في مكان واحد</p></div><span class="daily-date" id="dailySummaryDate"></span></div>
  <div class="home-daily-grid">
   <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
   <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
@@ -669,6 +669,16 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   
  </div>
 </section>
+
+<div class="home-dashboard-tabs" role="tablist" aria-label="لوحات بيتنا">
+ <button class="active" type="button" data-home-dash="overview" onclick="setHomeDashboard('overview',this)">🏠 العامة</button>
+ <button type="button" data-home-dash="inventory" onclick="setHomeDashboard('inventory',this)">📦 المخزون</button>
+ <button type="button" data-home-dash="shopping" onclick="setHomeDashboard('shopping',this)">🛒 المشتريات</button>
+ <button type="button" data-home-dash="kitchen" onclick="setHomeDashboard('kitchen',this)">🍲 المطبخ</button>
+ <button type="button" data-home-dash="tasks" onclick="setHomeDashboard('tasks',this)">✓ المهام</button>
+</div>
+<div class="home-dashboard-view active" id="homeDash-overview">
+
  <div class="dashboard-three">
   <div class="panel dash-card"><div class="head"><h2>قائمة المشتريات 🛒</h2><span class="tag" id="dashBuyCount">0 عناصر</span></div><div id="dashShopping" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض القائمة بالكامل</button><button class="primary-wide" onclick="openBuy()">＋ قائمة جديدة</button></div>
   <div class="panel dash-card"><div class="head"><h2>أحدث التنبيهات 🔔</h2></div><p class="subtle">الأصناف التي تحتاج متابعة أو شراء</p><div id="dashLow" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات</button></div>
