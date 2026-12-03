@@ -616,6 +616,32 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <aside class="sidebar">
   <div class="side-brand"><div class="side-logo">⌂</div><div class="side-name">بيتنا<small>Beitna</small></div></div>
   <div class="side-house">مساحة البيت المشتركة</div>
+  <section class="side-account" aria-label="الحساب والتنبيهات">
+    <button class="user-chip header-user side-user" onclick="openProfile()">
+      <span class="avatar" id="userAvatar">م</span>
+      <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
+      <span class="profile-chevron">⌄</span>
+    </button>
+    <div class="side-account-meta">
+      <div class="header-date"><span class="calendar-mark">▦</span><span id="todayDate">الثلاثاء، 1 ديسمبر 2026</span></div>
+      <span class="online-pill"><i></i> متصل</span>
+    </div>
+    <div class="side-account-actions">
+      <div class="notification-wrap">
+        <button class="notification-bell" id="notificationBell" aria-label="التنبيهات" aria-expanded="false" onclick="toggleNotifications()">
+          <span>🔔</span><b id="notificationCount" class="notification-count">0</b>
+        </button>
+        <div class="notification-menu hidden" id="notificationMenu">
+          <strong>التنبيهات</strong>
+          <button onclick="openNotificationSection('low')"><span>⚠️</span><span><b>الأصناف الناقصة</b><small id="notificationLow">0 صنف</small></span></button>
+          <button onclick="openNotificationSection('expiry')"><span>⏳</span><span><b>قريبة من الانتهاء</b><small id="notificationExpiry">0 صنف</small></span></button>
+          <button onclick="openNotificationSection('shopping')"><span>🛒</span><span><b>إضافات المشتريات</b><small id="notificationShopping">0 إضافة جديدة</small></span></button>
+          <button onclick="openNotificationSection('family')"><span>👨‍👩‍👧</span><span><b>طلبات الأسرة الجديدة</b><small id="notificationFamily">لا توجد طلبات جديدة</small></span></button>
+        </div>
+      </div>
+      <button class="secondary logout-button side-logout" onclick="signOut()">تسجيل الخروج <span>⇥</span></button>
+    </div>
+  </section>
   <nav class="side-nav">
     <button class="active" data-tab="home"><span>⌂</span> الرئيسية</button>
     <button data-tab="inventory"><span>▣</span> المخزون</button>
@@ -628,36 +654,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="side-foot">بيتنا · إدارة المنزل بذكاء</div>
 </aside>
 <div class="workspace">
-<header class="top topbar beitna-header">
-  <div class="brand-lockup">
-    <div class="brand-mark">⌂</div>
-    <div class="brand-copy"><strong>بيتنا</strong><small>إدارة منزل أكثر تنظيماً وذكاء</small></div>
-  </div>
-  <div class="header-divider"></div>
-  <button class="user-chip header-user" onclick="openProfile()">
-    <span class="avatar" id="userAvatar">م</span>
-    <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
-    <span class="profile-chevron">⌄</span>
-  </button>
-  <div class="header-spacer"></div>
-  <div class="header-left-tools">
-    <div class="header-date"><span class="calendar-mark">▦</span><span id="todayDate">الثلاثاء، 1 ديسمبر 2026</span></div>
-    <span class="online-pill"><i></i> متصل</span>
-    <div class="notification-wrap">
-      <button class="notification-bell" id="notificationBell" aria-label="التنبيهات" aria-expanded="false" onclick="toggleNotifications()">
-        <span>🔔</span><b id="notificationCount" class="notification-count">0</b>
-      </button>
-      <div class="notification-menu hidden" id="notificationMenu">
-        <strong>التنبيهات</strong>
-        <button onclick="openNotificationSection('low')"><span>⚠️</span><span><b>الأصناف الناقصة</b><small id="notificationLow">0 صنف</small></span></button>
-        <button onclick="openNotificationSection('expiry')"><span>⏳</span><span><b>قريبة من الانتهاء</b><small id="notificationExpiry">0 صنف</small></span></button>
-        <button onclick="openNotificationSection('shopping')"><span>🛒</span><span><b>إضافات المشتريات</b><small id="notificationShopping">0 إضافة جديدة</small></span></button>
-        <button onclick="openNotificationSection('family')"><span>👨‍👩‍👧</span><span><b>طلبات الأسرة الجديدة</b><small id="notificationFamily">لا توجد طلبات جديدة</small></span></button>
-      </div>
-    </div>
-  </div>
-  <button class="secondary logout-button" onclick="signOut()">خروج <span>⇥</span></button>
-</header>
+<!-- تم نقل معلومات الحساب والتنبيهات والتاريخ إلى الشريط الجانبي لتبقى مساحة العمل مخصصة للوحة الرئيسية. -->
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
 <section id="home" class="page active">
 <section class="home-daily-summary" aria-label="حالة البيت اليوم">
@@ -1728,4 +1725,33 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 @media(max-width:700px){#home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#home .daily-card{height:105px;min-height:105px}}
 @media(max-width:390px){#home .home-daily-grid{grid-template-columns:1fr!important}#home .daily-card{height:96px;min-height:96px}}
 </style>
+
+<style id="beitna-sidebar-account-refresh">
+/* Desktop: compact account header lives in the sidebar; the home status is the first workspace element. */
+@media(min-width:801px){
+ .sidebar{width:226px!important;flex-basis:226px!important;padding:20px 12px 16px!important;gap:0!important;background:linear-gradient(180deg,#263746 0%,#1b2b3b 100%)!important}
+ .side-brand{padding:2px 8px 17px!important;margin-bottom:4px!important;border-bottom:1px solid #ffffff20!important}
+ .side-house{margin:10px 4px 12px!important;padding:8px 5px!important;text-align:center;font-size:11px!important;color:#aebdca!important}
+ .side-account{display:grid;gap:11px;padding:12px 10px;margin:0 0 17px;border:1px solid #ffffff1c;border-radius:17px;background:linear-gradient(145deg,#ffffff12,#ffffff08);box-shadow:inset 0 1px #ffffff0b}
+ .side-user{display:flex!important;align-items:center!important;width:100%;min-width:0!important;gap:9px!important;padding:8px 7px!important;border:1px solid #ffffff16!important;border-radius:12px!important;background:#ffffff0b!important;color:#f5f8fa!important;text-align:right}
+ .side-user .avatar{width:38px!important;height:38px!important;flex:0 0 38px;border-radius:11px!important;background:linear-gradient(145deg,#f49a35,#e87922)!important;color:#fff!important;border:2px solid #ffffff35!important;box-shadow:none!important;font-size:16px!important}
+ .side-user .header-user-copy{min-width:0;flex:1}.side-user .header-user-copy b{display:block;color:#fff!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side-user .header-user-copy small{display:block;color:#b7c5d0!important;font-size:9px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side-user .profile-chevron{color:#c4d0d9}
+ .side-account-meta{display:grid;gap:8px;padding:0 3px}.side-account-meta .header-date{font-size:10px!important;color:#d2dce4!important;white-space:normal;line-height:1.5;gap:7px!important}.side-account-meta .calendar-mark{font-size:16px!important;color:#f59a32!important}
+ .side-account-meta .online-pill{justify-self:start;padding:5px 9px!important;font-size:10px!important;background:#ffffff10!important;border-color:#ffffff18!important;color:#d7f3df!important}
+ .side-account-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid #ffffff1b}
+ .side-account-actions .notification-bell{width:39px!important;height:39px!important;background:#ffffff12!important;border-color:#ffffff22!important;color:#fff!important;box-shadow:none!important}
+ .side-account-actions .notification-count{border-color:#263746}
+ .side-account-actions .logout-button{min-height:38px!important;padding:7px 10px!important;font-size:10px!important;border-radius:11px!important;background:#ffffff12!important;border:1px solid #ffffff20!important;color:#f5d8ca!important;box-shadow:none!important}
+ .side-account-actions .logout-button span{color:#ffad73!important}
+ .side-nav{gap:7px!important}
+ .workspace{min-width:0;padding-top:18px!important}
+ .home-daily-summary{margin-top:0!important}
+}
+@media(max-width:800px){
+ .side-account{display:none!important}
+ .sidebar{width:100%!important;flex-basis:auto!important}
+ .workspace{padding-top:10px!important}
+}
+</style>
+
 </body></html>
