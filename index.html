@@ -288,6 +288,15 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 \n
 #purchaseDashboard .shopping-kpi{background:#f7fafc;border:1px solid #dce5eb}#purchaseDashboard .shopping-kpi span{color:#526575}#purchaseDashboard .shopping-kpi strong{color:#17324a}.purchase-history-panel{margin-top:16px}.purchase-history-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.purchase-transaction{align-items:flex-start}.purchase-transaction small{display:block;margin-top:5px;color:var(--muted)}.purchase-transaction .item-actions{align-items:flex-end;flex-direction:column}#purchaseDashboard .shopping-kpi{min-width:0}.receipt-item{gap:12px}
 </style>
+
+<style id="home-daily-summary-style">
+.home-daily-summary{margin:0 0 15px;padding:18px;border:1px solid #e1e9ed;border-radius:22px;background:linear-gradient(135deg,#f4f8ff 0%,#f8fbff 48%,#f1faf6 100%);box-shadow:0 8px 24px rgba(34,67,96,.055)}
+.home-daily-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.home-daily-heading h2{margin:3px 0;color:#17364b;font-size:20px}.home-daily-heading p{margin:0;color:#7b8b9a;font-size:11px}.daily-eyebrow{color:#168a78;font-size:9px;font-weight:850;letter-spacing:1.4px}.daily-date{padding:8px 12px;border:1px solid #dce9e8;border-radius:999px;background:#ffffffb8;color:#58717b;font-size:11px;white-space:nowrap}
+.home-daily-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.daily-card{position:relative;overflow:hidden;min-width:0;min-height:154px;padding:14px 15px;border:1px solid #e5ebef;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 4px 14px rgba(27,52,72,.045);display:flex;flex-direction:column;align-items:flex-start}.daily-card:after{content:"";position:absolute;inset:auto -25px -42px auto;width:110px;height:110px;border-radius:50%;background:var(--daily-glow,#dff4ed);opacity:.52;pointer-events:none}.daily-card-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.daily-icon{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:#e4f6ef;color:#168a70;font-size:18px}.daily-status{font-size:10px;color:#597687;background:#ffffffb8;border:1px solid #e7edf0;border-radius:999px;padding:5px 8px}.daily-card-label{color:#6c7f8e;font-size:11px}.daily-card strong{position:relative;z-index:1;display:block;margin:5px 0;color:#173d55;font-size:23px;line-height:1.35;overflow-wrap:anywhere}.daily-card small{position:relative;z-index:1;color:#83919e;font-size:10px;min-height:16px}.daily-card button{position:relative;z-index:1;margin-top:auto;padding:8px 0 0;background:transparent;color:#168a78;box-shadow:none;font-size:10px;font-weight:800}.daily-meal{grid-column:span 2;background:linear-gradient(125deg,#eaf8f3 0%,#f5fbf9 54%,#fff9ef 100%);border-color:#d4ece2;--daily-glow:#cceee1}.daily-meal .daily-icon{background:#d5f1e6}.daily-meal strong{font-size:27px;color:#126d61}.daily-tasks{background:linear-gradient(145deg,#f0f5ff,#fff);border-color:#dfe8fb;--daily-glow:#d9e6ff}.daily-tasks .daily-icon{background:#e2ecff;color:#3479c8}.daily-shopping{background:linear-gradient(145deg,#fff7ec,#fff);border-color:#f3e4cf;--daily-glow:#ffead0}.daily-shopping .daily-icon{background:#fff0d9;color:#d78319}.daily-expenses{background:linear-gradient(145deg,#eef9f5,#fff);border-color:#d8eee5;--daily-glow:#d5f0e4}.daily-expenses .daily-icon{background:#ddf4e9;color:#168a70}.daily-alerts{background:linear-gradient(145deg,#fff2f1,#fff);border-color:#f2dfdd;--daily-glow:#ffe0dc}.daily-alerts .daily-icon{background:#ffe7e3;color:#d45b51}.daily-next-meal{background:linear-gradient(145deg,#f1f6ff,#fff);border-color:#dfe9f8;--daily-glow:#dce9fb}.daily-next-meal .daily-icon{background:#e4efff;color:#397dc0}
+@media(max-width:900px){.home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-meal{grid-column:span 2}}
+@media(max-width:560px){.home-daily-summary{padding:12px;border-radius:17px}.home-daily-heading h2{font-size:17px}.home-daily-grid{gap:8px}.daily-card{padding:11px;min-height:145px}.daily-card strong{font-size:19px}.daily-meal strong{font-size:23px}.daily-card button{font-size:9px}}
+</style>
+
 <style id="shopping-layout-order-fix">
 #shopping .shopping-dashboard{margin-bottom:18px}
 #shopping .shopping-budget{margin-top:18px}
@@ -563,7 +572,9 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 </header>
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
 <section id="home" class="page active">
-<span id="sMeals" class="hidden">0</span><div class="stats dashboard-stats">
+<span id="sMeals" class="hidden">0</span>
+<!-- Keep legacy counters available for existing app logic, while replacing the visible generic stats. -->
+<div class="stats dashboard-stats hidden" aria-hidden="true">
  <div class="stat stat-total"><span>إجمالي المنتجات</span><b id="sStock">0</b><i>▣</i></div>
  <div class="stat stat-purchased"><span>إجمالي تم شراؤه</span><b id="sPurchasedTotal">0</b><i>✓</i></div>
  <div class="stat stat-buy"><span>قارب على النفاد</span><b id="sLow">0</b><i>📦</i></div>
@@ -571,6 +582,17 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <div class="stat stat-expiry"><span>قريب من الانتهاء</span><b id="sExpiry">0</b><i>⌛</i></div>
  <button class="stat stat-shopping" type="button" onclick="document.querySelector('[data-tab=shopping]').click()" aria-label="عرض الأصناف المضافة للمشتريات"><span>أُضيفت للمشتريات</span><b id="sAutoBuy">0</b><i>🛒</i></button>
 </div>
+<section class="home-daily-summary" aria-label="ملخص البيت اليوم">
+ <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · DAILY OVERVIEW</span><h2>ملخص البيت اليوم</h2><p>كل ما تحتاج متابعته في مكان واحد</p></div><span class="daily-date" id="dailySummaryDate"></span></div>
+ <div class="home-daily-grid">
+  <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
+  <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
+  <article class="daily-card daily-shopping"><div class="daily-card-top"><span class="daily-icon">🛒</span><span class="daily-status">قائمة الشراء</span></div><div class="daily-card-label">مشتريات معلقة</div><strong id="dailyShoppingValue">0</strong><small id="dailyShoppingNote">أصناف تحتاج شراء</small><button type="button" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات ←</button></article>
+  <article class="daily-card daily-expenses"><div class="daily-card-top"><span class="daily-icon">💰</span><span class="daily-status">هذا الشهر</span></div><div class="daily-card-label">مصروفات الشهر</div><strong id="dailyExpensesValue">0.00 ر.س</strong><small>من سجل مصروفات البيت</small><button type="button" onclick="document.querySelector('[data-tab=expenses]').click()">عرض المصروفات ←</button></article>
+  <article class="daily-card daily-alerts"><div class="daily-card-top"><span class="daily-icon">🔔</span><span class="daily-status">متابعة البيت</span></div><div class="daily-card-label">تنبيهات تحتاج متابعة</div><strong id="dailyAlertsValue">0</strong><small id="dailyAlertsNote">نواقص أو منتجات قريبة من الانتهاء</small><button type="button" onclick="setHomeDashboard('inventory',document.querySelector('[data-home-dash=inventory]'))">عرض التنبيهات ←</button></article>
+  <article class="daily-card daily-next-meal"><div class="daily-card-top"><span class="daily-icon">📅</span><span class="daily-status">القادمة</span></div><div class="daily-card-label">الوجبة القادمة</div><strong id="dailyNextMealValue">لا توجد</strong><small id="dailyNextMealNote">لم يتم تسجيل وجبة قادمة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض التقويم ←</button></article>
+ </div>
+</section>
 
   <div class="quick-tiles">
 
@@ -835,8 +857,32 @@ function setHomeDashboard(name,button){
  try{localStorage.setItem('beitna_home_dashboard',name)}catch(e){}
  renderHomeDashboardDetails();
 }
+function renderHomeDailySummary(){
+ const putText=(id,value)=>{const el=$(id);if(el)el.textContent=value};
+ const now=new Date(),today=dateKey(now),thisMonth=monthKey(now);
+ putText('dailySummaryDate',now.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'}));
+ const todayPlan=meals.find(x=>x.meal_date===today),todayRecipe=recipes.find(x=>x.id===todayPlan?.recipe_id);
+ putText('dailyMealName',todayRecipe?.name||'لم تُحدد وجبة اليوم');
+ putText('dailyMealStatus',todayRecipe?'مخططة':'بانتظار التخطيط');
+ putText('dailyMealNote',todayRecipe?'وجبة الغداء · خطة الأسرة':'يمكنك إضافة وجبة من تقويم الغداء');
+ const activeBuys=(Array.isArray(buys)?buys:[]).filter(x=>!['received','cancelled'].includes(String(x.status||'needed').toLowerCase()));
+ putText('dailyShoppingValue',String(activeBuys.length));
+ putText('dailyShoppingNote',activeBuys.length?'أصناف تنتظر الشراء':'لا توجد مشتريات معلقة');
+ const expenseTotal=expenses.filter(x=>String(x.expense_date||'').startsWith(thisMonth)).reduce((sum,x)=>sum+Number(x.amount||0),0);
+ putText('dailyExpensesValue',expenseTotal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س');
+ const soon=stock.filter(x=>x.expiry_date&&new Date(x.expiry_date+'T23:59:59')>=now&&new Date(x.expiry_date+'T23:59:59')<=new Date(now.getTime()+30*86400000));
+ const alerts=stock.filter(x=>['low','out','buying'].includes(stockState(x))).length+soon.length;
+ putText('dailyAlertsValue',String(alerts));
+ putText('dailyAlertsNote',alerts?`${stock.filter(x=>['low','out','buying'].includes(stockState(x))).length} نواقص · ${soon.length} صلاحية قريبة`:'لا توجد تنبيهات تحتاج متابعة');
+ const next=meals.filter(x=>x.meal_date>today).sort((a,b)=>a.meal_date.localeCompare(b.meal_date))[0];
+ const nextRecipe=next?recipes.find(x=>x.id===next.recipe_id):null;
+ putText('dailyNextMealValue',nextRecipe?.name||'لا توجد وجبة');
+ putText('dailyNextMealNote',next?new Date(next.meal_date+'T12:00:00').toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'short'}):'لم يتم تسجيل وجبة قادمة');
+}
+
 function renderHomeDashboardDetails(){
  const low=stock.filter(x=>stockState(x)==='low'),out=stock.filter(x=>stockState(x)==='out'),attention=stock.filter(x=>['low','out','buying'].includes(stockState(x)));
+ renderHomeDailySummary();
  const expiry=stock.filter(x=>x.expiry_date&&new Date(x.expiry_date+'T23:59:59')>=new Date()&&new Date(x.expiry_date+'T23:59:59')<=new Date(Date.now()+30*86400000));
  const put=(id,html)=>{const el=$(id);if(el)el.innerHTML=html};
  const kpi=(label,value,note)=>`<div class="dashboard-kpi"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
