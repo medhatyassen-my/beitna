@@ -629,11 +629,6 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="side-brand"><div class="side-logo">⌂</div><div class="side-name">بيتنا<small>Beitna</small></div></div>
   <div class="side-house">مساحة البيت المشتركة</div>
   <section class="side-account" aria-label="الحساب والتنبيهات">
-    <button class="user-chip header-user side-user" onclick="openProfile()">
-      <span class="avatar" id="userAvatar">م</span>
-      <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
-      <span class="profile-chevron">⌄</span>
-    </button>
     <div class="side-account-meta">
       <div class="header-date"><span class="calendar-mark">▦</span><span id="todayDate">الثلاثاء، 1 ديسمبر 2026</span></div>
       <span class="online-pill"><i></i> متصل</span>
@@ -651,7 +646,6 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
           <button onclick="openNotificationSection('family')"><span>👨‍👩‍👧</span><span><b>طلبات الأسرة الجديدة</b><small id="notificationFamily">لا توجد طلبات جديدة</small></span></button>
         </div>
       </div>
-      <button class="secondary logout-button side-logout" onclick="signOut()">تسجيل الخروج <span>⇥</span></button>
     </div>
   </section>
   <nav class="side-nav">
@@ -671,6 +665,14 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="beitna-identity-lockup"><span class="beitna-identity-mark">⌂</span><span class="beitna-identity-name">بيتنا<small>Beitna</small></span></div>
   <span class="beitna-identity-divider"></span>
   <p>كل ما تحتاج متابعته في مكان واحد</p>
+  <div class="identity-account-actions" aria-label="الحساب وتسجيل الخروج">
+    <button class="user-chip header-user identity-user" onclick="openProfile()">
+      <span class="avatar" id="userAvatar">م</span>
+      <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
+      <span class="profile-chevron">⌄</span>
+    </button>
+    <button class="secondary logout-button identity-logout" onclick="signOut()">تسجيل الخروج <span>⇥</span></button>
+  </div>
 </div>
 <!-- تم نقل معلومات الحساب والتنبيهات والتاريخ إلى الشريط الجانبي لتبقى مساحة العمل مخصصة للوحة الرئيسية. -->
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
@@ -1858,6 +1860,22 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
  #home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
  #home .home-daily-heading{align-items:flex-end!important;}
 }
+</style>
+
+
+<style id="beitna-identity-account-placement">
+/* Move only the profile identity and sign-out control into the marked left side of the existing brand bar. */
+.beitna-identity-bar{display:flex;align-items:center;gap:16px;direction:rtl;justify-content:space-between}
+.identity-account-actions{display:flex;align-items:center;gap:10px;margin-inline-start:auto;flex:0 0 auto}
+.identity-user{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;padding:7px 10px!important;border:1px solid #e4ebf1!important;border-radius:13px!important;background:#f8fafc!important;color:#243b50!important;box-shadow:none!important;text-align:right!important}
+.identity-user .avatar{width:39px!important;height:39px!important;flex:0 0 39px!important;border-radius:11px!important;overflow:hidden}
+.identity-user .header-user-copy{min-width:0;display:block}
+.identity-user .header-user-copy b{display:block;font-size:12px;white-space:nowrap;color:#243b50}
+.identity-user .header-user-copy small{display:block;font-size:10px;color:#7b8995;white-space:nowrap}
+.identity-user .profile-chevron{color:#728394}
+.identity-logout{white-space:nowrap;min-height:42px!important;padding:8px 13px!important;font-size:12px!important}
+@media(max-width:900px){.beitna-identity-bar{flex-wrap:wrap;row-gap:10px}.identity-account-actions{order:3;margin-inline-start:0;width:100%;justify-content:flex-start}.identity-user{max-width:min(65%,330px)}}
+@media(max-width:480px){.identity-account-actions{gap:7px}.identity-user{padding:6px 8px!important}.identity-user .avatar{width:32px!important;height:32px!important;flex-basis:32px!important}.identity-user .header-user-copy b{font-size:10px}.identity-user .header-user-copy small{font-size:9px}.identity-logout{min-height:36px!important;padding:6px 9px!important;font-size:10px!important}}
 </style>
 
 </body></html>
