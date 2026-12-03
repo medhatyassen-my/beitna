@@ -663,7 +663,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
   <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
   <article class="daily-card daily-shopping"><div class="daily-card-top"><span class="daily-icon">🛒</span><span class="daily-status">قائمة الشراء</span></div><div class="daily-card-label">مشتريات معلقة</div><strong id="dailyShoppingValue">0</strong><small id="dailyShoppingNote">أصناف تحتاج شراء</small><button type="button" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات ←</button></article>
-  <article class="daily-card daily-expenses"><div class="daily-card-top"><span class="daily-icon">💰</span><span class="daily-status">هذا الشهر</span></div><div class="daily-card-label">مصروفات الشهر</div><strong id="dailyExpensesValue">0.00 ر.س</strong><small>من سجل مصروفات البيت</small><button type="button" onclick="document.querySelector('[data-tab=expenses]').click()">عرض المصروفات ←</button></article>
+  <span id="dailyExpensesValue" class="hidden" aria-hidden="true">0.00 ر.س</span>
   <article class="daily-card daily-alerts"><div class="daily-card-top"><span class="daily-icon">🔔</span><span class="daily-status">متابعة البيت</span></div><div class="daily-card-label">تنبيهات تحتاج متابعة</div><strong id="dailyAlertsValue">0</strong><small id="dailyAlertsNote">نواقص أو منتجات قريبة من الانتهاء</small><button type="button" onclick="setHomeDashboard('inventory',document.querySelector('[data-home-dash=inventory]'))">عرض التنبيهات ←</button></article>
   
  </div>
@@ -1790,3 +1790,16 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 </style>
 
 </body></html>
+<style id="beitna-home-status-final-corrections">
+/* Keep the status title on the RIGHT and remove monthly expenses from the hero cards. */
+@media(min-width:801px){
+ #home .home-daily-heading{display:grid!important;grid-template-columns:1fr auto!important;direction:ltr!important;align-items:center!important;column-gap:14px!important}
+ #home .home-daily-heading>div{grid-column:2!important;grid-row:1!important;justify-self:end!important;align-self:center!important;margin:0!important;text-align:right!important;direction:rtl!important}
+ #home .home-daily-heading>.daily-date{grid-column:1!important;grid-row:1!important;justify-self:start!important;direction:rtl!important}
+ #home .home-daily-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:800px){
+ #home .home-daily-heading{display:flex!important;flex-direction:row-reverse!important;justify-content:space-between!important;align-items:center!important}
+ #home .home-daily-heading>div{text-align:right!important;direction:rtl!important}
+}
+</style>
