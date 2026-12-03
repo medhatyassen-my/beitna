@@ -539,6 +539,34 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:900px){.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+
+<style id="home-density-refinement-v1">
+/* Compact home layout refinement: preserve existing behavior and colors */
+#home .home-quick-tiles{gap:10px!important;margin:9px 0 10px!important}
+#home .home-quick-tiles button{min-height:76px!important;height:76px;padding:9px 10px!important;gap:3px!important;border-radius:15px!important}
+#home .home-quick-tiles i{font-size:21px!important;line-height:1.1}
+#home .home-quick-tiles b{font-size:12px!important;line-height:1.25}
+#home .home-quick-tiles small{font-size:10px!important;line-height:1.2}
+#home .stock-sync-banner{margin:8px 0 9px!important;padding-top:10px!important;padding-bottom:10px!important}
+#home .home-dashboard-tabs{margin:8px 0 10px!important;padding:5px!important;gap:6px!important}
+#home .home-dashboard-tabs button{padding:9px 10px!important}
+#home .home-daily-summary{padding:11px!important;margin:0 0 10px!important;border-radius:18px!important}
+#home .home-daily-heading{margin-bottom:8px!important}
+#home .home-daily-heading h2{font-size:18px!important}
+#home .home-daily-heading p{font-size:11px!important;margin-top:2px!important}
+#home .home-daily-grid{gap:8px!important}
+#home .daily-card{min-height:94px!important;padding:9px 10px!important;border-radius:14px!important}
+#home .daily-card-top{margin-bottom:4px!important}
+#home .daily-icon{width:26px!important;height:26px!important;font-size:16px!important}
+#home .daily-card strong{font-size:17px!important;margin:2px 0!important}
+#home .daily-meal strong{font-size:19px!important}
+#home .daily-card small{font-size:9px!important;min-height:13px!important}
+#home .daily-card button{padding-top:5px!important;font-size:9px!important}
+#home .dashboard-three{gap:10px!important;margin-top:10px!important}
+@media(max-width:800px){#home .home-quick-tiles{grid-template-columns:repeat(4,minmax(155px,1fr))!important}#home .home-quick-tiles button{min-width:155px!important}}
+@media(max-width:700px){#home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#home .daily-card{min-height:90px!important}}
+@media(max-width:390px){#home .home-daily-grid{grid-template-columns:1fr!important}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
