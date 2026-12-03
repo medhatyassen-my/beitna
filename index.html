@@ -1931,3 +1931,25 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
   #home .home-daily-heading .daily-date{font-size:9px!important;padding:5px 8px!important}
 }
 </style>
+
+
+<style id="beitna-home-status-right-alignment-final">
+/* Final requested adjustment: keep the banner design intact and anchor the compact cards to the far right. */
+#home .home-daily-grid{
+  width:73%!important;
+  margin-left:auto!important;
+  margin-right:0!important;
+  direction:rtl!important;
+  justify-content:end!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+#home .home-daily-heading>div{
+  right:0!important;left:auto!important;text-align:right!important;
+}
+#home .home-daily-heading h2,
+#home .home-daily-heading p,
+#home .home-daily-heading .daily-eyebrow{ text-align:right!important; }
+@media(max-width:900px){
+  #home .home-daily-grid{width:100%!important;margin-left:0!important;margin-right:0!important;}
+}
+</style>
