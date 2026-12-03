@@ -200,6 +200,21 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:800px){.meal-reports-panel{padding:16px!important}.meal-report-filters,.meal-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.meal-report-stats{grid-template-columns:1fr 1fr}.meal-reports-panel>.head{align-items:flex-start;flex-direction:column}}
 
+
+/* Five focused home dashboards */
+.home-dashboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px;padding:7px;background:#eef2f5;border:1px solid #e3e9ee;border-radius:16px}
+.home-dashboard-tabs button{flex:1;min-width:105px;background:transparent;color:#536577;box-shadow:none;border:1px solid transparent;padding:11px 12px;border-radius:11px;font-weight:750}
+.home-dashboard-tabs button.active{background:#fff;color:#087f70;border-color:#d9e8e5;box-shadow:0 3px 10px #1b29350c}
+.home-dashboard-view{display:none;animation:dashFade .18s ease}.home-dashboard-view.active{display:block}@keyframes dashFade{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+.dashboard-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dashboard-kpi{background:#fff;border:1px solid #e7edf1;border-radius:16px;padding:15px;min-width:0;box-shadow:0 4px 14px #152c3e08}
+.dashboard-kpi span{display:block;color:#718092;font-size:12px}.dashboard-kpi strong{display:block;color:#17364b;font-size:25px;margin:6px 0}.dashboard-kpi small{color:#8793a0;font-size:10px}
+.dashboard-chart-panel{margin-bottom:12px}.dashboard-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.dashboard-status{padding:13px;border-radius:13px;background:#f7f9fb;border:1px solid #e9eef2}.dashboard-status b{display:block;font-size:22px;margin-top:5px}.dashboard-status small{color:#758392}
+.monthly-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;min-height:190px;padding:16px 8px 4px;border-bottom:1px solid #e8edf1}.month-chart-col{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}.month-chart-bars{height:135px;width:100%;display:flex;align-items:end;justify-content:center;gap:5px;border-bottom:1px solid #e6ebef}.month-chart-bar{width:min(28px,38%);min-height:2px;border-radius:7px 7px 2px 2px;position:relative}.month-chart-bar.purchase{background:linear-gradient(180deg,#22a78d,#12836f)}.month-chart-bar.expense{background:linear-gradient(180deg,#f7b45c,#e78a20)}.month-chart-label{font-size:10px;color:#64748b}.month-chart-total{font-size:9px;color:#81909e;white-space:nowrap}.chart-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:#64748b}.chart-legend span{display:flex;align-items:center;gap:6px}.chart-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}.legend-purchase{background:#15977e}.legend-expense{background:#efa03a}
+.dashboard-two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.tasks-dashboard-intro{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#eef8f5,#f4f8fc);border:1px solid #dcebe7;border-radius:17px;padding:18px;margin-bottom:12px}.tasks-dashboard-intro>span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#dff3ec;color:#0d8b72;font-size:25px}.tasks-dashboard-intro h2{margin:0 0 5px;font-size:17px}.tasks-dashboard-intro p{margin:0;color:#718092;font-size:12px}
+@media(max-width:900px){.dashboard-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-dashboard-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.home-dashboard-tabs button{min-width:0;padding:10px 5px;font-size:11px}.dashboard-two-col{grid-template-columns:1fr}.monthly-chart{gap:5px;padding-inline:0}.month-chart-label{font-size:9px}.month-chart-total{font-size:8px}}
+
 </style>
 <style>
 /* Beitna refined blue header and settings styling */
@@ -567,22 +582,44 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div class="stock-sync-banner" id="stockSyncBanner"><b>🛒 مزامنة ذكية للمشتريات</b><span id="stockSyncText">أي منتج قارب على النفاد أو نفد سيُضاف تلقائيًا لقائمة المشتريات دون تكرار.</span><i>✓</i></div>
 
 
-<div class="dashboard-main">
- <div class="dashboard-center">
-  
-  <div class="dashboard-three">
-   <div class="panel dash-card"><div class="head"><h2>قائمة المشتريات 🛒</h2><span class="tag" id="dashBuyCount">0 عناصر</span></div><div id="dashShopping" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض القائمة بالكامل</button><button class="primary-wide" onclick="openBuy()">＋ قائمة جديدة</button></div>
-   <div class="panel dash-card"><div class="head"><h2>أحدث التنبيهات 🔔</h2></div><p class="subtle">الأصناف التي تحتاج متابعة أو شراء</p><div id="dashLow" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات</button></div>
-   <div class="panel dash-card"><div class="head"><h2>مواعيد الصلاحية ▤</h2></div><div id="dashExpiry" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=inventory]').click()">عرض الكل</button></div>
-   <div class="panel dash-card purchase-home-panel"><div class="head"><h2>ملخص سجل المشتريات</h2><button class="secondary small" onclick="go('shopping')">عرض السجل</button></div><p class="subtle">إنفاق البيت وآخر عمليات الشراء</p><div id="purchaseDashboard" class="shopping-dashboard-grid"><div class="empty">يتم تحميل الملخص...</div></div><div id="purchaseHomeRecent" class="purchase-home-recent"></div></div>
-  </div>
-
-  <div class="dashboard-bottom">
-   <div class="panel"><div class="head"><h2>ملاحظات الأسرة</h2><button class="secondary small" onclick="addFamilyNote()">＋</button></div><div id="familyNotes" class="dash-list"><div class="empty">أضف ملاحظة للأسرة</div></div></div>
-   <div class="panel"><div class="head"><h2>ملخص الشهر</h2><span class="tag" id="monthSummaryLabel"></span></div><div class="summary-content"><div class="summary-numbers" id="monthSummary"></div><div class="donut"><span id="expenseTotal">0<br>ر.س</span></div></div></div>
-  </div>
+<div class="home-dashboard-tabs" role="tablist" aria-label="لوحات بيتنا">
+ <button class="active" type="button" data-home-dash="overview" onclick="setHomeDashboard('overview',this)">🏠 العامة</button>
+ <button type="button" data-home-dash="inventory" onclick="setHomeDashboard('inventory',this)">📦 المخزون</button>
+ <button type="button" data-home-dash="shopping" onclick="setHomeDashboard('shopping',this)">🛒 المشتريات</button>
+ <button type="button" data-home-dash="kitchen" onclick="setHomeDashboard('kitchen',this)">🍲 المطبخ</button>
+ <button type="button" data-home-dash="tasks" onclick="setHomeDashboard('tasks',this)">✓ المهام</button>
+</div>
+<div class="home-dashboard-view active" id="homeDash-overview">
+ <div class="dashboard-three">
+  <div class="panel dash-card"><div class="head"><h2>قائمة المشتريات 🛒</h2><span class="tag" id="dashBuyCount">0 عناصر</span></div><div id="dashShopping" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض القائمة بالكامل</button><button class="primary-wide" onclick="openBuy()">＋ قائمة جديدة</button></div>
+  <div class="panel dash-card"><div class="head"><h2>أحدث التنبيهات 🔔</h2></div><p class="subtle">الأصناف التي تحتاج متابعة أو شراء</p><div id="dashLow" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات</button></div>
+  <div class="panel dash-card"><div class="head"><h2>مواعيد الصلاحية ▤</h2></div><div id="dashExpiry" class="dash-list"></div><button class="dash-action" onclick="document.querySelector('[data-tab=inventory]').click()">عرض الكل</button></div>
+  <div class="panel dash-card purchase-home-panel"><div class="head"><h2>ملخص سجل المشتريات</h2><button class="secondary small" onclick="go('shopping')">عرض السجل</button></div><p class="subtle">إنفاق البيت وآخر عمليات الشراء</p><div id="purchaseDashboard" class="shopping-dashboard-grid"><div class="empty">يتم تحميل الملخص...</div></div><div id="purchaseHomeRecent" class="purchase-home-recent"></div></div>
  </div>
-
+ <div class="dashboard-bottom">
+  <div class="panel"><div class="head"><h2>ملاحظات الأسرة</h2><button class="secondary small" onclick="addFamilyNote()">＋</button></div><div id="familyNotes" class="dash-list"><div class="empty">أضف ملاحظة للأسرة</div></div></div>
+  <div class="panel"><div class="head"><h2>ملخص الشهر</h2><span class="tag" id="monthSummaryLabel"></span></div><div class="summary-content"><div class="summary-numbers" id="monthSummary"></div><div class="donut"><span id="expenseTotal">0<br>ر.س</span></div></div></div>
+ </div>
+</div>
+<div class="home-dashboard-view" id="homeDash-inventory">
+ <div class="dashboard-kpi-grid" id="homeInventoryKpis"></div>
+ <div class="panel dashboard-chart-panel"><div class="head"><div><h2>حالة المخزون</h2><p class="muted">توزيع المنتجات حسب حالتها الحالية</p></div><button class="secondary small" onclick="document.querySelector('[data-tab=inventory]').click()">إدارة المخزون</button></div><div id="homeInventoryStatus" class="dashboard-status-grid"></div></div>
+ <div class="panel"><div class="head"><h2>أقرب المنتجات للانتهاء</h2></div><div id="homeInventoryExpiry" class="dash-list"></div></div>
+</div>
+<div class="home-dashboard-view" id="homeDash-shopping">
+ <div class="dashboard-kpi-grid" id="homeShoppingKpis"></div>
+ <div class="panel dashboard-chart-panel"><div class="head"><div><h2>المشتريات والمصروفات الشهرية</h2><p class="muted">آخر 6 أشهر بناءً على السجلات المسجلة</p></div><button class="secondary small" onclick="document.querySelector('[data-tab=shopping]').click()">فتح المشتريات</button></div><div id="homeMonthlyChart" class="monthly-chart"></div><div class="chart-legend"><span><i class="legend-purchase"></i> المشتريات المؤكدة</span><span><i class="legend-expense"></i> المصروفات المسجلة</span></div></div>
+ <div class="panel"><div class="head"><h2>آخر عمليات الشراء</h2></div><div id="homeShoppingRecent" class="dash-list"></div></div>
+</div>
+<div class="home-dashboard-view" id="homeDash-kitchen">
+ <div class="dashboard-kpi-grid" id="homeKitchenKpis"></div>
+ <div class="dashboard-two-col"><div class="panel"><div class="head"><h2>وجبة اليوم</h2><button class="secondary small" onclick="document.querySelector('[data-tab=calendar]').click()">تقويم الغداء</button></div><div id="homeTodayMeal" class="dash-list"></div></div><div class="panel"><div class="head"><h2>الوجبات القادمة</h2></div><div id="homeUpcomingMeals" class="dash-list"></div></div></div>
+ <div class="panel"><div class="head"><h2>وصفات الأسرة</h2><button class="secondary small" onclick="document.querySelector('[data-tab=recipes]').click()">عرض الوصفات</button></div><div id="homeKitchenRecipes" class="dash-list"></div></div>
+</div>
+<div class="home-dashboard-view" id="homeDash-tasks">
+ <div class="tasks-dashboard-intro"><span>✓</span><div><h2>لوحة المهام المنزلية</h2><p>مكان مخصص لمتابعة مهام الأسرة، توزيع المسؤوليات، ومواعيد الإنجاز.</p></div></div>
+ <div class="dashboard-kpi-grid"><div class="dashboard-kpi"><span>إجمالي المهام</span><strong>—</strong><small>بانتظار تفعيل نظام المهام</small></div><div class="dashboard-kpi"><span>قيد التنفيذ</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المكتملة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المتأخرة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div></div>
+ <div class="panel"><div class="empty">لم يتم إنشاء نظام المهام وربطه بقاعدة البيانات بعد. هذه اللوحة جاهزة لاستقبال بيانات المهام عند تنفيذ النظام، ولا تعرض أرقامًا افتراضية.</div></div>
 </div>
 </section>
  <section id="settings" class="page settings-page">
@@ -775,7 +812,8 @@ function renderPurchaseDashboard(){
  const lastDate=purchaseTransactions[0]?new Date(purchaseTransactions[0].purchased_at).toLocaleDateString('ar-SA'):'—';
  const markup=`<div class="shopping-kpi"><span>مشتريات اليوم</span><strong>${knownToday}</strong><small>الأسعار المسجلة فقط</small></div><div class="shopping-kpi"><span>عدد الأصناف اليوم</span><strong>${todayItems.length}</strong><small>في عمليات الشراء المؤكدة</small></div><div class="shopping-kpi"><span>آخر عملية شراء</span><strong>${lastDate}</strong><small>${purchaseTransactions.length} عملية محفوظة</small></div>`;
  ['purchaseDashboard','shoppingPurchaseDashboard'].forEach(id=>{const host=$(id);if(!host)return;if(purchaseHistoryLoadError){host.innerHTML='<div class="empty">تعذر تحميل سجل المشتريات: '+esc(purchaseHistoryLoadError)+'</div>';return;}host.innerHTML=markup;});
- const recent=$('purchaseHomeRecent');if(recent){const latest=purchaseTransactions.slice(0,3);const byTx=new Map();purchaseItems.forEach(x=>{const k=String(x.transaction_id);if(!byTx.has(k))byTx.set(k,[]);byTx.get(k).push(x)});recent.innerHTML=latest.length?'<div class="purchase-home-recent-title">آخر عمليات الشراء</div>'+latest.map(t=>{const its=byTx.get(String(t.id))||[];return `<div class="purchase-home-row"><span><b>${new Date(t.purchased_at).toLocaleDateString('ar-SA')}</b><small>${its.length} أصناف · ${[...new Set(its.map(x=>x.store_name||'بدون متجر'))].map(esc).join('، ')}</small></span><strong>${moneyKnown(its).toFixed(2)} ر.س</strong></div>`}).join(''):'<div class="empty">ستظهر هنا أحدث عمليات الشراء بعد تأكيد الاستلام.</div>';}
+ const recent=$('purchaseHomeRecent');if(recent){const latest=purchaseTransactions.slice(0,3);const byTx=new Map();purchaseItems.forEach(x=>{const k=String(x.transaction_id);if(!byTx.has(k))byTx.set(k,[]);byTx.get(k).push(x)});recent.innerHTML=latest.length?'<div class="purchase-home-recent-title">آخر عمليات الشراء</div>'+latest.map(t=>{const its=byTx.get(String(t.id))||[];return `<div class="purchase-home-row"><span><b>${new Date(t.purchased_at).toLocaleDateString('ar-SA')}</b><small>${its.length} أصناف · ${[...new Set(its.map(x=>x.store_name||'بدون متجر'))].map(esc).join('، ')}</small></span><strong>${moneyKnown(its).toFixed(2)} ر.س</strong></div>`}).join(''):'<div class="empty">ستظهر هنا أحدث عمليات الشراء بعد تأكيد الاستلام.</div>'; renderHomeDashboardDetails();
+}
 }
 
 function renderDashboardShopping(){
@@ -791,6 +829,40 @@ function renderDashboardShopping(){
   : '<div class="empty">لا توجد مشتريات نشطة</div>';
 }
 
+function setHomeDashboard(name,button){
+ document.querySelectorAll('[data-home-dash]').forEach(b=>b.classList.toggle('active',b.dataset.homeDash===name));
+ document.querySelectorAll('.home-dashboard-view').forEach(v=>v.classList.toggle('active',v.id==='homeDash-'+name));
+ try{localStorage.setItem('beitna_home_dashboard',name)}catch(e){}
+ renderHomeDashboardDetails();
+}
+function renderHomeDashboardDetails(){
+ const low=stock.filter(x=>stockState(x)==='low'),out=stock.filter(x=>stockState(x)==='out'),attention=stock.filter(x=>['low','out','buying'].includes(stockState(x)));
+ const expiry=stock.filter(x=>x.expiry_date&&new Date(x.expiry_date+'T23:59:59')>=new Date()&&new Date(x.expiry_date+'T23:59:59')<=new Date(Date.now()+30*86400000));
+ const put=(id,html)=>{const el=$(id);if(el)el.innerHTML=html};
+ const kpi=(label,value,note)=>`<div class="dashboard-kpi"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
+ put('homeInventoryKpis',kpi('إجمالي المنتجات',stock.length,'كل أصناف المخزون')+kpi('متوفر',Math.max(0,stock.length-attention.length),'بحالة جيدة')+kpi('قارب على النفاد',low.length,'يحتاج متابعة')+kpi('نفد من المخزون',out.length,'يحتاج شراء'));
+ put('homeInventoryStatus',[['متوفر',Math.max(0,stock.length-attention.length)],['قارب على النفاد',low.length],['نفد',out.length],['قريب من الانتهاء',expiry.length]].map(([n,v])=>`<div class="dashboard-status"><small>${n}</small><b>${v}</b></div>`).join(''));
+ put('homeInventoryExpiry',expiry.length?expiry.slice(0,6).map(x=>`<div class="dash-row"><span>${esc(x.name)}<small>تاريخ الانتهاء: ${esc(x.expiry_date)}</small></span><span class="expiry-label">قريب</span></div>`).join(''):'<div class="empty">لا توجد منتجات قريبة من الانتهاء خلال 30 يومًا.</div>');
+ const activeBuys=buys.filter(x=>!['received','cancelled'].includes(String(x.status||'needed').toLowerCase()));
+ const thisMonth=monthKey(new Date()),monthExpenses=expenses.filter(x=>String(x.expense_date||'').startsWith(thisMonth)).reduce((a,x)=>a+Number(x.amount||0),0);
+ const txIds=new Set(purchaseTransactions.filter(t=>String(t.purchased_at||'').startsWith(thisMonth)).map(t=>String(t.id)));
+ const monthPurchaseItems=purchaseItems.filter(x=>txIds.has(String(x.transaction_id))),monthPurchaseValue=moneyKnown(monthPurchaseItems);
+ put('homeShoppingKpis',kpi('قائمة الشراء النشطة',activeBuys.length,'أصناف تنتظر الإجراء')+kpi('عمليات شراء هذا الشهر',purchaseTransactions.filter(t=>String(t.purchased_at||'').startsWith(thisMonth)).length,'عمليات مؤكدة')+kpi('قيمة المشتريات المسجلة',monthPurchaseValue.toFixed(2)+' ر.س','الأسعار المسجلة فقط')+kpi('مصروفات الشهر',monthExpenses.toFixed(2)+' ر.س','من سجل مصروفات البيت'));
+ const recent=purchaseTransactions.slice(0,5);const byTx=new Map();purchaseItems.forEach(x=>{const key=String(x.transaction_id);if(!byTx.has(key))byTx.set(key,[]);byTx.get(key).push(x)});
+ put('homeShoppingRecent',recent.length?recent.map(t=>{const its=byTx.get(String(t.id))||[];return `<div class="dash-row"><span>${new Date(t.purchased_at).toLocaleDateString('ar-SA')}<small>${its.length} أصناف · ${[...new Set(its.map(x=>x.store_name||'بدون متجر'))].map(esc).join('، ')}</small></span><b>${moneyKnown(its).toFixed(2)} ر.س</b></div>`}).join(''):'<div class="empty">لا توجد عمليات شراء مؤكدة حتى الآن.</div>');
+ // Monthly chart uses confirmed purchase items and household expense records only.
+ const months=[];const now=new Date();for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:monthKey(d),label:d.toLocaleDateString('ar-SA',{month:'short'})})}
+ const txMonth=new Map(purchaseTransactions.map(t=>[String(t.id),String(t.purchased_at||'').slice(0,7)]));
+ const chartData=months.map(m=>{const p=purchaseItems.filter(x=>txMonth.get(String(x.transaction_id))===m.key).reduce((a,x)=>a+(x.unit_price==null?0:Number(x.unit_price)*Number(x.received_quantity||0)),0);const e=expenses.filter(x=>String(x.expense_date||'').startsWith(m.key)).reduce((a,x)=>a+Number(x.amount||0),0);return {...m,p,e}});
+ const max=Math.max(1,...chartData.flatMap(x=>[x.p,x.e]));
+ put('homeMonthlyChart',chartData.map(x=>`<div class="month-chart-col"><div class="month-chart-total">${Math.round(x.p+x.e).toLocaleString('en-US')}</div><div class="month-chart-bars"><div class="month-chart-bar purchase" title="المشتريات: ${x.p.toFixed(2)} ر.س" style="height:${Math.max(2,x.p/max*100)}%"></div><div class="month-chart-bar expense" title="المصروفات: ${x.e.toFixed(2)} ر.س" style="height:${Math.max(2,x.e/max*100)}%"></div></div><span class="month-chart-label">${x.label}</span></div>`).join(''));
+ const today=dateKey(new Date()),todayMeal=meals.find(x=>x.meal_date===today),todayRecipe=recipes.find(x=>x.id===todayMeal?.recipe_id);
+ put('homeKitchenKpis',kpi('الوصفات',recipes.length,'وصفات محفوظة')+kpi('وجبات هذا الشهر',meals.filter(x=>String(x.meal_date||'').startsWith(thisMonth)).length,'مخططة في التقويم')+kpi('وجبات قادمة',meals.filter(x=>x.meal_date>today).length,'بعد اليوم')+kpi('مكونات الوصفات',recipes.reduce((a,r)=>a+(r.recipe_ingredients||[]).length,0),'مكونات مرتبطة بالوصفات'));
+ put('homeTodayMeal',todayRecipe?`<div class="dash-row"><span>${esc(todayRecipe.name)}<small>وجبة اليوم</small></span><span class="tag status-ok">مخططة</span></div>`:'<div class="empty">لم يتم تحديد وجبة لليوم بعد.</div>');
+ const upcoming=meals.filter(x=>x.meal_date>today).sort((a,b)=>a.meal_date.localeCompare(b.meal_date)).slice(0,5);
+ put('homeUpcomingMeals',upcoming.length?upcoming.map(m=>{const r=recipes.find(x=>x.id===m.recipe_id);return `<div class="dash-row"><span>${esc(r?.name||'وجبة') }<small>${esc(m.meal_date)}</small></span><span class="tag">قادمة</span></div>`}).join(''):'<div class="empty">لا توجد وجبات قادمة مسجلة.</div>');
+ put('homeKitchenRecipes',recipes.length?recipes.slice(0,5).map(r=>`<div class="dash-row"><span>${esc(r.name)}<small>${(r.recipe_ingredients||[]).length} مكونات · تكفي ${r.servings||4}</small></span></div>`).join(''):'<div class="empty">لم تتم إضافة وصفات بعد.</div>');
+}
 function renderDashboardExtras(){
  const cats=$('dashboardCategories');if(cats)cats.innerHTML=DASH_CATS.map(([c,ic])=>{let count=stock.filter(x=>categoryFor(x)===c).length;return `<button class="category-tile" onclick="openStockCategory('${c}')"><span class="category-art">${ic}</span><b>${c}</b><small>${count} منتجات</small></button>`}).join('');
  const low=stock.filter(x=>stockState(x)==='low');
@@ -1490,7 +1562,9 @@ function renderHeaderNotifications(){
   if($('notificationExpiry'))$('notificationExpiry').textContent=exp.length+' صنف';
   if($('notificationShopping'))$('notificationShopping').textContent=newBuys.length+' إضافة جديدة';
   if($('notificationFamily'))$('notificationFamily').textContent='طلبات الانضمام تحتاج ربط مصدرها';
+ renderHomeDashboardDetails();
 }
 function render(){let low=stock.filter(x=>stockState(x)==='low'),out=stock.filter(x=>stockState(x)==='out'),attention=stock.filter(x=>['low','out','buying'].includes(stockState(x)));$('sStock').textContent=stock.length;$('sLow').textContent=low.length;if($('sOut'))$('sOut').textContent=out.length;let expCount=stock.filter(x=>x.expiry_date&&new Date(x.expiry_date+'T23:59:59')>=new Date()&&new Date(x.expiry_date+'T23:59:59')<=new Date(Date.now()+30*86400000)).length;if($('sExpiry'))$('sExpiry').textContent=expCount;if($('sBuy'))$('sBuy').textContent=buys.filter(x=>!['received','cancelled'].includes(x.status)).length;$('sMeals').textContent=meals.filter(x=>x.meal_date.startsWith(monthKey(new Date()))).length;let t=meals.find(x=>x.meal_date===dateKey(new Date())),tr=recipes.find(x=>x.id===t?.recipe_id);if($('todayMeal')){$('todayMeal').className=tr?'':'empty';$('todayMeal').textContent=tr?tr.name:'لم يتم تحديد غداء اليوم';}if($('homeLow'))$('homeLow').innerHTML=attention.length?attention.slice(0,6).map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small>المتاح ${x.quantity} ${esc(x.unit)} · الحد ${x.minimum_quantity}</small></div><span class="tag ${stockState(x)==='out'?'status-out':'status-low'}">${stockState(x)==='out'?'نفد':'قارب على النفاد'}</span></div>`).join(''):'<div class="empty">لا توجد نواقص مسجلة</div>';let rs=recipes.filter(r=>(!$('recipeSearch')||r.name.toLowerCase().includes($('recipeSearch').value.trim().toLowerCase()))&&(!$('recipeFilter')||$('recipeFilter').value==='all'||recipeGroup(r.name)===$('recipeFilter').value));$('recipeList').innerHTML=rs.length?rs.map(r=>`<div class="item"><div class="item-main"><span class="item-icon">🍲</span><div class="item-copy"><strong>${esc(r.name)}</strong><small>${(r.recipe_ingredients||[]).length} مكونات · تكفي ${r.servings||4} أفراد</small></div></div><button class="secondary small" onclick="openRecipeIngredients('${r.id}')">إضافة / تعديل المكونات</button><button class="danger small" onclick="del('recipes','${r.id}')">حذف</button></div>`).join(''):'<div class="empty">لا توجد نتائج مطابقة. أضف أكلة جديدة أو غيّر البحث.</div>';let sf=$('stockFilter')?.value||'all',st=stock.filter(x=>(sf==='all'||categoryFor(x)===sf)&&stockMatchesAdvanced(x)&&(!$('stockSearch')||x.name.toLowerCase().includes($('stockSearch').value.trim().toLowerCase())));renderStockFilterSummary();$('stockCategories').innerHTML=STOCK_CATEGORIES.map(c=>`<button class="${sf===c?'active':''}" onclick="setStockFilter('${c}')">${itemIcon(c)} ${c} · ${stock.filter(x=>categoryFor(x)===c).length}</button>`).join('');$('stockList').innerHTML=st.length?st.map(x=>{let cat=categoryFor(x),state=stockState(x),isLow=state==='low'||state==='out';return `<div class="item product-item"><div class="item-main">${x.image_url?`<img class="product-photo" src="${esc(x.image_url)}" alt="" onerror="this.style.display='none'">`:`<span class="item-icon">${itemIcon(cat)}</span>`}<div class="item-copy"><strong>${esc(x.name)}</strong><small>${esc(cat)} · ${x.quantity} ${esc(x.unit)} · حد التنبيه ${x.minimum_quantity}${x.price!=null?' · '+Number(x.price).toFixed(2)+' ر.س':''}${x.expiry_date?' · صلاحية '+esc(x.expiry_date):''}</small><small>${esc(x.notes||'')}</small></div></div><div class="item-actions"><span class="tag ${isLow?'badge-low':'badge-ok'}">${state==='inactive'?'غير نشط':state==='buying'?'قيد الشراء':state==='out'?'نفد':state==='low'?'قارب على النفاد':'متوفر'}</span><button class="secondary small" onclick="addStockToShopping('${x.id}')">أضف للمشتريات</button><button class="secondary small" onclick="openStock('${x.id}')">تعديل / نقل</button><button class="danger small" onclick="del('inventory_items','${x.id}')">حذف</button></div></div>`}).join(''):'<div class="empty">لا توجد منتجات في هذا القسم حالياً. أضف منتجاً ليظهر هنا.</div>';const ls=$('shoppingListSelect'),ss=$('shoppingStoreSelect');if(ls){let v=ls.value||'all';ls.innerHTML='<option value="all">كل القوائم</option>'+shoppingLists.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');ls.value=shoppingLists.some(z=>z.id===v)?v:'all'}if(ss){let v=ss.value||'all';ss.innerHTML='<option value="all">كل المتاجر</option>'+stores.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');ss.value=stores.some(z=>z.id===v)?v:'all'}renderShoppingFeature();renderCalendar();renderActivity();renderExpenses();renderDashboardExtras();renderDashboardShopping();renderPurchaseHistory();renderPurchaseReports();renderPurchaseDashboard();renderHeaderNotifications();}
 init();
+try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHomeDash&&document.querySelector('[data-home-dash=\"'+savedHomeDash+'\"]'))setHomeDashboard(savedHomeDash,document.querySelector('[data-home-dash=\"'+savedHomeDash+'\"]'));}catch(e){}
 </script></body></html>
