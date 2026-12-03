@@ -631,21 +631,6 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <section class="side-account" aria-label="الحساب والتنبيهات">
     <div class="side-account-meta">
       <div class="header-date"><span class="calendar-mark">▦</span><span id="todayDate">الثلاثاء، 1 ديسمبر 2026</span></div>
-      <span class="online-pill"><i></i> متصل</span>
-    </div>
-    <div class="side-account-actions">
-      <div class="notification-wrap">
-        <button class="notification-bell" id="notificationBell" aria-label="التنبيهات" aria-expanded="false" onclick="toggleNotifications()">
-          <span>🔔</span><b id="notificationCount" class="notification-count">0</b>
-        </button>
-        <div class="notification-menu hidden" id="notificationMenu">
-          <strong>التنبيهات</strong>
-          <button onclick="openNotificationSection('low')"><span>⚠️</span><span><b>الأصناف الناقصة</b><small id="notificationLow">0 صنف</small></span></button>
-          <button onclick="openNotificationSection('expiry')"><span>⏳</span><span><b>قريبة من الانتهاء</b><small id="notificationExpiry">0 صنف</small></span></button>
-          <button onclick="openNotificationSection('shopping')"><span>🛒</span><span><b>إضافات المشتريات</b><small id="notificationShopping">0 إضافة جديدة</small></span></button>
-          <button onclick="openNotificationSection('family')"><span>👨‍👩‍👧</span><span><b>طلبات الأسرة الجديدة</b><small id="notificationFamily">لا توجد طلبات جديدة</small></span></button>
-        </div>
-      </div>
     </div>
   </section>
   <nav class="side-nav">
@@ -671,6 +656,19 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
       <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
       <span class="profile-chevron">⌄</span>
     </button>
+    <span class="online-pill identity-online"><i></i> متصل</span>
+    <div class="notification-wrap identity-notifications">
+      <button class="notification-bell" id="notificationBell" aria-label="التنبيهات" aria-expanded="false" onclick="toggleNotifications()">
+        <span>🔔</span><b id="notificationCount" class="notification-count">0</b>
+      </button>
+      <div class="notification-menu hidden" id="notificationMenu">
+        <strong>التنبيهات</strong>
+        <button onclick="openNotificationSection('low')"><span>⚠️</span><span><b>الأصناف الناقصة</b><small id="notificationLow">0 صنف</small></span></button>
+        <button onclick="openNotificationSection('expiry')"><span>⏳</span><span><b>قريبة من الانتهاء</b><small id="notificationExpiry">0 صنف</small></span></button>
+        <button onclick="openNotificationSection('shopping')"><span>🛒</span><span><b>إضافات المشتريات</b><small id="notificationShopping">0 إضافة جديدة</small></span></button>
+        <button onclick="openNotificationSection('family')"><span>👨‍👩‍👧</span><span><b>طلبات الأسرة الجديدة</b><small id="notificationFamily">لا توجد طلبات جديدة</small></span></button>
+      </div>
+    </div>
     <button class="secondary logout-button identity-logout" onclick="signOut()">تسجيل الخروج <span>⇥</span></button>
   </div>
 </div>
@@ -1876,6 +1874,27 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 .identity-logout{white-space:nowrap;min-height:42px!important;padding:8px 13px!important;font-size:12px!important}
 @media(max-width:900px){.beitna-identity-bar{flex-wrap:wrap;row-gap:10px}.identity-account-actions{order:3;margin-inline-start:0;width:100%;justify-content:flex-start}.identity-user{max-width:min(65%,330px)}}
 @media(max-width:480px){.identity-account-actions{gap:7px}.identity-user{padding:6px 8px!important}.identity-user .avatar{width:32px!important;height:32px!important;flex-basis:32px!important}.identity-user .header-user-copy b{font-size:10px}.identity-user .header-user-copy small{font-size:9px}.identity-logout{min-height:36px!important;padding:6px 9px!important;font-size:10px!important}}
+</style>
+
+
+<style id="identity-status-notifications-placement">
+/* Keep online status and notifications in the existing top identity bar. */
+.identity-account-actions{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:nowrap!important}
+.identity-online{flex:0 0 auto;padding:8px 11px!important;font-size:11px!important}
+.identity-notifications{position:relative;flex:0 0 auto}
+.identity-notifications .notification-bell{width:42px!important;height:42px!important}
+.identity-notifications .notification-menu{left:0!important;right:auto!important;top:calc(100% + 9px)!important}
+@media(max-width:900px){
+ .identity-account-actions{order:3!important;width:100%!important;justify-content:flex-start!important;flex-wrap:wrap!important}
+ .identity-online{padding:6px 9px!important;font-size:10px!important}
+ .identity-notifications .notification-bell{width:36px!important;height:36px!important}
+}
+@media(max-width:480px){
+ .identity-account-actions{gap:7px!important}
+ .identity-online{font-size:9px!important;padding:6px 8px!important}
+ .identity-notifications .notification-bell{width:34px!important;height:34px!important}
+ .identity-logout{font-size:10px!important}
+}
 </style>
 
 </body></html>
