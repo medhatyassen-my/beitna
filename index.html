@@ -1816,4 +1816,30 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 @media(max-width:390px){#home .home-daily-grid{grid-template-columns:1fr!important}}
 </style>
 
+
+<style id="beitna-home-status-final-correction">
+/* Keep the decorative kitchen image visible on the left; align all heading content on the right. */
+#home .home-daily-summary{min-height:205px!important;padding:17px 20px 14px!important;}
+#home .home-daily-heading{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;gap:3px!important;min-height:83px!important;margin:0 0 8px!important;padding:0!important;text-align:right!important;}
+#home .home-daily-heading>div{order:2!important;width:100%!important;margin:0!important;text-align:right!important;align-self:flex-end!important;}
+#home .home-daily-heading .daily-date{order:1!important;position:static!important;left:auto!important;top:auto!important;transform:none!important;align-self:flex-end!important;margin:0 0 2px!important;padding:6px 12px!important;font-size:11px!important;}
+#home .home-daily-heading h2{font-size:25px!important;margin:0!important;text-align:right!important;}
+#home .home-daily-heading p{text-align:right!important;margin:2px 0 0!important;}
+#home .home-daily-grid{width:73%!important;margin-inline-start:auto!important;margin-inline-end:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;}
+#home .home-daily-grid .daily-card{width:100%!important;min-width:0!important;height:88px!important;min-height:88px!important;padding:7px 9px!important;}
+#home .home-daily-grid .daily-card strong{font-size:18px!important;}
+#home .home-daily-grid .daily-card small{font-size:8px!important;}
+#home .home-daily-grid .daily-card button{font-size:8px!important;}
+#home .home-daily-summary:before{width:37%!important;background-position:left center!important;background-size:cover!important;}
+@media(max-width:900px){
+ #home .home-daily-grid{width:100%!important;}
+ #home .home-daily-summary:before{width:100%!important;height:100%!important;opacity:.14!important;}
+ #home .home-daily-heading{min-height:78px!important;}
+}
+@media(max-width:700px){
+ #home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ #home .home-daily-heading{align-items:flex-end!important;}
+}
+</style>
+
 </body></html>
