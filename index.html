@@ -663,7 +663,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
   <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
   <article class="daily-card daily-shopping"><div class="daily-card-top"><span class="daily-icon">🛒</span><span class="daily-status">قائمة الشراء</span></div><div class="daily-card-label">مشتريات معلقة</div><strong id="dailyShoppingValue">0</strong><small id="dailyShoppingNote">أصناف تحتاج شراء</small><button type="button" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات ←</button></article>
-  <span id="dailyExpensesValue" class="hidden" aria-hidden="true">0.00 ر.س</span>
+  <article class="daily-card daily-expenses"><div class="daily-card-top"><span class="daily-icon">💰</span><span class="daily-status">هذا الشهر</span></div><div class="daily-card-label">مصروفات الشهر</div><strong id="dailyExpensesValue">0.00 ر.س</strong><small>من سجل مصروفات البيت</small><button type="button" onclick="document.querySelector('[data-tab=expenses]').click()">عرض المصروفات ←</button></article>
   <article class="daily-card daily-alerts"><div class="daily-card-top"><span class="daily-icon">🔔</span><span class="daily-status">متابعة البيت</span></div><div class="daily-card-label">تنبيهات تحتاج متابعة</div><strong id="dailyAlertsValue">0</strong><small id="dailyAlertsNote">نواقص أو منتجات قريبة من الانتهاء</small><button type="button" onclick="setHomeDashboard('inventory',document.querySelector('[data-home-dash=inventory]'))">عرض التنبيهات ←</button></article>
   
  </div>
@@ -1755,51 +1755,65 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 </style>
 
 
-<style id="beitna-home-status-compact-final">
-/* Final compact home-status layout: title aligned to the right, shorter hero, lighter monthly-expenses card. */
-@media(min-width:801px){
- #home .home-daily-summary{min-height:0!important;height:auto!important;padding:15px 18px 14px!important;margin:8px 0 12px!important;border-radius:22px!important}
- #home .home-daily-heading{min-height:52px!important;height:auto!important;padding-inline-start:0!important;margin:0 0 9px!important;align-items:center!important;justify-content:space-between!important}
- #home .home-daily-heading>div{margin-inline-start:auto!important;margin-inline-end:0!important;text-align:right!important}
- #home .home-daily-heading h2{font-size:23px!important;line-height:1.2!important;margin:2px 0!important}
- #home .home-daily-heading p{font-size:11px!important;margin:0!important}
- #home .daily-date{font-size:10px!important;padding:6px 10px!important}
- #home .home-daily-summary:before{width:21%!important;opacity:.85!important}
- #home .home-daily-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
- #home .daily-card{height:96px!important;min-height:96px!important;padding:8px 10px!important;border-radius:15px!important}
- #home .daily-card-top{margin-bottom:3px!important}
- #home .daily-icon{width:25px!important;height:25px!important;font-size:15px!important}
- #home .daily-status{font-size:9px!important;padding:4px 7px!important}
- #home .daily-card-label{font-size:10px!important}
- #home .daily-card strong{font-size:19px!important;line-height:1.15!important;margin:2px 0!important}
- #home .daily-card small{font-size:9px!important;min-height:11px!important}
- #home .daily-card button{font-size:9px!important;padding-top:3px!important}
- #home .daily-expenses strong{font-size:16px!important;font-weight:800!important}
- #home .daily-expenses small{font-size:8px!important}
- #home .daily-expenses button{font-size:8px!important}
+<style id="beitna-home-status-reference-final">
+/* Final approved Home Status banner: wide, horizontal, compact, and image-forward */
+#home .home-daily-summary{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  min-height:214px!important;height:auto!important;
+  margin:0 0 14px!important;padding:20px 20px 14px!important;
+  border:1px solid #dcebe7!important;border-radius:24px!important;
+  background:linear-gradient(100deg,#f5faf8 0%,#f4fbf8 48%,#fffaf0 100%)!important;
+  box-shadow:0 10px 26px rgba(26,54,73,.075)!important;
 }
-@media(max-width:800px){
- #home .home-daily-summary{min-height:0!important;padding:13px!important}
- #home .home-daily-heading{min-height:0!important;padding:0!important;margin:0 0 9px!important}
- #home .home-daily-heading>div{margin-inline-start:auto!important;text-align:right!important}
- #home .home-daily-heading h2{font-size:20px!important}
- #home .home-daily-grid{gap:8px!important}
- #home .daily-card{height:auto!important;min-height:96px!important;padding:9px!important}
- #home .daily-expenses strong{font-size:16px!important}
+#home .home-daily-summary:before{
+  inset:0 auto 0 0!important;width:36%!important;height:auto!important;
+  background-position:left center!important;background-size:cover!important;opacity:1!important;
 }
+#home .home-daily-heading{
+  position:relative!important;display:flex!important;align-items:flex-start!important;
+  justify-content:flex-end!important;min-height:72px!important;
+  margin:0 0 10px!important;padding:0 0 0 38%!important;gap:12px!important;
+}
+#home .home-daily-heading>div{margin-inline-start:auto!important;text-align:right!important}
+#home .home-daily-heading h2{font-size:27px!important;line-height:1.2!important;font-weight:900!important;margin:3px 0!important;color:#17384b!important}
+#home .home-daily-heading p{font-size:12px!important;margin:2px 0 0!important;color:#718392!important}
+#home .home-daily-heading .daily-date{
+  position:absolute!important;left:39%!important;top:7px!important;transform:translateX(-50%)!important;
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  padding:9px 15px!important;border:1px solid #e0ece7!important;border-radius:999px!important;
+  background:rgba(255,255,255,.88)!important;color:#3e6470!important;
+  box-shadow:0 5px 14px rgba(35,65,75,.08)!important;font-size:12px!important;
+}
+#home .home-daily-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+#home .home-daily-grid .daily-expenses{display:none!important}
+#home .daily-card{height:96px!important;min-height:96px!important;padding:9px 11px!important;border-radius:16px!important;box-sizing:border-box!important}
+#home .daily-card-top{margin-bottom:3px!important}
+#home .daily-icon{width:27px!important;height:27px!important;font-size:17px!important}
+#home .daily-card-label{font-size:10px!important}
+#home .daily-card strong{font-size:20px!important;line-height:1.2!important;margin:2px 0!important}
+#home .daily-meal strong{font-size:21px!important}
+#home .daily-card small{font-size:9px!important;min-height:12px!important}
+#home .daily-card button{font-size:9px!important;padding-top:3px!important}
+@media(max-width:1100px){
+ #home .home-daily-summary{min-height:205px!important}
+ #home .home-daily-summary:before{width:30%!important}
+ #home .home-daily-heading{padding-left:32%!important}
+ #home .home-daily-heading .daily-date{left:34%!important}
+ #home .home-daily-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ #home .home-daily-summary{min-height:0!important;padding:13px!important;border-radius:18px!important}
+ #home .home-daily-summary:before{width:100%!important;height:82px!important;inset:0 0 auto!important;background-position:left 38%!important;opacity:.22!important}
+ #home .home-daily-heading{min-height:75px!important;padding:0!important;margin-bottom:9px!important;align-items:flex-start!important}
+ #home .home-daily-heading>div{position:relative!important;z-index:1!important}
+ #home .home-daily-heading h2{font-size:21px!important}
+ #home .home-daily-heading p{font-size:10px!important}
+ #home .home-daily-heading .daily-date{position:static!important;transform:none!important;margin-inline-end:auto!important;padding:6px 9px!important;font-size:9px!important}
+ #home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #home .daily-card{height:94px!important;min-height:94px!important;padding:8px!important}
+ #home .daily-card strong{font-size:17px!important}
+}
+@media(max-width:390px){#home .home-daily-grid{grid-template-columns:1fr!important}}
 </style>
 
 </body></html>
-<style id="beitna-home-status-final-corrections">
-/* Keep the status title on the RIGHT and remove monthly expenses from the hero cards. */
-@media(min-width:801px){
- #home .home-daily-heading{display:grid!important;grid-template-columns:1fr auto!important;direction:ltr!important;align-items:center!important;column-gap:14px!important}
- #home .home-daily-heading>div{grid-column:2!important;grid-row:1!important;justify-self:end!important;align-self:center!important;margin:0!important;text-align:right!important;direction:rtl!important}
- #home .home-daily-heading>.daily-date{grid-column:1!important;grid-row:1!important;justify-self:start!important;direction:rtl!important}
- #home .home-daily-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-}
-@media(max-width:800px){
- #home .home-daily-heading{display:flex!important;flex-direction:row-reverse!important;justify-content:space-between!important;align-items:center!important}
- #home .home-daily-heading>div{text-align:right!important;direction:rtl!important}
-}
-</style>
