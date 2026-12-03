@@ -609,6 +609,18 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:390px){#home .home-daily-grid{grid-template-columns:1fr!important}#home .daily-card{height:auto!important;min-height:100px!important}}
 </style>
 
+
+<style id="beitna-identity-bar-final">
+.beitna-identity-bar{display:flex;align-items:center;justify-content:flex-start;gap:16px;direction:rtl;min-height:82px;padding:12px 22px;margin:8px 0 14px;background:linear-gradient(110deg,#fff 0%,#f8fbff 100%);border:1px solid #e5edf3;border-radius:20px;box-shadow:0 6px 20px rgba(20,48,72,.055)}
+.beitna-identity-lockup{display:flex;align-items:center;gap:9px;color:#0e2e49}
+.beitna-identity-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff4e7;color:#f28a16;font-size:38px;font-weight:800;line-height:1}
+.beitna-identity-name{font-size:27px;font-weight:900;line-height:1;color:#17354d}
+.beitna-identity-name small{display:block;margin-top:4px;font-size:11px;letter-spacing:1.3px;text-align:center;color:#66798b}
+.beitna-identity-divider{height:46px;width:1px;background:#cbd7e0}
+.beitna-identity-bar p{margin:0;color:#294257;font-size:17px;font-weight:650}
+@media(max-width:600px){.beitna-identity-bar{min-height:64px;padding:9px 12px;gap:10px;margin:6px 0 10px}.beitna-identity-mark{width:38px;height:38px;font-size:30px}.beitna-identity-name{font-size:22px}.beitna-identity-divider{height:36px}.beitna-identity-bar p{font-size:12px}}
+</style>
+
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -654,11 +666,17 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="side-foot">بيتنا · إدارة المنزل بذكاء</div>
 </aside>
 <div class="workspace">
+<!-- Beitna brand identity header -->
+<div class="beitna-identity-bar" aria-label="هوية بيتنا">
+  <div class="beitna-identity-lockup"><span class="beitna-identity-mark">⌂</span><span class="beitna-identity-name">بيتنا<small>Beitna</small></span></div>
+  <span class="beitna-identity-divider"></span>
+  <p>كل ما تحتاج متابعته في مكان واحد</p>
+</div>
 <!-- تم نقل معلومات الحساب والتنبيهات والتاريخ إلى الشريط الجانبي لتبقى مساحة العمل مخصصة للوحة الرئيسية. -->
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
 <section id="home" class="page active">
 <section class="home-daily-summary" aria-label="حالة البيت اليوم">
- <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · HOME STATUS</span><h2>حالة البيت اليوم</h2><p>كل ما تحتاج متابعته في مكان واحد</p></div><span class="daily-date" id="dailySummaryDate"></span></div>
+ <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · HOME STATUS</span><h2>حالة البيت اليوم</h2></div><span class="daily-date" id="dailySummaryDate"></span></div>
  <div class="home-daily-grid">
   <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
   <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
@@ -1842,10 +1860,4 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 }
 </style>
 
-
-<style id="beitna-home-status-cards-rtl-final">
-/* Arrange the four Home Status cards from the right edge, following Arabic reading order. */
-#home .home-daily-grid{direction:rtl!important;justify-content:end!important;margin-right:0!important;margin-left:auto!important;}
-#home .home-daily-grid>.daily-card{direction:rtl!important;text-align:right!important;}
-</style>
-\n</body></html>
+</body></html>
