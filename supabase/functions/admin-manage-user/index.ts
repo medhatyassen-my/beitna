@@ -135,48 +135,34 @@ Deno.serve(async (req) => {
         const key = `${r.household_id}:${r.user_id}`;
         rolesByMembership.set(key, [...(rolesByMembership.get(key) || []), r.role]);
       }
-      const householdRows = await Promise.all((housesResult.data || []).map(async (h: any) => {
-        const countFor = async (table: string) => {
-          const { count, error } = await admin.from(table).select("id", { count: "exact", head: true })
-            .eq("household_id", h.id);
-          if (error) throw new Error(`تعذر حساب بيانات المنزل (${table}): ${error.message}`);
-          return count || 0;
-        };
-        const [
-          inventory_items, shopping_categories, shopping_stores, shopping_lists,
-          shopping_items, recipes, recipe_ingredients, meal_plans, activity_logs,
-          purchase_transactions, purchase_transaction_items, purchase_item_edits,
-        ] = await Promise.all([
-          countFor("inventory_items"), countFor("shopping_categories"), countFor("shopping_stores"),
-          countFor("shopping_lists"), countFor("shopping_items"), countFor("recipes"),
-          countFor("recipe_ingredients"), countFor("meal_plans"), countFor("activity_logs"),
-          admin.from("purchase_transactions").select("id", { count: "exact", head: true }).eq("household_id", h.id).then((r: any) => {
-            if (r.error) throw new Error(`تعذر حساب المشتريات: ${r.error.message}`);
-            return r.count || 0;
-          }),
-          admin.from("purchase_transaction_items").select("id", { count: "exact", head: true }).eq("household_id", h.id).then((r: any) => {
-            if (r.error) throw new Error(`تعذر حساب عناصر المشتريات: ${r.error.message}`);
-            return r.count || 0;
-          }),
-          admin.from("purchase_item_edits").select("id", { count: "exact", head: true }).eq("household_id", h.id).then((r: any) => {
-            if (r.error) throw new Error(`تعذر حساب تعديلات المشتريات: ${r.error.message}`);
-            return r.count || 0;
-          }),
-        ]);
-        const stats = {
-          members: (membersResult.data || []).filter((m: any) => m.household_id === h.id).length,
-          inventory_items, shopping_categories, shopping_stores, shopping_lists,
-          shopping_items, recipes, recipe_ingredients, meal_plans, activity_logs,
-          purchase_transactions, purchase_transaction_items, purchase_item_edits,
-        };
-        const memberRows = (membersResult.data || []).filter((m: any) => m.household_id === h.id);
-        const onlyPrimaryAdmin = memberRows.length === 0 ||
-          (memberRows.length === 1 && memberRows[0].user_id === actorId &&
-           memberRows[0].role === "ADMIN" && memberRows[0].is_active === true);
-        const is_empty = onlyPrimaryAdmin &&
-          Object.entries(stats).filter(([key]) => key !== "members").every(([, value]) => value === 0);
-        return { ...h, stats, is_empty };
-      }));
+      let householdRows: any[] = [];
+      try {
+        householdRows = await Promise.all((housesResult.data || []).map(async (h: any) => {
+          const { data: stats, error: statsError } = await admin.rpc("admin_household_stats", {
+            p_household_id: h.id,
+          });
+          if (statsError || !stats) {
+            throw new Error(statsError
+              ? `تعذر حساب بيانات المنزل: ${statsError.message} [${statsError.code || "UNKNOWN"}]`
+              : "تعذر استرجاع إحصائيات المنزل.");
+          }
+          const memberRows = (membersResult.data || []).filter((m: any) => m.household_id === h.id);
+          const onlyPrimaryAdmin = memberRows.length === 0 ||
+            (memberRows.length === 1 &&
+             memberRows[0].user_id === actorId &&
+             memberRows[0].role === "ADMIN" &&
+             memberRows[0].is_active === true);
+          const is_empty = onlyPrimaryAdmin &&
+            Object.entries(stats as Record<string, number>)
+              .filter(([key]) => key !== "members")
+              .every(([, value]) => Number(value) === 0);
+          return { ...h, stats, is_empty };
+        }));
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        console.error("[admin-manage-user] household_stats_failed", JSON.stringify({ detail }));
+        return send({ error: detail, table: "household_stats" }, 500);
+      }
 
       const users = (membersResult.data || []).map((m: any) => {
         const au: any = authById.get(m.user_id);
