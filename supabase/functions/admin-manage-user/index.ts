@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const PRINCIPAL_ADMIN_EMAIL = "medhat.yassen@gmail.com";
-const ALLOWED_ROLES = new Set(["ADMIN", "SHOPPING_SHORTAGES", "KITCHEN", "PENDING"]);
+const ALLOWED_ROLES = new Set(["ADMIN", "HOUSEHOLD_ADMIN", "SHOPPING_SHORTAGES", "KITCHEN", "PENDING"]);
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -38,6 +38,7 @@ function normalizeRoles(value: unknown, legacyRole?: unknown): string[] {
 // KITCHEN-only users use PENDING in that legacy field; their real permission is in household_member_roles.
 function legacyRoleFor(roles: string[]): string {
   if (roles.includes("ADMIN")) return "ADMIN";
+  if (roles.includes("HOUSEHOLD_ADMIN")) return "HOUSEHOLD_ADMIN";
   if (roles.includes("SHOPPING_SHORTAGES")) return "SHOPPING_SHORTAGES";
   return "PENDING";
 }
