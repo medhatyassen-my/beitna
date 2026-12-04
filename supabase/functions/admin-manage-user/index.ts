@@ -218,6 +218,94 @@ Deno.serve(async (req) => {
       return send({ ...setupResult, created_by: actorId }, 201);
     }
 
+    if (action === "add_membership") {
+      stage = "add_membership_validate";
+      const targetId = String(body.user_id || "");
+      const householdId = String(body.household_id || "");
+      let roles: string[];
+      try { roles = normalizeRoles(body.roles, body.role); }
+      catch (e) { return send({ error: e instanceof Error ? e.message : "Invalid roles." }, 400); }
+
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!targetId || !uuidPattern.test(targetId) || !householdId || !uuidPattern.test(householdId)) {
+        return send({ error: "اختر مستخدمًا ومنزلًا صحيحين." }, 400);
+      }
+      if (targetId === actorId || roles.includes("ADMIN")) {
+        return send({ error: "لا يمكن استخدام هذه العملية لمنح ADMIN أو ربط حساب الأدمن الرئيسي." }, 403);
+      }
+
+      stage = "add_membership_validate_target";
+      const [{ data: targetAuth, error: authTargetError }, { data: targetAccess, error: accessTargetError }, { data: house, error: houseError }] = await Promise.all([
+        admin.auth.admin.getUserById(targetId),
+        admin.from("user_access").select("user_id,status,valid_from,valid_until").eq("user_id", targetId).maybeSingle(),
+        admin.from("households").select("id,name").eq("id", householdId).maybeSingle(),
+      ]);
+      if (authTargetError || !targetAuth?.user) return send({ error: authTargetError?.message || "الحساب غير موجود." }, 404);
+      if ((targetAuth.user.email || "").toLowerCase() === PRINCIPAL_ADMIN_EMAIL) {
+        return send({ error: "حساب الأدمن الرئيسي لا يُدار من شاشة العضويات." }, 403);
+      }
+      if (accessTargetError || !targetAccess || targetAccess.status !== "ACTIVE") {
+        return send({ error: accessTargetError?.message || "الحساب غير نشط أو لا يملك سجل وصول." }, 400);
+      }
+      if (houseError || !house) return send({ error: houseError?.message || "المنزل غير موجود." }, 404);
+
+      const accountNow = Date.now();
+      if ((targetAccess.valid_from && Date.parse(targetAccess.valid_from) > accountNow) ||
+          (targetAccess.valid_until && Date.parse(targetAccess.valid_until) <= accountNow)) {
+        return send({ error: "صلاحية الحساب غير سارية حاليًا." }, 400);
+      }
+
+      stage = "add_membership_check_existing";
+      const { data: existing, error: existingError } = await admin.from("household_members")
+        .select("user_id").eq("user_id", targetId).eq("household_id", householdId).maybeSingle();
+      if (existingError) return send({ error: existingError.message }, 500);
+      if (existing) return send({ error: "هذا المستخدم مرتبط بهذا المنزل بالفعل. عدّل صلاحية العضوية الموجودة بدل إضافة ربط مكرر." }, 409);
+
+      const from = parseDate(body.valid_from, "membership start date") || new Date().toISOString();
+      const until = parseDate(body.valid_until, "membership expiry");
+      validRange(from, until, "Membership");
+      const legacyRole = legacyRoleFor(roles);
+      const isActive = !roles.includes("PENDING");
+
+      stage = "add_membership_insert";
+      const { error: membershipInsertError } = await admin.from("household_members").insert({
+        household_id: householdId,
+        user_id: targetId,
+        role: legacyRole,
+        is_active: isActive,
+        valid_from: from,
+        valid_until: until,
+      });
+      if (membershipInsertError) return send({ error: membershipInsertError.message, table: "household_members" }, 400);
+
+      stage = "add_membership_assign_roles";
+      const roleRows = roles.filter((role) => role !== "PENDING")
+        .map((role) => ({ household_id: householdId, user_id: targetId, role }));
+      if (roleRows.length) {
+        const { error: roleError } = await admin.from("household_member_roles")
+          .upsert(roleRows, { onConflict: "household_id,user_id,role", ignoreDuplicates: true });
+        if (roleError) {
+          await admin.from("household_member_roles").delete().eq("household_id", householdId).eq("user_id", targetId);
+          await admin.from("household_members").delete().eq("household_id", householdId).eq("user_id", targetId);
+          return send({ error: roleError.message, table: "household_member_roles" }, 400);
+        }
+      }
+
+      stage = "add_membership_audit";
+      const logError = await audit(householdId, targetId, "MEMBERSHIP_ADDED", {
+        household_name: house.name,
+        roles,
+        legacy_role: legacyRole,
+        is_active: isActive,
+        valid_from: from,
+        valid_until: until,
+      });
+      if (logError) {
+        return send({ user_id: targetId, household_id: householdId, roles, warning: "تم ربط المستخدم لكن تعذر تسجيل حدث التدقيق.", audit_error: logError.message }, 201);
+      }
+      return send({ user_id: targetId, household_id: householdId, household_name: house.name, roles, role: legacyRole, is_active: isActive }, 201);
+    }
+
     if (action === "create") {
       stage = "create_validate_input";
       const email = String(body.email || "").trim().toLowerCase();
