@@ -25,7 +25,6 @@ declare
   v_new_store_id uuid;
   v_new_recipe_id uuid;
   v_store_map jsonb := '{}'::jsonb;
-  v_recipe_map jsonb := '{}'::jsonb;
   v_preferred_store_ids uuid[];
   v_preferred_store_id uuid;
   v_inventory_count integer := 0;
@@ -186,7 +185,7 @@ begin
       select *
       from public.inventory_items
       where household_id = p_source_household_id
-      order by created_at nulls last, name
+      order by name
     loop
       select coalesce(
         array_agg((v_store_map ->> pref.store_id::text)::uuid order by pref.ordinality),
@@ -227,7 +226,6 @@ begin
       values (v_target_id, v_recipe.name, v_recipe.servings, v_recipe.notes)
       returning id into v_new_recipe_id;
 
-      v_recipe_map := v_recipe_map || jsonb_build_object(v_recipe.id::text, v_new_recipe_id::text);
       v_recipe_count := v_recipe_count + 1;
 
       insert into public.recipe_ingredients(household_id, recipe_id, name, quantity, unit)
@@ -236,9 +234,6 @@ begin
       where household_id = p_source_household_id
         and recipe_id = v_recipe.id;
 
-      get diagnostics v_ingredient_count = row_count;
-      -- v_ingredient_count is reset per recipe, so aggregate it separately.
-      v_ingredient_count := v_ingredient_count;
     end loop;
 
     -- Recount ingredient rows after all recipe inserts.
