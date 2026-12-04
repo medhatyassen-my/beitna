@@ -32,6 +32,9 @@ function normalizeRoles(value: unknown, legacyRole?: unknown): string[] {
   if (roles.includes("PENDING") && roles.length > 1) {
     throw new Error("PENDING لا يمكن جمعه مع صلاحيات أخرى.");
   }
+  if (roles.includes("HOUSEHOLD_ADMIN") && roles.length > 1) {
+    throw new Error("HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تُجمع مع صلاحيات أخرى.");
+  }
   return roles;
 }
 // household_members.role remains as a compatibility field for older app code.
