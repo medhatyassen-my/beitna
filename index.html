@@ -640,6 +640,52 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  .household-header-chip #activeHouseholdName{max-width:88px;font-size:11px}
 }
 </style>
+<style id="household-tasks-style">
+.tasks-page{padding:22px}
+.tasks-page-header{align-items:flex-start}
+.tasks-kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.tasks-kpi{background:#f8fafb;border:1px solid #e5ecef;border-radius:15px;padding:14px;min-width:0}
+.tasks-kpi span{display:block;font-size:11px;color:#738493}
+.tasks-kpi b{display:block;font-size:25px;color:#17364b;margin-top:5px}
+.tasks-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+.tasks-filters,.tasks-view-toggle{display:flex;gap:6px;flex-wrap:wrap;padding:5px;background:#f0f4f6;border:1px solid #e3eaed;border-radius:13px}
+.tasks-filters button,.tasks-view-toggle button{background:transparent;color:#607487;box-shadow:none;padding:8px 12px;font-size:12px}
+.tasks-filters button.active,.tasks-view-toggle button.active{background:#fff;color:#0f8276;box-shadow:0 3px 10px #173b3b10;border:1px solid #dbe9e6}
+.tasks-search-row{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:9px;margin:12px 0 16px}
+.tasks-list{display:grid;gap:10px}
+.task-card{border:1px solid #e5ecef;border-radius:16px;background:#fff;padding:15px;display:grid;gap:11px}
+.task-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.task-card-title{font-weight:800;color:#1a374b;font-size:15px;overflow-wrap:anywhere}
+.task-card-description{font-size:12px;color:#758493;line-height:1.7;margin-top:5px;white-space:pre-wrap}
+.task-card-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.task-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:750;background:#f1f5f7;color:#5d7180}
+.task-chip.priority-urgent{background:#fff0ef;color:#c84f4b}
+.task-chip.priority-high{background:#fff4df;color:#a76711}
+.task-chip.priority-normal{background:#edf4ff;color:#416eaa}
+.task-chip.priority-low{background:#f0f3f4;color:#758390}
+.task-chip.status-new{background:#eaf3ff;color:#3977bb}
+.task-chip.status-progress{background:#fff4dc;color:#a76c12}
+.task-chip.status-completed{background:#e8f7ef;color:#21835c}
+.task-chip.status-overdue{background:#fff0ef;color:#c44c4c}
+.task-assignees{display:grid;gap:7px}
+.task-assignee{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #edf1f3;border-radius:12px;background:#fbfcfd}
+.task-assignee-name{font-size:12px;font-weight:700;color:#405768;min-width:0}
+.task-assignee-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.task-assignee-controls select{min-width:122px;width:auto;padding:7px 9px;font-size:11px}
+.task-card-actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.tasks-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.tasks-board-column{background:#f7f9fa;border:1px solid #e7edef;border-radius:16px;padding:10px;min-height:160px}
+.tasks-board-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;padding:5px 4px 10px}
+.tasks-board-column .task-card{padding:11px;margin-bottom:8px;gap:8px}
+.tasks-board-column .task-assignee{padding:7px}
+.tasks-modal-form{display:grid;gap:11px}
+.tasks-assignee-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:210px;overflow:auto;padding:4px}
+.tasks-assignee-option{display:flex;align-items:center;gap:8px;border:1px solid #e6edef;border-radius:11px;padding:9px;font-size:12px}
+.tasks-empty{padding:28px 15px;text-align:center;border:1px dashed #d9e5e7;border-radius:15px;color:#71818b;background:#fbfdfd}
+.task-overdue-note{color:#c6534d;font-size:11px;font-weight:700}
+@media(max-width:900px){.tasks-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tasks-board{grid-template-columns:1fr}}
+@media(max-width:600px){.tasks-page{padding:13px}.tasks-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tasks-kpi{padding:11px}.tasks-kpi b{font-size:21px}.tasks-search-row{grid-template-columns:1fr}.tasks-filters button{padding:7px 9px;font-size:10px}.tasks-view-toggle{width:100%}.tasks-view-toggle button{flex:1}.task-card-head{flex-direction:column}.task-assignee{align-items:flex-start;flex-direction:column}.task-assignee-controls{width:100%}.task-assignee-controls select{width:100%}.tasks-assignee-picker{grid-template-columns:1fr}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><form id="loginForm" class="form" onsubmit="event.preventDefault();signIn()"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div><div class="row"><button id="loginButton" type="submit">تسجيل الدخول</button></div><div id="authMsg" class="muted" role="status" aria-live="polite"></div></form></div></div>
@@ -654,6 +700,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
     <button data-tab="inventory"><span>▣</span> المخزون</button>
     <button data-tab="shopping"><span>🛒</span> المشتريات</button>
     <button data-tab="recipes"><span>♨</span> الوجبات والوصفات</button>
+    <button data-tab="tasks"><span>✓</span> المهام</button>
     <button data-tab="expenses"><span>▤</span> المصروفات</button>
     <button data-tab="reports"><span>▥</span> التقارير</button>
   </nav>
@@ -768,8 +815,16 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 </div>
 <div class="home-dashboard-view" id="homeDash-tasks">
  <div class="tasks-dashboard-intro"><span>✓</span><div><h2>لوحة المهام المنزلية</h2><p>مكان مخصص لمتابعة مهام الأسرة، توزيع المسؤوليات، ومواعيد الإنجاز.</p></div></div>
- <div class="dashboard-kpi-grid"><div class="dashboard-kpi"><span>إجمالي المهام</span><strong>—</strong><small>بانتظار تفعيل نظام المهام</small></div><div class="dashboard-kpi"><span>قيد التنفيذ</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المكتملة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المتأخرة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div></div>
- <div class="panel"><div class="empty">لم يتم إنشاء نظام المهام وربطه بقاعدة البيانات بعد. هذه اللوحة جاهزة لاستقبال بيانات المهام عند تنفيذ النظام، ولا تعرض أرقامًا افتراضية.</div></div>
+ <div class="dashboard-kpi-grid">
+  <div class="dashboard-kpi"><span>إجمالي المهام</span><strong id="homeTasksTotal">0</strong><small>في المنزل الحالي</small></div>
+  <div class="dashboard-kpi"><span>قيد التنفيذ</span><strong id="homeTasksProgress">0</strong><small>تكليفات نشطة</small></div>
+  <div class="dashboard-kpi"><span>المهام المكتملة</span><strong id="homeTasksCompleted">0</strong><small>كل المكلفين أكملوا</small></div>
+  <div class="dashboard-kpi"><span>المهام المتأخرة</span><strong id="homeTasksOverdue">0</strong><small>تجاوزت موعد الاستحقاق</small></div>
+ </div>
+ <div class="panel">
+  <div class="head"><h2>آخر المهام</h2><button class="secondary small" onclick="go('tasks')">فتح نظام المهام</button></div>
+  <div id="homeTasksRecent" class="dash-list"><div class="empty">جاري تحميل المهام...</div></div>
+ </div>
 </div>
 </section>
  <section id="settings" class="page settings-page">
@@ -840,6 +895,41 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div id="shoppingBudget" class="shopping-budget"></div>
 </section>
 <section id="expenses" class="page"><div class="panel"><div class="head"><div><h2>مصروفات البيت</h2><p class="muted">سجل المصروفات وتابع إجمالي الإنفاق</p></div><button onclick="openExpense()">＋ إضافة مصروف</button></div><div class="stats"><div class="stat"><span>إجمالي الشهر</span><b id="expenseMonthTotal">0</b></div><div class="stat"><span>عدد العمليات</span><b id="expenseCount">0</b></div></div><div id="expenseList" class="list"></div></div></section>
+<section id="tasks" class="page">
+ <div class="tasks-page panel">
+  <div class="head tasks-page-header">
+   <div><h2 id="tasksPageTitle">مهامي</h2><p class="muted" id="tasksPageSubtitle">المهام المسندة إليك في هذا المنزل</p></div>
+   <button id="createTaskButton" type="button" onclick="openTaskModal()" style="display:none">＋ إضافة مهمة</button>
+  </div>
+  <div class="tasks-kpi-grid">
+   <div class="tasks-kpi"><span>إجمالي المهام</span><b id="tasksTotalCount">0</b></div>
+   <div class="tasks-kpi"><span>مهام اليوم</span><b id="tasksTodayCount">0</b></div>
+   <div class="tasks-kpi"><span>قيد التنفيذ</span><b id="tasksProgressCount">0</b></div>
+   <div class="tasks-kpi"><span>متأخرة</span><b id="tasksOverdueCount">0</b></div>
+   <div class="tasks-kpi"><span>مكتملة</span><b id="tasksCompletedCount">0</b></div>
+  </div>
+  <div class="tasks-toolbar">
+   <div class="tasks-filters" id="tasksFilters">
+    <button type="button" data-task-filter="all" class="active" onclick="setTaskFilter('all',this)">كل المهام</button>
+    <button type="button" data-task-filter="mine" onclick="setTaskFilter('mine',this)">مهامي</button>
+    <button type="button" data-task-filter="shared" onclick="setTaskFilter('shared',this)">المشتركة</button>
+    <button type="button" data-task-filter="overdue" onclick="setTaskFilter('overdue',this)">متأخرة</button>
+    <button type="button" data-task-filter="completed" onclick="setTaskFilter('completed',this)">مكتملة</button>
+   </div>
+   <div class="tasks-view-toggle">
+    <button type="button" data-task-view="list" class="active" onclick="setTaskView('list',this)">☰ قائمة</button>
+    <button type="button" data-task-view="board" onclick="setTaskView('board',this)">▥ Kanban</button>
+   </div>
+  </div>
+  <div class="tasks-search-row">
+   <input id="tasksSearch" type="search" placeholder="ابحث عن مهمة..." oninput="renderHouseholdTasks()">
+   <select id="tasksPriorityFilter" onchange="renderHouseholdTasks()">
+    <option value="all">كل الأولويات</option><option value="urgent">عاجلة</option><option value="high">مهمة</option><option value="normal">عادية</option><option value="low">منخفضة</option>
+   </select>
+  </div>
+  <div id="tasksContent"><div class="empty">جاري تحميل المهام...</div></div>
+ </div>
+</section>
 <section id="activity" class="page"><div class="panel">
 <div class="head"><div><h2>سجل نشاط البيت</h2><p class="muted">كل تغيير مسجل باسم صاحبه وتاريخه ووقته</p></div><span class="tag">مشترك بين أفراد البيت</span></div>
 <div class="activity-tools">
@@ -884,8 +974,9 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div class="foot">بيتنا · مساحة عائلية مشتركة وآمنة</div></div>
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/tasks.js"></script>
 <script>
-const $=id=>document.getElementById(id);let sb, user, household, availableHouseholds=[], currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
+const $=id=>document.getElementById(id);let sb, user, household, availableHouseholds=[], currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[],householdTasks=[],taskAssignments=[],taskMembers=[], month=new Date();let taskViewMode='list',taskFilter='all',taskLoadError='';let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
 const cfg={};document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1072,6 +1163,7 @@ function renderDashboardExtras(){
 }
 function hasRole(role){return currentRoles.includes(role)}
 function canManageHousehold(){return hasRole('ADMIN')||hasRole('HOUSEHOLD_ADMIN')}
+function canManageTasks(){return canManageHousehold()||hasRole('TASKS')}
 function toggleExclusiveHouseholdRole(input,groupName){
  if(!input?.checked)return;
  const group=document.querySelectorAll('input[name="'+groupName+'"]');
@@ -1184,13 +1276,13 @@ async function afterAuth(){
   if(m.valid_from&&Date.parse(m.valid_from)>now)return false;
   if(m.valid_until&&Date.parse(m.valid_until)<=now)return false;
   const roles=rolesByHousehold.get(m.household_id)||[];
-  return roles.some(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
+  return roles.some(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS'].includes(r));
  }).map(m=>({
   id:m.household_id,
   name:m.households.name,
   invite_code:m.households.invite_code,
   role:m.role,
-  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r))
+  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS'].includes(r))
  }));
 
  if(!availableHouseholds.length){
@@ -1266,6 +1358,7 @@ async function activateHousehold(householdId){
  });
  await refreshIdentity();
  await loadAll();
+ await loadHouseholdTasks();
  subscribe();
 }
 async function openFamilySettings(){
@@ -1382,7 +1475,7 @@ function renderAddMembershipForm(m,users,houses){
   <div class="form" style="margin-top:12px">
    <div class="field"><label>المنزل الجديد لهذا المستخدم</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
    <div class="field"><label>صلاحياته في هذا المنزل فقط</label><div style="display:flex;gap:8px;flex-wrap:wrap">
-    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span></label>`).join('')}
+    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span></label>`).join('')}
    </div></div>
    <p class="subtle">هذه الصلاحيات مستقلة عن صلاحيات المستخدم في أي منزل آخر. لا يتم نقل أو تغيير صلاحيات العضويات السابقة.</p>
    <button type="button" onclick="addManagedMembership('${key}')">ربط المستخدم بالمنزل المحدد</button>
@@ -1436,12 +1529,12 @@ function renderSelectedMembership(account,membership){
  if(!membership)return '<div class="empty">اختر منزلًا مرتبطًا لعرض صلاحياته، أو أضف منزلًا جديدًا.</div>';
  const userId=account.user_id,householdId=membership.household_id,key=userId+'_'+householdId;
  const roles=membership.roles||[membership.role||'PENDING'];
- const roleOptions=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'];
+ const roleOptions=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'];
  const roleControls=roles.includes('ADMIN')
   ? '<span class="tag">ADMIN · الأدمن الرئيسي</span>'
   : roleOptions.map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
      <input type="checkbox" name="am_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_roles_${key}')" ${roles.includes(r)?'checked':''} style="width:17px;height:17px;margin:0">
-     <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
+     <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='TASKS'?'TASKS – مسؤول المهام':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
     </label>`).join('');
  return `<div class="manage-section" style="margin-top:12px">
   <div class="manage-section-head">
@@ -1468,7 +1561,7 @@ function renderAddMembershipForm(account,houses){
   <div class="form" style="margin-top:12px">
    <div class="field"><label>اختر المنزل</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
    <div class="field"><label>حدد دور المستخدم في هذا المنزل</label><div style="display:flex;gap:8px;flex-wrap:wrap">
-    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
+    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
      <input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0">
      <span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span>
     </label>`).join('')}
@@ -1543,9 +1636,9 @@ function renderUserManagement(){
      <div class="field"><label>المنزل</label><select id="am_new_house"><option value="" selected disabled>اختر المنزل</option>${houseOptions}</select></div>
      <div class="field"><label>دور المستخدم في هذا المنزل</label>
       <div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">
-       ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
+       ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
         <input type="checkbox" name="am_new_roles" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_new_roles')" style="width:17px;height:17px;margin:0">
-        <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
+        <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='TASKS'?'TASKS – مسؤول المهام':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
        </label>`).join('')}
       </div>
      </div>
@@ -1767,6 +1860,8 @@ function subscribe(){
  channel=sb.channel('household-'+h)
   .on('postgres_changes',{event:'*',schema:'public',table:'inventory_items',filter:'household_id=eq.'+h},()=>loadAll())
   .on('postgres_changes',{event:'*',schema:'public',table:'shopping_items',filter:'household_id=eq.'+h},()=>loadAll())
+  .on('postgres_changes',{event:'*',schema:'public',table:'household_tasks',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
+  .on('postgres_changes',{event:'*',schema:'public',table:'task_assignments',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
   .subscribe();
 }
 function go(tab){
@@ -1776,6 +1871,7 @@ function go(tab){
  if(tab==='calendar')renderCalendar();
  if(tab==='reports'){toggleMealReportDates();renderMealReports();}
  if(tab==='home')renderDashboardShopping();
+ if(tab==='tasks')loadHouseholdTasks();
  if(tab==='settings')window.scrollTo({top:0,behavior:'smooth'});
  if(tab==='adminUsers')openUserManagement();
 }

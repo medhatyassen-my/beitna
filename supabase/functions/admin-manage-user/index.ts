@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const PRINCIPAL_ADMIN_EMAIL = "medhat.yassen@gmail.com";
-const ALLOWED_ROLES = new Set(["ADMIN", "HOUSEHOLD_ADMIN", "SHOPPING_SHORTAGES", "KITCHEN", "PENDING"]);
+const ALLOWED_ROLES = new Set(["ADMIN", "HOUSEHOLD_ADMIN", "SHOPPING_SHORTAGES", "KITCHEN", "TASKS", "PENDING"]);
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { ...corsHeaders, "Content-Type": "application/json" },
