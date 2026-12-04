@@ -218,6 +218,59 @@ Deno.serve(async (req) => {
       return send({ ...setupResult, created_by: actorId }, 201);
     }
 
+    if (action === "remove_membership") {
+      stage = "remove_membership_validate";
+      const targetId = String(body.user_id || "");
+      const householdId = String(body.household_id || "");
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!targetId || !uuidPattern.test(targetId) || !householdId || !uuidPattern.test(householdId)) {
+        return send({ error: "اختر مستخدمًا ومنزلًا صحيحين." }, 400);
+      }
+      if (targetId === actorId) return send({ error: "لا يمكنك إزالة عضوية حساب الأدمن الرئيسي من هذه الشاشة." }, 403);
+
+      stage = "remove_membership_validate_target";
+      const { data: targetAuth, error: targetAuthErr } = await admin.auth.admin.getUserById(targetId);
+      if (targetAuthErr || !targetAuth.user) return send({ error: targetAuthErr?.message || "Target account not found." }, 404);
+      if ((targetAuth.user.email || "").toLowerCase() === PRINCIPAL_ADMIN_EMAIL) {
+        return send({ error: "حساب الأدمن الرئيسي محمي ولا يمكن إزالة عضويته." }, 403);
+      }
+
+      stage = "remove_membership_read_current";
+      const { data: current, error: currentErr } = await admin.from("household_members")
+        .select("user_id,household_id,role").eq("user_id", targetId).eq("household_id", householdId).maybeSingle();
+      if (currentErr || !current) return send({ error: currentErr?.message || "Membership not found." }, 404);
+
+      stage = "remove_membership_read_roles";
+      const { data: currentRoleRows, error: roleReadError } = await admin.from("household_member_roles")
+        .select("role").eq("household_id", householdId).eq("user_id", targetId);
+      if (roleReadError) return send({ error: roleReadError.message, table: "household_member_roles" }, 500);
+      const currentRoles = (currentRoleRows || []).map((r: any) => String(r.role));
+      const isHomeManager = currentRoles.some((r) => ["ADMIN", "HOUSEHOLD_ADMIN"].includes(r));
+      if (isHomeManager) {
+        const { count, error: countError } = await admin.from("household_member_roles")
+          .select("user_id", { count: "exact", head: true })
+          .eq("household_id", householdId).in("role", ["ADMIN", "HOUSEHOLD_ADMIN"]);
+        if (countError) return send({ error: countError.message, table: "household_member_roles" }, 500);
+        if ((count || 0) <= 1) return send({ error: "لا يمكن إزالة آخر مدير للمنزل. عيّن مديرًا آخر أولاً." }, 400);
+      }
+
+      stage = "remove_membership_delete_roles";
+      const { error: deleteRolesError } = await admin.from("household_member_roles")
+        .delete().eq("household_id", householdId).eq("user_id", targetId);
+      if (deleteRolesError) return send({ error: deleteRolesError.message, table: "household_member_roles" }, 500);
+
+      stage = "remove_membership_delete_base";
+      const { error: deleteMembershipError } = await admin.from("household_members")
+        .delete().eq("household_id", householdId).eq("user_id", targetId);
+      if (deleteMembershipError) return send({ error: deleteMembershipError.message, table: "household_members" }, 500);
+
+      const logError = await audit(householdId, targetId, "MEMBERSHIP_REMOVED", {
+        old_role: current.role, old_roles: currentRoles, household_id: householdId,
+      });
+      if (logError) return send({ user_id: targetId, household_id: householdId, warning: "تم إزالة ربط المنزل لكن تعذر تسجيل حدث التدقيق.", audit_error: logError.message }, 200);
+      return send({ user_id: targetId, household_id: householdId, removed: true });
+    }
+
     if (action === "add_membership") {
       stage = "add_membership_validate";
       const targetId = String(body.user_id || "");
