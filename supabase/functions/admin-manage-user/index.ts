@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
     if (action === "list_admin_data") {
       stage = "list_admin_data_read_tables";
       const [housesResult, accessResult, membersResult, rolesResult] = await Promise.all([
-        admin.from("households").select("id,name").order("name"),
+        admin.from("households").select("id,name,created_at").order("created_at").order("name"),
         admin.from("user_access").select("user_id,status,valid_from,valid_until"),
         admin.from("household_members").select("user_id,household_id,role,is_active,valid_from,valid_until"),
         admin.from("household_member_roles").select("user_id,household_id,role"),
@@ -135,6 +135,49 @@ Deno.serve(async (req) => {
         const key = `${r.household_id}:${r.user_id}`;
         rolesByMembership.set(key, [...(rolesByMembership.get(key) || []), r.role]);
       }
+      const householdRows = await Promise.all((housesResult.data || []).map(async (h: any) => {
+        const countFor = async (table: string) => {
+          const { count, error } = await admin.from(table).select("id", { count: "exact", head: true })
+            .eq("household_id", h.id);
+          if (error) throw new Error(`تعذر حساب بيانات المنزل (${table}): ${error.message}`);
+          return count || 0;
+        };
+        const [
+          inventory_items, shopping_categories, shopping_stores, shopping_lists,
+          shopping_items, recipes, recipe_ingredients, meal_plans, activity_logs,
+          purchase_transactions, purchase_transaction_items, purchase_item_edits,
+        ] = await Promise.all([
+          countFor("inventory_items"), countFor("shopping_categories"), countFor("shopping_stores"),
+          countFor("shopping_lists"), countFor("shopping_items"), countFor("recipes"),
+          countFor("recipe_ingredients"), countFor("meal_plans"), countFor("activity_logs"),
+          admin.from("purchase_transactions").select("id", { count: "exact", head: true }).eq("household_id", h.id).then((r: any) => {
+            if (r.error) throw new Error(`تعذر حساب المشتريات: ${r.error.message}`);
+            return r.count || 0;
+          }),
+          admin.from("purchase_transaction_items").select("id", { count: "exact", head: true }).eq("household_id", h.id).then((r: any) => {
+            if (r.error) throw new Error(`تعذر حساب عناصر المشتريات: ${r.error.message}`);
+            return r.count || 0;
+          }),
+          admin.from("purchase_item_edits").select("id", { count: "exact", head: true }).eq("household_id", h.id).then((r: any) => {
+            if (r.error) throw new Error(`تعذر حساب تعديلات المشتريات: ${r.error.message}`);
+            return r.count || 0;
+          }),
+        ]);
+        const stats = {
+          members: (membersResult.data || []).filter((m: any) => m.household_id === h.id).length,
+          inventory_items, shopping_categories, shopping_stores, shopping_lists,
+          shopping_items, recipes, recipe_ingredients, meal_plans, activity_logs,
+          purchase_transactions, purchase_transaction_items, purchase_item_edits,
+        };
+        const memberRows = (membersResult.data || []).filter((m: any) => m.household_id === h.id);
+        const onlyPrimaryAdmin = memberRows.length === 0 ||
+          (memberRows.length === 1 && memberRows[0].user_id === actorId &&
+           memberRows[0].role === "ADMIN" && memberRows[0].is_active === true);
+        const is_empty = onlyPrimaryAdmin &&
+          Object.entries(stats).filter(([key]) => key !== "members").every(([, value]) => value === 0);
+        return { ...h, stats, is_empty };
+      }));
+
       const users = (membersResult.data || []).map((m: any) => {
         const au: any = authById.get(m.user_id);
         const ua: any = accessById.get(m.user_id);
@@ -149,7 +192,40 @@ Deno.serve(async (req) => {
           account_valid_until: ua?.valid_until || null,
         };
       });
-      return send({ households: housesResult.data || [], users });
+      return send({ households: householdRows, users });
+    }
+
+    if (action === "manage_household") {
+      stage = "manage_household_validate";
+      const householdName = String(body.household_name || body.name || "").trim();
+      const targetHouseholdId = body.target_household_id ? String(body.target_household_id) : null;
+      const sourceHouseholdId = body.source_household_id ? String(body.source_household_id) : null;
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+      if (!householdName || householdName.length > 80) {
+        return send({ error: "اكتب اسمًا للمنزل لا يتجاوز 80 حرفًا." }, 400);
+      }
+      if ((targetHouseholdId && !uuidPattern.test(targetHouseholdId)) ||
+          (sourceHouseholdId && !uuidPattern.test(sourceHouseholdId))) {
+        return send({ error: "معرّف المنزل غير صحيح." }, 400);
+      }
+      if (targetHouseholdId && sourceHouseholdId && targetHouseholdId === sourceHouseholdId) {
+        return send({ error: "لا يمكن نسخ المنزل إلى نفسه." }, 400);
+      }
+
+      stage = "manage_household_atomic_setup";
+      const { data: setupResult, error: setupError } = await admin.rpc("admin_setup_household", {
+        p_actor_user_id: actorId,
+        p_household_name: householdName,
+        p_target_household_id: targetHouseholdId,
+        p_source_household_id: sourceHouseholdId,
+      });
+      if (setupError) {
+        console.error("[admin-manage-user] household_setup_failed", JSON.stringify({ message: setupError.message }));
+        return send({ error: setupError.message }, 400);
+      }
+
+      return send({ ...setupResult, created_by: actorId }, 201);
     }
 
     if (action === "create") {
