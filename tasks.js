@@ -16,8 +16,14 @@ function taskDateTimeLocal(value){
 }
 function taskAggregateStatus(task,rows){
  if(!rows.length)return 'new';
+ // Regular members only receive their own assignment through RLS.
+ // Show personal progress for them; managers see the combined task status.
+ if(!canManageTasks()){
+  const own=rows.find(x=>x.user_id===user?.id);
+  return own?.status||'new';
+ }
  if(rows.every(x=>x.status==='completed'))return 'completed';
- if(rows.some(x=>x.status==='in_progress'))return 'in_progress';
+ if(rows.some(x=>x.status==='in_progress'||x.status==='completed'))return 'in_progress';
  return 'new';
 }
 function taskStatusLabel(status){
