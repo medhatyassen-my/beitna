@@ -815,8 +815,16 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 </div>
 <div class="home-dashboard-view" id="homeDash-tasks">
  <div class="tasks-dashboard-intro"><span>✓</span><div><h2>لوحة المهام المنزلية</h2><p>مكان مخصص لمتابعة مهام الأسرة، توزيع المسؤوليات، ومواعيد الإنجاز.</p></div></div>
- <div class="dashboard-kpi-grid"><div class="dashboard-kpi"><span>إجمالي المهام</span><strong>—</strong><small>بانتظار تفعيل نظام المهام</small></div><div class="dashboard-kpi"><span>قيد التنفيذ</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المكتملة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المتأخرة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div></div>
- <div class="panel"><div class="empty">لم يتم إنشاء نظام المهام وربطه بقاعدة البيانات بعد. هذه اللوحة جاهزة لاستقبال بيانات المهام عند تنفيذ النظام، ولا تعرض أرقامًا افتراضية.</div></div>
+ <div class="dashboard-kpi-grid">
+  <div class="dashboard-kpi"><span>إجمالي المهام</span><strong id="homeTasksTotal">0</strong><small>في المنزل الحالي</small></div>
+  <div class="dashboard-kpi"><span>قيد التنفيذ</span><strong id="homeTasksProgress">0</strong><small>تكليفات نشطة</small></div>
+  <div class="dashboard-kpi"><span>المهام المكتملة</span><strong id="homeTasksCompleted">0</strong><small>كل المكلفين أكملوا</small></div>
+  <div class="dashboard-kpi"><span>المهام المتأخرة</span><strong id="homeTasksOverdue">0</strong><small>تجاوزت موعد الاستحقاق</small></div>
+ </div>
+ <div class="panel">
+  <div class="head"><h2>آخر المهام</h2><button class="secondary small" onclick="go('tasks')">فتح نظام المهام</button></div>
+  <div id="homeTasksRecent" class="dash-list"><div class="empty">جاري تحميل المهام...</div></div>
+ </div>
 </div>
 </section>
  <section id="settings" class="page settings-page">
@@ -966,6 +974,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div class="foot">بيتنا · مساحة عائلية مشتركة وآمنة</div></div>
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/tasks.js"></script>
 <script>
 const $=id=>document.getElementById(id);let sb, user, household, availableHouseholds=[], currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[],householdTasks=[],taskAssignments=[],taskMembers=[], month=new Date();let taskViewMode='list',taskFilter='all',taskLoadError='';let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
@@ -1349,6 +1358,7 @@ async function activateHousehold(householdId){
  });
  await refreshIdentity();
  await loadAll();
+ await loadHouseholdTasks();
  subscribe();
 }
 async function openFamilySettings(){
@@ -1850,6 +1860,8 @@ function subscribe(){
  channel=sb.channel('household-'+h)
   .on('postgres_changes',{event:'*',schema:'public',table:'inventory_items',filter:'household_id=eq.'+h},()=>loadAll())
   .on('postgres_changes',{event:'*',schema:'public',table:'shopping_items',filter:'household_id=eq.'+h},()=>loadAll())
+  .on('postgres_changes',{event:'*',schema:'public',table:'household_tasks',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
+  .on('postgres_changes',{event:'*',schema:'public',table:'task_assignments',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
   .subscribe();
 }
 function go(tab){
@@ -1859,6 +1871,7 @@ function go(tab){
  if(tab==='calendar')renderCalendar();
  if(tab==='reports'){toggleMealReportDates();renderMealReports();}
  if(tab==='home')renderDashboardShopping();
+ if(tab==='tasks')loadHouseholdTasks();
  if(tab==='settings')window.scrollTo({top:0,behavior:'smooth'});
  if(tab==='adminUsers')openUserManagement();
 }
