@@ -1124,7 +1124,7 @@ async function afterAuth(){
   rolesByHousehold.set(row.household_id,[...(rolesByHousehold.get(row.household_id)||[]),row.role]);
  }
  availableHouseholds=memberships.filter(m=>{
-  if(m.is_active!==true||m.role==='PENDING'||!m.households)return false;
+  if(m.is_active!==true||!m.households)return false;
   if(m.valid_from&&Date.parse(m.valid_from)>now)return false;
   if(m.valid_until&&Date.parse(m.valid_until)<=now)return false;
   const roles=rolesByHousehold.get(m.household_id)||[];
@@ -1264,8 +1264,9 @@ function openHouseholdSetup(sourceId='',targetId=''){
  const target=houses.find(h=>h.id===targetId);
  const source=houses.find(h=>h.id===sourceId);
  const sources=houses.filter(h=>!h.is_empty&&h.id!==targetId);
+ const defaultSourceId=sourceId||(targetId?sources[0]?.id||'':'');
  const targets=houses.filter(h=>h.is_empty&&h.id!==sourceId);
- const sourceOptions='<option value="">منزل فارغ - دون نسخ تجهيزات</option>'+sources.map(h=>`<option value="${esc(h.id)}" ${h.id===sourceId?'selected':''}>${esc(h.name)} · ${h.stats?.inventory_items||0} صنف</option>`).join('');
+ const sourceOptions='<option value="">منزل فارغ - دون نسخ تجهيزات</option>'+sources.map(h=>`<option value="${esc(h.id)}" ${h.id===defaultSourceId?'selected':''}>${esc(h.name)} · ${h.stats?.inventory_items||0} صنف</option>`).join('');
  const targetOptions='<option value="">إنشاء منزل جديد</option>'+targets.map(h=>`<option value="${esc(h.id)}" ${h.id===targetId?'selected':''}>${esc(h.name)} · منزل فارغ</option>`).join('');
  const suggestedName=target?.name||(source?source.name+' - نسخة':'');
  modal(`<h3>إنشاء أو تجهيز منزل</h3>
