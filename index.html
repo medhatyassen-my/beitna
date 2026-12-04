@@ -1082,7 +1082,7 @@ async function afterAuth(){
  const {data:accountAccess,error:accountError}=await sb.from('user_access')
   .select('status,valid_from,valid_until').eq('user_id',user.id).maybeSingle();
  if(accountError){
-  show('join');
+  household=null;availableHouseholds=[];show('join');
   $('joinMsg').textContent='تعذر التحقق من صلاحية الحساب. تواصل مع الأدمن الرئيسي.';
   return;
  }
@@ -1090,42 +1090,118 @@ async function afterAuth(){
  if(!accountAccess||accountAccess.status!=='ACTIVE'||
   (accountAccess.valid_from&&Date.parse(accountAccess.valid_from)>now)||
   (accountAccess.valid_until&&Date.parse(accountAccess.valid_until)<=now)){
-  household=null;show('join');
+  household=null;availableHouseholds=[];show('join');
   $('joinMsg').textContent='حسابك غير نشط أو انتهت صلاحيته. تواصل مع الأدمن الرئيسي.';
   return;
  }
- // اقرأ صف عضويتك فقط؛ العضوية المعلقة لا ترى بيانات البيت حتى موافقة الأدمن.
- const {data,error}=await sb.from('household_members')
-  .select('household_id,role,is_active,households(id,name)')
-  .eq('user_id',user.id)
-  .maybeSingle();
- if(error){show('join');const joinMsg=$('joinMsg');if(joinMsg)joinMsg.textContent='تعذر قراءة بيانات العضوية: '+error.message;return}
- if(!data){household=null;show('join');$('joinMsg').textContent='حسابك غير مرتبط ببيت بعد. تواصل مع الأدمن الرئيسي لإضافته.';return}
- if(data.is_active===false||data.role==='PENDING'){
-  household=null;show('join');
-  const joinMsg=$('joinMsg');
-  if(joinMsg)joinMsg.textContent=data.role==='PENDING'
-   ?'حسابك في انتظار موافقة الأدمن الرئيسي وتعيين صلاحية.'
-   :'عضويتك في البيت موقوفة حاليًا. تواصل مع الأدمن الرئيسي لمراجعة الوصول.';
+
+ // Read all memberships belonging to the signed-in account. The RLS policy
+ // allows users to see their own membership rows while keeping other homes private.
+ const {data:membershipRows,error:membershipError}=await sb.from('household_members')
+  .select('household_id,role,is_active,valid_from,valid_until,households(id,name,invite_code)')
+  .eq('user_id',user.id);
+ if(membershipError){
+  household=null;availableHouseholds=[];show('join');
+  $('joinMsg').textContent='تعذر قراءة عضويات الحساب. حاول مرة أخرى أو تواصل مع الأدمن الرئيسي.';
   return;
  }
- if(!data.households){
-  household=null;show('join');
-  const joinMsg=$('joinMsg');
-  if(joinMsg)joinMsg.textContent='لا توجد عضوية معتمدة لهذا الحساب. تواصل مع الأدمن الرئيسي.';
+ const memberships=membershipRows||[];
+ if(!memberships.length){
+  household=null;availableHouseholds=[];show('join');
+  $('joinMsg').textContent='حسابك غير مرتبط بمنزل بعد. تواصل مع الأدمن الرئيسي لإضافته.';
   return;
  }
- household=data.households; currentRole=data.role||'PENDING';
- const {data:roleRows,error:roleErr}=await sb.from('household_member_roles').select('role').eq('household_id',household.id).eq('user_id',user.id);
- if(roleErr){household=null;show('join');$('joinMsg').textContent='تعذر التحقق من أدوار العضوية. تواصل مع الأدمن الرئيسي.';return}
- currentRoles=(roleRows||[]).map(x=>x.role).filter(r=>['ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
- if(!currentRoles.length){household=null;show('join');$('joinMsg').textContent='عضويتك في انتظار تعيين صلاحية من الأدمن الرئيسي.';return;}
+
+ const {data:roleRows,error:roleError}=await sb.from('household_member_roles')
+  .select('household_id,role').eq('user_id',user.id);
+ if(roleError){
+  household=null;availableHouseholds=[];show('join');
+  $('joinMsg').textContent='تعذر التحقق من أدوار المنازل. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
+ const rolesByHousehold=new Map();
+ for(const row of roleRows||[]){
+  rolesByHousehold.set(row.household_id,[...(rolesByHousehold.get(row.household_id)||[]),row.role]);
+ }
+ availableHouseholds=memberships.filter(m=>{
+  if(m.is_active!==true||m.role==='PENDING'||!m.households)return false;
+  if(m.valid_from&&Date.parse(m.valid_from)>now)return false;
+  if(m.valid_until&&Date.parse(m.valid_until)<=now)return false;
+  const roles=rolesByHousehold.get(m.household_id)||[];
+  return roles.some(r=>['ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
+ }).map(m=>({
+  id:m.household_id,
+  name:m.households.name,
+  invite_code:m.households.invite_code,
+  role:m.role,
+  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r))
+ }));
+
+ if(!availableHouseholds.length){
+  household=null;show('join');
+  $('joinMsg').textContent=memberships.some(m=>m.role==='PENDING'||m.is_active===false)
+   ?'حسابك في انتظار موافقة الأدمن الرئيسي أو تفعيل عضويتك.'
+   :'لا توجد عضوية بصلاحية معتمدة لهذا الحساب. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
+ if(availableHouseholds.length===1){
+  await activateHousehold(availableHouseholds[0].id);
+  return;
+ }
+ household=null;
+ renderHouseholdPicker();
+ show('householdPicker');
+}
+
+function renderHouseholdPicker(){
+ const target=$('householdPickerList');
+ if(!target)return;
+ target.innerHTML=availableHouseholds.map(h=>{
+  const roleLabel=h.roles.includes('ADMIN')?'ADMIN':h.roles.join(' · ');
+  return `<button type="button" class="item" style="width:100%;text-align:right;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:16px" onclick="selectHousehold('${esc(h.id)}')">
+   <span style="display:flex;align-items:center;gap:12px"><span class="item-icon">⌂</span><span><strong>${esc(h.name)}</strong><small>${esc(roleLabel)}</small></span></span>
+   <span class="tag">دخول إلى المنزل ←</span>
+  </button>`;
+ }).join('');
+}
+
+async function selectHousehold(householdId){
+ await activateHousehold(householdId);
+}
+
+async function switchHousehold(){
+ if(availableHouseholds.length<2)return msg('لا توجد منازل أخرى مرتبطة بهذا الحساب');
+ if(channel){await sb.removeChannel(channel);channel=null;}
+ household=null;
+ renderHouseholdPicker();
+ show('householdPicker');
+}
+
+async function activateHousehold(householdId){
+ const selected=availableHouseholds.find(h=>h.id===householdId);
+ if(!selected)return msg('هذا المنزل غير متاح لهذا الحساب');
+ if(channel){await sb.removeChannel(channel);channel=null;}
+ household={id:selected.id,name:selected.name,invite_code:selected.invite_code};
+ currentRole=selected.role||'PENDING';
+ currentRoles=[...selected.roles];
+ const switchButton=$('householdSwitchBtn');
+ if(switchButton){
+  switchButton.style.display=availableHouseholds.length>1?'':'none';
+  const label=$('activeHouseholdName');
+  if(label)label.textContent=selected.name;
+ }
  show('app');
-  const isPrimaryAdmin=hasRole('ADMIN') && (user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
-  const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
-  const householdAdminSettings=$('householdAdminSettings');if(householdAdminSettings)householdAdminSettings.style.display=hasRole('ADMIN')?'':'none';
-  document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{const adminOnly=['expenses','reports','activity'];if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}b.style.display=((!hasRole('ADMIN')&&!hasRole('KITCHEN')&&b.dataset.tab==='recipes')||(!hasRole('ADMIN')&&adminOnly.includes(b.dataset.tab))||(!hasRole('ADMIN')&&!hasRole('SHOPPING_SHORTAGES')&&['inventory','shopping'].includes(b.dataset.tab)))?'none':'';});
- const houseLabel=$('houseLabel'); if(houseLabel) houseLabel.textContent=household.name+' · 4 أفراد';
+ const isPrimaryAdmin=hasRole('ADMIN')&&(user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
+ const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
+ const householdAdminSettings=$('householdAdminSettings');
+ if(householdAdminSettings)householdAdminSettings.style.display=hasRole('ADMIN')?'':'none';
+ document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{
+  const adminOnly=['expenses','reports','activity'];
+  if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}
+  b.style.display=((!hasRole('ADMIN')&&!hasRole('KITCHEN')&&b.dataset.tab==='recipes')||
+   (!hasRole('ADMIN')&&adminOnly.includes(b.dataset.tab))||
+   (!hasRole('ADMIN')&&!hasRole('SHOPPING_SHORTAGES')&&['inventory','shopping'].includes(b.dataset.tab)))?'none':'';
+ });
  await refreshIdentity();
  await loadAll();
  subscribe();
