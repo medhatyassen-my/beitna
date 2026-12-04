@@ -142,7 +142,9 @@ begin
   )
   values (
     v_target_id, p_actor_user_id, 'ADMIN', true, now()
-  );
+  )
+  on conflict (household_id, user_id) do update
+    set role = 'ADMIN', is_active = true, valid_from = now(), valid_until = null;
 
   insert into public.household_member_roles(household_id, user_id, role)
   values (v_target_id, p_actor_user_id, 'ADMIN')
