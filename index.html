@@ -1231,6 +1231,83 @@ async function openUserManagement(){
  try{adminManagementData=await adminManageRequest({action:'list_admin_data'});renderUserManagement();}
  catch(e){if(target)target.innerHTML=`<div class="empty">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:12px"><button class="secondary small" onclick="openUserManagement()">إعادة المحاولة</button></div></div>`;}
 }
+function renderHouseholdManagement(houses){
+ const cards=houses.map(h=>{
+  const st=h.stats||{};
+  const isEmpty=Boolean(h.is_empty);
+  const totalSetup=(st.inventory_items||0)+(st.shopping_categories||0)+(st.shopping_stores||0)+(st.shopping_lists||0)+(st.recipes||0);
+  return `<section class="panel" style="padding:15px;margin:0;box-shadow:none;border:1px solid var(--line)">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <b>⌂ ${esc(h.name)}</b><span class="tag">${isEmpty?'فارغ / جاهز للنسخ':'به تجهيزات'}</span>
+   </div>
+   <div class="grid2" style="gap:8px;margin-top:12px">
+    <div class="item"><span>الأعضاء</span><b>${st.members||0}</b></div>
+    <div class="item"><span>أصناف المخزون</span><b>${st.inventory_items||0}</b></div>
+    <div class="item"><span>الوصفات</span><b>${st.recipes||0}</b></div>
+    <div class="item"><span>المتاجر</span><b>${st.shopping_stores||0}</b></div>
+   </div>
+   <div class="row" style="margin-top:12px">
+    ${isEmpty
+      ?`<button class="small" onclick="openHouseholdSetup('','${esc(h.id)}')">إعادة تسمية أو نسخ التجهيزات إليه</button>`
+      :`<button class="secondary small" onclick="openHouseholdSetup('${esc(h.id)}','')">نسخ تجهيزاته إلى منزل جديد</button>`}
+   </div>
+  </section>`;
+ }).join('');
+ return `<section class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)">
+  <div class="head"><div><h3 style="margin:0">إدارة المنازل</h3><p class="muted">إنشاء منزل فارغ أو نسخ تجهيزات منزل إلى منزل آخر دون نقل البيانات التشغيلية</p></div><button onclick="openHouseholdSetup()">＋ إنشاء منزل</button></div>
+  <div class="grid2">${cards||'<div class="empty">لا توجد منازل مسجلة.</div>'}</div>
+ </section>`;
+}
+function openHouseholdSetup(sourceId='',targetId=''){
+ if(!hasRole('ADMIN')||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com')return msg('إدارة المنازل متاحة للأدمن الرئيسي فقط');
+ const houses=adminManagementData.households||[];
+ const target=houses.find(h=>h.id===targetId);
+ const source=houses.find(h=>h.id===sourceId);
+ const sources=houses.filter(h=>!h.is_empty&&h.id!==targetId);
+ const targets=houses.filter(h=>h.is_empty&&h.id!==sourceId);
+ const sourceOptions='<option value="">منزل فارغ - دون نسخ تجهيزات</option>'+sources.map(h=>`<option value="${esc(h.id)}" ${h.id===sourceId?'selected':''}>${esc(h.name)} · ${h.stats?.inventory_items||0} صنف</option>`).join('');
+ const targetOptions='<option value="">إنشاء منزل جديد</option>'+targets.map(h=>`<option value="${esc(h.id)}" ${h.id===targetId?'selected':''}>${esc(h.name)} · منزل فارغ</option>`).join('');
+ const suggestedName=target?.name||(source?source.name+' - نسخة':'');
+ modal(`<h3>إنشاء أو تجهيز منزل</h3>
+  <p class="muted">اختر المنزل المصدر لنسخ الإعدادات فقط. الكميات والمشتريات والوجبات والسجلات القديمة لا تنتقل.</p>
+  <div class="form" style="margin-top:16px">
+   <div class="field"><label>المنزل المصدر</label><select id="hm_source">${sourceOptions}</select></div>
+   <div class="field"><label>المنزل الوجهة</label><select id="hm_target" onchange="updateHouseholdTargetName()">${targetOptions}</select></div>
+   <div class="field"><label>اسم المنزل الجديد أو الوجهة</label><input id="hm_name" maxlength="80" value="${esc(suggestedName)}" placeholder="اكتب اسم المنزل"></div>
+   <div class="note">سيُربط حساب الأدمن الرئيسي بالمنزل بصلاحية ADMIN. إذا اخترت منزلًا فارغًا موجودًا، ستتم إعادة تسميته واستخدامه بدل إنشاء منزل إضافي.</div>
+   <div class="row"><button onclick="submitHouseholdSetup()">حفظ وإنشاء التجهيزات</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>
+  </div>`);
+}
+function updateHouseholdTargetName(){
+ const id=$('hm_target')?.value||'';
+ if(!id)return;
+ const h=(adminManagementData.households||[]).find(x=>x.id===id);
+ if(h&&$('hm_name'))$('hm_name').value=h.name;
+}
+async function submitHouseholdSetup(){
+ const name=$('hm_name')?.value.trim()||'';
+ const sourceId=$('hm_source')?.value||null;
+ const targetId=$('hm_target')?.value||null;
+ if(!name)return msg('اكتب اسم المنزل أولاً');
+ if(sourceId&&targetId&&sourceId===targetId)return msg('لا يمكن نسخ المنزل إلى نفسه');
+ try{
+  const result=await adminManageRequest({
+   action:'manage_household',
+   household_name:name,
+   source_household_id:sourceId,
+   target_household_id:targetId
+  });
+  closeModal();
+  const copied=result.copied||{};
+  msg(sourceId
+   ?`تم تجهيز المنزل بنجاح: ${copied.inventory_items||0} صنف · ${copied.recipes||0} وصفة`
+   :'تم إنشاء المنزل وربط حساب الأدمن به');
+  await openUserManagement();
+  await afterAuth();
+ }catch(e){
+  msg('تعذر إنشاء أو نسخ المنزل: '+e.message);
+ }
+}
 function renderUserManagement(){
  const target=$('adminUsersContent');if(!target)return;
  const houses=adminManagementData.households||[], users=adminManagementData.users||[];
@@ -1251,7 +1328,7 @@ function renderUserManagement(){
    <button class="secondary small" onclick="saveManagedAccount('${m.user_id}')">حفظ الحساب</button>
   </div>
  </section>`).join('');
- target.innerHTML=`<details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)"><summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد</summary>
+ target.innerHTML=renderHouseholdManagement(houses)+`<details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)"><summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد</summary>
  <div class="form" style="margin-top:16px"><div class="grid2"><div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
  <div class="grid2"><div class="field"><label>البيت</label><select id="am_new_house" multiple size="3">${houseOptions}</select></div><div class="field"><label>الصلاحيات</label><div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)"><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="SHOPPING_SHORTAGES" checked style="width:17px;height:17px;margin:0"><span>SHOPPING_SHORTAGES</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="KITCHEN" style="width:17px;height:17px;margin:0"><span>KITCHEN – المطبخ والوجبات</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="PENDING" style="width:17px;height:17px;margin:0"><span>PENDING – بدون صلاحيات</span></label></div></div></div>
  <div class="grid2"><div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div><div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div></div>
