@@ -640,6 +640,79 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  .household-header-chip #activeHouseholdName{max-width:88px;font-size:11px}
 }
 </style>
+<style id="home-status-date-next-to-eyebrow">
+/* Place the date pill beside BEITNA · HOME STATUS in the right-aligned heading. */
+#home .home-daily-heading{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ direction:rtl!important;
+ gap:0!important;
+ width:100%!important;
+ height:auto!important;
+ min-height:0!important;
+ margin:0 0 12px!important;
+ padding:0!important;
+ position:relative!important;
+}
+#home .home-daily-heading>.home-daily-title{
+ position:relative!important;
+ inset:auto!important;
+ width:auto!important;
+ max-width:100%!important;
+ height:auto!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:0!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ text-align:right!important;
+}
+#home .home-daily-meta{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ direction:rtl!important;
+ flex-wrap:wrap!important;
+ gap:10px!important;
+ margin:0 0 4px!important;
+}
+#home .home-daily-heading .daily-eyebrow{
+ display:inline-block!important;
+ position:static!important;
+ margin:0!important;
+ text-align:right!important;
+ white-space:nowrap!important;
+}
+#home .home-daily-heading .daily-date{
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ width:auto!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:6px 11px!important;
+ white-space:nowrap!important;
+}
+#home .home-daily-heading h2{
+ display:block!important;
+ position:static!important;
+ margin:0!important;
+ width:auto!important;
+ text-align:right!important;
+}
+@media(max-width:700px){
+ #home .home-daily-heading{height:auto!important;min-height:0!important}
+ #home .home-daily-meta{gap:7px!important;flex-wrap:wrap!important}
+ #home .home-daily-heading .daily-date{padding:5px 8px!important;font-size:9px!important}
+ #home .home-daily-heading h2{font-size:20px!important}
+}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><form id="loginForm" class="form" onsubmit="event.preventDefault();signIn()"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div><div class="row"><button id="loginButton" type="submit">تسجيل الدخول</button></div><div id="authMsg" class="muted" role="status" aria-live="polite"></div></form></div></div>
@@ -693,7 +766,12 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <nav class="tabs legacy-tabs" aria-label="التنقل"><button class="active" data-tab="home">الرئيسية</button><button data-tab="calendar">تقويم الغداء</button><button data-tab="recipes">وصفاتي</button><button data-tab="inventory">المخزون</button><button data-tab="shopping">المشتريات</button><button data-tab="expenses">مصروفات البيت</button><button data-tab="activity">سجل النشاط</button></nav>
 <section id="home" class="page active">
 <section class="home-daily-summary" aria-label="حالة البيت اليوم">
- <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · HOME STATUS</span><h2>حالة البيت اليوم</h2></div><span class="daily-date" id="dailySummaryDate"></span></div>
+ <div class="home-daily-heading">
+  <div class="home-daily-title">
+   <div class="home-daily-meta"><span class="daily-eyebrow">BEITNA · HOME STATUS</span><span class="daily-date" id="dailySummaryDate"></span></div>
+   <h2>حالة البيت اليوم</h2>
+  </div>
+ </div>
  <div class="home-daily-grid">
   <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
   <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
