@@ -1327,10 +1327,10 @@ function renderUserManagement(){
  const cards=users.map(m=>`<section class="panel" style="padding:16px;margin:12px 0;box-shadow:none;border:1px solid var(--line)">
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>${esc(m.display_name||m.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(m.email)} · ${esc((houses.find(h=>h.id===m.household_id)||{}).name||'بيت')}</small></div><span class="tag">${m.account_status==='ACTIVE'?'حساب نشط':'حساب موقوف'}</span></div>
   <div class="row" style="margin-top:14px;align-items:end;flex-wrap:wrap">
-   <div class="field" style="min-width:260px"><label>صلاحيات العضوية</label><div id="am_roles_${m.user_id}" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">${(m.roles||[]).includes('ADMIN')?'<span class="tag">ADMIN · الأدمن الرئيسي</span>':''}${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_roles_${m.user_id}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_roles_${m.user_id}')" ${(m.roles||[m.role]).includes(r)?'checked':''} style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span></label>`).join('')}</div></div>
-   <div class="field"><label>حالة العضوية</label><select id="am_member_active_${m.user_id}"><option value="true" ${m.is_active?'selected':''}>نشطة</option><option value="false" ${!m.is_active?'selected':''}>موقوفة</option></select></div>
-   <div class="field"><label>بداية العضوية</label><input id="am_member_from_${m.user_id}" type="date" value="${adminDate(m.valid_from)}"></div>
-   <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${m.user_id}" type="date" value="${adminDate(m.valid_until)}"></div>
+   <div class="field" style="min-width:260px"><label>صلاحيات العضوية</label><div id="am_roles_${m.user_id}_${m.household_id}" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">${(m.roles||[]).includes('ADMIN')?'<span class="tag">ADMIN · الأدمن الرئيسي</span>':''}${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_roles_${m.user_id}_${m.household_id}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_roles_${m.user_id}_${m.household_id}')" ${(m.roles||[m.role]).includes(r)?'checked':''} style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span></label>`).join('')}</div></div>
+   <div class="field"><label>حالة العضوية</label><select id="am_member_active_${m.user_id}_${m.household_id}"><option value="true" ${m.is_active?'selected':''}>نشطة</option><option value="false" ${!m.is_active?'selected':''}>موقوفة</option></select></div>
+   <div class="field"><label>بداية العضوية</label><input id="am_member_from_${m.user_id}_${m.household_id}" type="date" value="${adminDate(m.valid_from)}"></div>
+   <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${m.user_id}_${m.household_id}" type="date" value="${adminDate(m.valid_until)}"></div>
    <button class="small" onclick="saveManagedMembership('${m.user_id}','${m.household_id}')">حفظ العضوية</button>
   </div>
   <div class="row" style="margin-top:10px;align-items:end;flex-wrap:wrap">
@@ -1360,8 +1360,21 @@ async function saveManagedAccount(userId){
  catch(e){msg('تعذر تحديث الحساب: '+e.message)}
 }
 async function saveManagedMembership(userId,householdId){
- try{const roles=Array.from(document.querySelectorAll('input[name=\"am_roles_'+userId+'\"]:checked')).map(o=>o.value);if(!roles.length)return msg('اختر صلاحية واحدة على الأقل');if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');await adminManageRequest({action:'update_membership',user_id:userId,household_id:householdId,roles,is_active:$('am_member_active_'+userId).value==='true',valid_from:$('am_member_from_'+userId).value||null,valid_until:$('am_member_until_'+userId).value||null});msg('تم تحديث العضوية');await openUserManagement();}
- catch(e){msg('تعذر تحديث العضوية: '+e.message)}
+ const key=userId+'_'+householdId;
+ try{
+  const roles=Array.from(document.querySelectorAll('input[name="am_roles_'+key+'"]:checked')).map(o=>o.value);
+  if(!roles.length)return msg('اختر صلاحية واحدة على الأقل');
+  if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');
+  if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');
+  await adminManageRequest({
+   action:'update_membership',user_id:userId,household_id:householdId,roles,
+   is_active:$('am_member_active_'+key).value==='true',
+   valid_from:$('am_member_from_'+key).value||null,
+   valid_until:$('am_member_until_'+key).value||null
+  });
+  msg('تم تحديث صلاحيات هذا المنزل فقط');
+  await openUserManagement();
+ }catch(e){msg('تعذر تحديث العضوية: '+e.message)}
 }
 function statusForQuantity(x){
  const quantity=Number(x?.quantity||0);
