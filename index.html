@@ -1351,6 +1351,14 @@ async function addManagedMembership(userId){
   await openUserManagement();
  }catch(e){msg('تعذر ربط المستخدم بالمنزل: '+e.message)}
 }
+function renderAccountControls(m){
+ return `<div class="row" style="margin-top:10px;align-items:end;flex-wrap:wrap">
+  <div class="field"><label>حالة الحساب (تؤثر على كل المنازل)</label><select id="am_account_status_${m.user_id}"><option value="ACTIVE" ${m.account_status==='ACTIVE'?'selected':''}>نشط</option><option value="SUSPENDED" ${m.account_status==='SUSPENDED'?'selected':''}>موقوف</option></select></div>
+  <div class="field"><label>بداية صلاحية الحساب</label><input id="am_account_from_${m.user_id}" type="date" value="${adminDate(m.account_valid_from)}"></div>
+  <div class="field"><label>نهاية صلاحية الحساب</label><input id="am_account_until_${m.user_id}" type="date" value="${adminDate(m.account_valid_until)}"></div>
+  <button class="secondary small" onclick="saveManagedAccount('${m.user_id}')">حفظ الحساب</button>
+ </div>`;
+}
 function renderUserManagement(){
  const target=$('adminUsersContent');if(!target)return;
  const houses=adminManagementData.households||[], users=adminManagementData.users||[];
@@ -1364,13 +1372,7 @@ function renderUserManagement(){
    <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${m.user_id}_${m.household_id}" type="date" value="${adminDate(m.valid_until)}"></div>
    <button class="small" onclick="saveManagedMembership('${m.user_id}','${m.household_id}')">حفظ العضوية</button>
   </div>
-  <div class="row" style="margin-top:10px;align-items:end;flex-wrap:wrap">
-   <div class="field"><label>حالة الحساب</label><select id="am_account_status_${m.user_id}"><option value="ACTIVE" ${m.account_status==='ACTIVE'?'selected':''}>نشط</option><option value="SUSPENDED" ${m.account_status==='SUSPENDED'?'selected':''}>موقوف</option></select></div>
-   <div class="field"><label>بداية صلاحية الحساب</label><input id="am_account_from_${m.user_id}" type="date" value="${adminDate(m.account_valid_from)}"></div>
-   <div class="field"><label>نهاية صلاحية الحساب</label><input id="am_account_until_${m.user_id}" type="date" value="${adminDate(m.account_valid_until)}"></div>
-   <button class="secondary small" onclick="saveManagedAccount('${m.user_id}')">حفظ الحساب</button>
-  </div>
-  ${users.findIndex(x=>x.user_id===m.user_id)===users.indexOf(m)?renderAddMembershipForm(m,users,houses):''}
+  ${users.findIndex(x=>x.user_id===m.user_id)===users.indexOf(m)?renderAccountControls(m)+renderAddMembershipForm(m,users,houses):''}
  </section>`).join('');
  target.innerHTML=renderHouseholdManagement(houses)+`<details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)"><summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد</summary>
  <div class="form" style="margin-top:16px"><div class="grid2"><div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
