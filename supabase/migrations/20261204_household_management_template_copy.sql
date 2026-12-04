@@ -107,7 +107,11 @@ begin
     -- An existing destination may be renamed/reused only when it has no
     -- members or operational/setup records. This prevents overwriting data.
     select not (
-      exists (select 1 from public.household_members where household_id = v_target_id)
+      exists (
+        select 1 from public.household_members m
+        where m.household_id = v_target_id
+          and (m.user_id <> p_actor_user_id or m.role <> 'ADMIN' or m.is_active is not true)
+      )
       or exists (select 1 from public.inventory_items where household_id = v_target_id)
       or exists (select 1 from public.shopping_items where household_id = v_target_id)
       or exists (select 1 from public.shopping_categories where household_id = v_target_id)
@@ -117,7 +121,6 @@ begin
       or exists (select 1 from public.recipe_ingredients where household_id = v_target_id)
       or exists (select 1 from public.meal_plans where household_id = v_target_id)
       or exists (select 1 from public.activity_logs where household_id = v_target_id)
-      or exists (select 1 from public.account_activity_logs where household_id = v_target_id)
       or exists (select 1 from public.purchase_transactions where household_id = v_target_id::text)
       or exists (select 1 from public.purchase_transaction_items where household_id = v_target_id::text)
       or exists (select 1 from public.purchase_item_edits where household_id = v_target_id::text)
