@@ -770,7 +770,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
     </div>
   </details>
   <div class="drawer-section" id="householdAdminSettings"><b>إدارة البيت والأسرة</b>
-    <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
+    <button class="drawer-row" id="invitePartnerButton" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
     <button class="drawer-row" onclick="go('activity')">سجل نشاط الأسرة　›</button>
     <button class="drawer-row" id="userManagementButton" onclick="toggleSettings(false);go('adminUsers')">إدارة المستخدمين والأدوار　›</button>
@@ -1052,6 +1052,7 @@ function renderDashboardExtras(){
  let av=$('userAvatarTop');if(av)av.innerHTML=$('userAvatar')?.innerHTML||'م';
 }
 function hasRole(role){return currentRoles.includes(role)}
+function canManageHousehold(){return hasRole('ADMIN')||hasRole('HOUSEHOLD_ADMIN')}
 async function init(){
  try{
   const response=await fetch('/api/config',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
@@ -1128,13 +1129,13 @@ async function afterAuth(){
   if(m.valid_from&&Date.parse(m.valid_from)>now)return false;
   if(m.valid_until&&Date.parse(m.valid_until)<=now)return false;
   const roles=rolesByHousehold.get(m.household_id)||[];
-  return roles.some(r=>['ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
+  return roles.some(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
  }).map(m=>({
   id:m.household_id,
   name:m.households.name,
   invite_code:m.households.invite_code,
   role:m.role,
-  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r))
+  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r))
  }));
 
  if(!availableHouseholds.length){
@@ -1194,20 +1195,21 @@ async function activateHousehold(householdId){
  const isPrimaryAdmin=hasRole('ADMIN')&&(user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
  const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
  const householdAdminSettings=$('householdAdminSettings');
- if(householdAdminSettings)householdAdminSettings.style.display=hasRole('ADMIN')?'':'none';
+ if(householdAdminSettings)householdAdminSettings.style.display=canManageHousehold()?'':'none';
+ const inviteButton=$('invitePartnerButton');if(inviteButton)inviteButton.style.display=isPrimaryAdmin?'':'none';
  document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{
   const adminOnly=['expenses','reports','activity'];
   if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}
-  b.style.display=((!hasRole('ADMIN')&&!hasRole('KITCHEN')&&b.dataset.tab==='recipes')||
-   (!hasRole('ADMIN')&&adminOnly.includes(b.dataset.tab))||
-   (!hasRole('ADMIN')&&!hasRole('SHOPPING_SHORTAGES')&&['inventory','shopping'].includes(b.dataset.tab)))?'none':'';
+  b.style.display=((!canManageHousehold()&&!hasRole('KITCHEN')&&b.dataset.tab==='recipes')||
+   (!canManageHousehold()&&adminOnly.includes(b.dataset.tab))||
+   (!canManageHousehold()&&!hasRole('SHOPPING_SHORTAGES')&&['inventory','shopping'].includes(b.dataset.tab)))?'none':'';
  });
  await refreshIdentity();
  await loadAll();
  subscribe();
 }
 async function openFamilySettings(){
-  if(!hasRole('ADMIN'))return msg('عرض أفراد العائلة متاح للأدمن فقط');
+  if(!canManageHousehold())return msg('عرض أفراد العائلة متاح لمدير المنزل أو الأدمن الرئيسي');
   if(!household?.id) return msg('لم يتم تحديد البيت المرتبط بالحساب');
   const {data,error}=await sb.from('household_members').select('user_id,role').eq('household_id',household.id);
   if(error) return modal(`<h3>أفراد العائلة</h3><p>تعذر تحميل قائمة أفراد البيت: ${esc(error.message)}</p><button onclick="closeModal()">إغلاق</button>`);
