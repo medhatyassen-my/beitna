@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const PRINCIPAL_ADMIN_EMAIL = "medhat.yassen@gmail.com";
-const ALLOWED_ROLES = new Set(["ADMIN", "SHOPPING_SHORTAGES", "KITCHEN", "PENDING"]);
+const ALLOWED_ROLES = new Set(["ADMIN", "HOUSEHOLD_ADMIN", "SHOPPING_SHORTAGES", "KITCHEN", "PENDING"]);
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -32,12 +32,16 @@ function normalizeRoles(value: unknown, legacyRole?: unknown): string[] {
   if (roles.includes("PENDING") && roles.length > 1) {
     throw new Error("PENDING لا يمكن جمعه مع صلاحيات أخرى.");
   }
+  if (roles.includes("HOUSEHOLD_ADMIN") && roles.length > 1) {
+    throw new Error("HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تُجمع مع صلاحيات أخرى.");
+  }
   return roles;
 }
 // household_members.role remains as a compatibility field for older app code.
 // KITCHEN-only users use PENDING in that legacy field; their real permission is in household_member_roles.
 function legacyRoleFor(roles: string[]): string {
   if (roles.includes("ADMIN")) return "ADMIN";
+  if (roles.includes("HOUSEHOLD_ADMIN")) return "HOUSEHOLD_ADMIN";
   if (roles.includes("SHOPPING_SHORTAGES")) return "SHOPPING_SHORTAGES";
   return "PENDING";
 }
@@ -109,7 +113,7 @@ Deno.serve(async (req) => {
     if (action === "list_admin_data") {
       stage = "list_admin_data_read_tables";
       const [housesResult, accessResult, membersResult, rolesResult] = await Promise.all([
-        admin.from("households").select("id,name").order("name"),
+        admin.from("households").select("id,name,created_at").order("created_at").order("name"),
         admin.from("user_access").select("user_id,status,valid_from,valid_until"),
         admin.from("household_members").select("user_id,household_id,role,is_active,valid_from,valid_until"),
         admin.from("household_member_roles").select("user_id,household_id,role"),
@@ -135,6 +139,35 @@ Deno.serve(async (req) => {
         const key = `${r.household_id}:${r.user_id}`;
         rolesByMembership.set(key, [...(rolesByMembership.get(key) || []), r.role]);
       }
+      let householdRows: any[] = [];
+      try {
+        householdRows = await Promise.all((housesResult.data || []).map(async (h: any) => {
+          const { data: stats, error: statsError } = await admin.rpc("admin_household_stats", {
+            p_household_id: h.id,
+          });
+          if (statsError || !stats) {
+            throw new Error(statsError
+              ? `تعذر حساب بيانات المنزل: ${statsError.message} [${statsError.code || "UNKNOWN"}]`
+              : "تعذر استرجاع إحصائيات المنزل.");
+          }
+          const memberRows = (membersResult.data || []).filter((m: any) => m.household_id === h.id);
+          const onlyPrimaryAdmin = memberRows.length === 0 ||
+            (memberRows.length === 1 &&
+             memberRows[0].user_id === actorId &&
+             memberRows[0].role === "ADMIN" &&
+             memberRows[0].is_active === true);
+          const is_empty = onlyPrimaryAdmin &&
+            Object.entries(stats as Record<string, number>)
+              .filter(([key]) => key !== "members")
+              .every(([, value]) => Number(value) === 0);
+          return { ...h, stats, is_empty };
+        }));
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        console.error("[admin-manage-user] household_stats_failed", JSON.stringify({ detail }));
+        return send({ error: detail, table: "household_stats" }, 500);
+      }
+
       const users = (membersResult.data || []).map((m: any) => {
         const au: any = authById.get(m.user_id);
         const ua: any = accessById.get(m.user_id);
@@ -149,7 +182,187 @@ Deno.serve(async (req) => {
           account_valid_until: ua?.valid_until || null,
         };
       });
-      return send({ households: housesResult.data || [], users });
+      return send({ households: householdRows, users });
+    }
+
+    if (action === "manage_household") {
+      stage = "manage_household_validate";
+      const householdName = String(body.household_name || body.name || "").trim();
+      const targetHouseholdId = body.target_household_id ? String(body.target_household_id) : null;
+      const sourceHouseholdId = body.source_household_id ? String(body.source_household_id) : null;
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+      if (!householdName || householdName.length > 80) {
+        return send({ error: "اكتب اسمًا للمنزل لا يتجاوز 80 حرفًا." }, 400);
+      }
+      if ((targetHouseholdId && !uuidPattern.test(targetHouseholdId)) ||
+          (sourceHouseholdId && !uuidPattern.test(sourceHouseholdId))) {
+        return send({ error: "معرّف المنزل غير صحيح." }, 400);
+      }
+      if (targetHouseholdId && sourceHouseholdId && targetHouseholdId === sourceHouseholdId) {
+        return send({ error: "لا يمكن نسخ المنزل إلى نفسه." }, 400);
+      }
+
+      stage = "manage_household_atomic_setup";
+      const { data: setupResult, error: setupError } = await admin.rpc("admin_setup_household", {
+        p_actor_user_id: actorId,
+        p_household_name: householdName,
+        p_target_household_id: targetHouseholdId,
+        p_source_household_id: sourceHouseholdId,
+      });
+      if (setupError) {
+        console.error("[admin-manage-user] household_setup_failed", JSON.stringify({ message: setupError.message }));
+        return send({ error: setupError.message }, 400);
+      }
+
+      return send({ ...setupResult, created_by: actorId }, 201);
+    }
+
+    if (action === "remove_membership") {
+      stage = "remove_membership_validate";
+      const targetId = String(body.user_id || "");
+      const householdId = String(body.household_id || "");
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!targetId || !uuidPattern.test(targetId) || !householdId || !uuidPattern.test(householdId)) {
+        return send({ error: "اختر مستخدمًا ومنزلًا صحيحين." }, 400);
+      }
+      if (targetId === actorId) return send({ error: "لا يمكنك إزالة عضوية حساب الأدمن الرئيسي من هذه الشاشة." }, 403);
+
+      stage = "remove_membership_validate_target";
+      const { data: targetAuth, error: targetAuthErr } = await admin.auth.admin.getUserById(targetId);
+      if (targetAuthErr || !targetAuth.user) return send({ error: targetAuthErr?.message || "Target account not found." }, 404);
+      if ((targetAuth.user.email || "").toLowerCase() === PRINCIPAL_ADMIN_EMAIL) {
+        return send({ error: "حساب الأدمن الرئيسي محمي ولا يمكن إزالة عضويته." }, 403);
+      }
+
+      stage = "remove_membership_read_current";
+      const { data: current, error: currentErr } = await admin.from("household_members")
+        .select("user_id,household_id,role").eq("user_id", targetId).eq("household_id", householdId).maybeSingle();
+      if (currentErr || !current) return send({ error: currentErr?.message || "Membership not found." }, 404);
+
+      stage = "remove_membership_read_roles";
+      const { data: currentRoleRows, error: roleReadError } = await admin.from("household_member_roles")
+        .select("role").eq("household_id", householdId).eq("user_id", targetId);
+      if (roleReadError) return send({ error: roleReadError.message, table: "household_member_roles" }, 500);
+      const currentRoles = [...new Set([
+        ...(currentRoleRows || []).map((r: any) => String(r.role)),
+        ...(current.role && current.role !== "PENDING" ? [String(current.role)] : []),
+      ])];
+      const isHomeManager = currentRoles.some((r) => ["ADMIN", "HOUSEHOLD_ADMIN"].includes(r));
+      if (isHomeManager) {
+        // Count managers from the base membership rows as well as the
+        // role table, so a legacy role row cannot bypass the last-admin guard.
+        const { count, error: countError } = await admin.from("household_members")
+          .select("user_id", { count: "exact", head: true })
+          .eq("household_id", householdId).in("role", ["ADMIN", "HOUSEHOLD_ADMIN"]);
+        if (countError) return send({ error: countError.message, table: "household_members" }, 500);
+        if ((count || 0) <= 1) return send({ error: "لا يمكن إزالة آخر مدير للمنزل. عيّن مديرًا آخر أولاً." }, 400);
+      }
+
+      // Delete the membership row once. Its foreign key to household_member_roles
+      // is ON DELETE CASCADE, so membership and all its role rows disappear as
+      // a single database statement rather than two partially independent calls.
+      stage = "remove_membership_delete_base";
+      const { data: deletedRows, error: deleteMembershipError } = await admin.from("household_members")
+        .delete().eq("household_id", householdId).eq("user_id", targetId).select("user_id");
+      if (deleteMembershipError) {
+        return send({ error: deleteMembershipError.message, table: "household_members", diagnostic_stage: stage }, 500);
+      }
+      if (!deletedRows?.length) return send({ error: "تعذر إزالة العضوية: لم يتم العثور على ربط نشط لهذا المنزل." }, 404);
+
+      const logError = await audit(householdId, targetId, "MEMBERSHIP_REMOVED", {
+        old_role: current.role, old_roles: currentRoles, household_id: householdId,
+      });
+      if (logError) return send({ user_id: targetId, household_id: householdId, warning: "تم إزالة ربط المنزل لكن تعذر تسجيل حدث التدقيق.", audit_error: logError.message }, 200);
+      return send({ user_id: targetId, household_id: householdId, removed: true });
+    }
+
+    if (action === "add_membership") {
+      stage = "add_membership_validate";
+      const targetId = String(body.user_id || "");
+      const householdId = String(body.household_id || "");
+      let roles: string[];
+      try { roles = normalizeRoles(body.roles, body.role); }
+      catch (e) { return send({ error: e instanceof Error ? e.message : "Invalid roles." }, 400); }
+
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!targetId || !uuidPattern.test(targetId) || !householdId || !uuidPattern.test(householdId)) {
+        return send({ error: "اختر مستخدمًا ومنزلًا صحيحين." }, 400);
+      }
+      if (targetId === actorId || roles.includes("ADMIN")) {
+        return send({ error: "لا يمكن استخدام هذه العملية لمنح ADMIN أو ربط حساب الأدمن الرئيسي." }, 403);
+      }
+
+      stage = "add_membership_validate_target";
+      const [{ data: targetAuth, error: authTargetError }, { data: targetAccess, error: accessTargetError }, { data: house, error: houseError }] = await Promise.all([
+        admin.auth.admin.getUserById(targetId),
+        admin.from("user_access").select("user_id,status,valid_from,valid_until").eq("user_id", targetId).maybeSingle(),
+        admin.from("households").select("id,name").eq("id", householdId).maybeSingle(),
+      ]);
+      if (authTargetError || !targetAuth?.user) return send({ error: authTargetError?.message || "الحساب غير موجود." }, 404);
+      if ((targetAuth.user.email || "").toLowerCase() === PRINCIPAL_ADMIN_EMAIL) {
+        return send({ error: "حساب الأدمن الرئيسي لا يُدار من شاشة العضويات." }, 403);
+      }
+      if (accessTargetError || !targetAccess || targetAccess.status !== "ACTIVE") {
+        return send({ error: accessTargetError?.message || "الحساب غير نشط أو لا يملك سجل وصول." }, 400);
+      }
+      if (houseError || !house) return send({ error: houseError?.message || "المنزل غير موجود." }, 404);
+
+      const accountNow = Date.now();
+      if ((targetAccess.valid_from && Date.parse(targetAccess.valid_from) > accountNow) ||
+          (targetAccess.valid_until && Date.parse(targetAccess.valid_until) <= accountNow)) {
+        return send({ error: "صلاحية الحساب غير سارية حاليًا." }, 400);
+      }
+
+      stage = "add_membership_check_existing";
+      const { data: existing, error: existingError } = await admin.from("household_members")
+        .select("user_id").eq("user_id", targetId).eq("household_id", householdId).maybeSingle();
+      if (existingError) return send({ error: existingError.message }, 500);
+      if (existing) return send({ error: "هذا المستخدم مرتبط بهذا المنزل بالفعل. عدّل صلاحية العضوية الموجودة بدل إضافة ربط مكرر." }, 409);
+
+      const from = parseDate(body.valid_from, "membership start date") || new Date().toISOString();
+      const until = parseDate(body.valid_until, "membership expiry");
+      validRange(from, until, "Membership");
+      const legacyRole = legacyRoleFor(roles);
+      const isActive = !roles.includes("PENDING");
+
+      stage = "add_membership_insert";
+      const { error: membershipInsertError } = await admin.from("household_members").insert({
+        household_id: householdId,
+        user_id: targetId,
+        role: legacyRole,
+        is_active: isActive,
+        valid_from: from,
+        valid_until: until,
+      });
+      if (membershipInsertError) return send({ error: membershipInsertError.message, table: "household_members" }, 400);
+
+      stage = "add_membership_assign_roles";
+      const roleRows = roles.filter((role) => role !== "PENDING")
+        .map((role) => ({ household_id: householdId, user_id: targetId, role }));
+      if (roleRows.length) {
+        const { error: roleError } = await admin.from("household_member_roles")
+          .upsert(roleRows, { onConflict: "household_id,user_id,role", ignoreDuplicates: true });
+        if (roleError) {
+          await admin.from("household_member_roles").delete().eq("household_id", householdId).eq("user_id", targetId);
+          await admin.from("household_members").delete().eq("household_id", householdId).eq("user_id", targetId);
+          return send({ error: roleError.message, table: "household_member_roles" }, 400);
+        }
+      }
+
+      stage = "add_membership_audit";
+      const logError = await audit(householdId, targetId, "MEMBERSHIP_ADDED", {
+        household_name: house.name,
+        roles,
+        legacy_role: legacyRole,
+        is_active: isActive,
+        valid_from: from,
+        valid_until: until,
+      });
+      if (logError) {
+        return send({ user_id: targetId, household_id: householdId, roles, warning: "تم ربط المستخدم لكن تعذر تسجيل حدث التدقيق.", audit_error: logError.message }, 201);
+      }
+      return send({ user_id: targetId, household_id: householdId, household_name: house.name, roles, role: legacyRole, is_active: isActive }, 201);
     }
 
     if (action === "create") {
@@ -292,11 +505,14 @@ Deno.serve(async (req) => {
         .select("role").eq("household_id", householdId).eq("user_id", targetId);
       if (currentRolesErr) return send({ error: currentRolesErr.message, table: "household_member_roles" }, 500);
       const currentRoles = (currentRolesRows || []).map((r: any) => r.role as string);
-      if (currentRoles.includes("ADMIN") && !roles.includes("ADMIN")) {
-        const { count, error: adminCountErr } = await admin.from("household_member_roles")
-          .select("user_id", { count: "exact", head: true }).eq("household_id", householdId).eq("role", "ADMIN");
-        if (adminCountErr) return send({ error: adminCountErr.message, table: "household_member_roles" }, 500);
-        if ((count || 0) <= 1) return send({ error: "يجب أن يبقى في البيت مسؤول ADMIN واحد على الأقل." }, 400);
+      const currentHasManager = currentRoles.some((r) => ["ADMIN", "HOUSEHOLD_ADMIN"].includes(r));
+      const desiredHasManager = roles.some((r) => ["ADMIN", "HOUSEHOLD_ADMIN"].includes(r));
+      if (currentHasManager && !desiredHasManager) {
+        const { count, error: managerCountErr } = await admin.from("household_member_roles")
+          .select("user_id", { count: "exact", head: true })
+          .eq("household_id", householdId).in("role", ["ADMIN", "HOUSEHOLD_ADMIN"]);
+        if (managerCountErr) return send({ error: managerCountErr.message, table: "household_member_roles" }, 500);
+        if ((count || 0) <= 1) return send({ error: "يجب أن يبقى مدير واحد على الأقل لهذا المنزل." }, 400);
       }
 
       // Add selected roles first, then update the legacy membership row, then remove unselected roles.

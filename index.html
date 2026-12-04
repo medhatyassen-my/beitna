@@ -621,10 +621,31 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:600px){.beitna-identity-bar{min-height:64px;padding:9px 12px;gap:10px;margin:6px 0 10px}.beitna-identity-mark{width:38px;height:38px;font-size:30px}.beitna-identity-name{font-size:22px}.beitna-identity-divider{height:36px}.beitna-identity-bar p{font-size:12px}}
 </style>
 
+<style>
+.household-header-chip{
+ display:inline-flex!important;align-items:center;gap:7px;flex:0 1 auto;
+ max-width:220px;min-width:0;white-space:nowrap;overflow:hidden;
+ background:#f4f8fb!important;color:#17385f!important;
+ border:1px solid #dce7ef!important;box-shadow:none!important;
+ padding:9px 12px!important;border-radius:13px!important;
+}
+.household-header-chip #activeHouseholdName{
+ display:inline-block;min-width:0;max-width:145px;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:750;
+}
+.household-header-chip:disabled{opacity:1!important;cursor:default!important;filter:none!important}
+.household-header-chip:not(:disabled):hover{background:#edf5fa!important;border-color:#c7dce9!important}
+@media(max-width:800px){
+ .household-header-chip{max-width:155px;padding:8px 9px!important;gap:5px}
+ .household-header-chip #activeHouseholdName{max-width:88px;font-size:11px}
+}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
-<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p id="joinMsg" class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div> <div id="app" class="app hidden">
+<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p id="joinMsg" class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div>
+<div id="householdPicker" class="auth hidden"><div class="panel" style="max-width:620px;margin:auto"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">اختر المنزل الذي تريد العمل عليه</p></div></div><p class="muted" style="margin:18px 0 12px">حسابك مرتبط بأكثر من منزل. كل منزل له مخزونه ومشترياته ووجباته وصلاحياته المستقلة.</p><div id="householdPickerList" class="list"></div><div style="margin-top:16px"><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div></div>
+<div id="app" class="app hidden">
 <aside class="sidebar">
   <div class="side-brand"><div class="side-logo">⌂</div><div class="side-name">بيتنا<small>Beitna</small></div></div>
   <div class="side-house">مساحة البيت المشتركة</div>
@@ -646,6 +667,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <span class="beitna-identity-divider"></span>
   <p>كل ما تحتاج متابعته في مكان واحد</p>
   <div class="identity-account-actions" aria-label="الحساب وتسجيل الخروج">
+    <button class="secondary small household-header-chip" id="householdSwitchBtn" type="button" aria-label="المنزل الحالي" title="المنزل الحالي" onclick="switchHousehold()">🏠 <span id="activeHouseholdName">المنزل</span><span id="householdSwitchArrow" aria-hidden="true">⌄</span></button>
     <button class="user-chip header-user identity-user" onclick="openProfile()">
       <span class="avatar" id="userAvatar">م</span>
       <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
@@ -767,7 +789,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
     </div>
   </details>
   <div class="drawer-section" id="householdAdminSettings"><b>إدارة البيت والأسرة</b>
-    <button class="drawer-row" onclick="showInvite()">دعوة شريك البيت　›</button>
+    <button class="drawer-row" id="invitePartnerButton" onclick="showInvite()">دعوة شريك البيت　›</button>
     <button class="drawer-row" onclick="openFamilySettings()">أفراد العائلة　›</button>
     <button class="drawer-row" onclick="go('activity')">سجل نشاط الأسرة　›</button>
     <button class="drawer-row" id="userManagementButton" onclick="toggleSettings(false);go('adminUsers')">إدارة المستخدمين والأدوار　›</button>
@@ -863,12 +885,12 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id);let sb, user, household, currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
+const $=id=>document.getElementById(id);let sb, user, household, availableHouseholds=[], currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
 const cfg={};document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function msg(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
-function show(id){['config','auth','join','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function show(id){['config','auth','join','householdPicker','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 
 const DASH_CATS=[['المواد الغذائية','🥫'],['الفواكه والخضروات','🥦'],['الألبان والبيض','🥛'],['المخبوزات','🥖'],['أدوات المطبخ','🍲'],['الثلاجة والفريزر','🥩'],['العناية الشخصية','🧴'],['الورقيات','🧻'],['المنظفات','🧽'],['المشروبات','☕'],['مستلزمات المنزل','🧺'],['أخرى','📦']];
 function showToast(t){msg(t)}
@@ -1049,6 +1071,16 @@ function renderDashboardExtras(){
  let av=$('userAvatarTop');if(av)av.innerHTML=$('userAvatar')?.innerHTML||'م';
 }
 function hasRole(role){return currentRoles.includes(role)}
+function canManageHousehold(){return hasRole('ADMIN')||hasRole('HOUSEHOLD_ADMIN')}
+function toggleExclusiveHouseholdRole(input,groupName){
+ if(!input?.checked)return;
+ const group=document.querySelectorAll('input[name="'+groupName+'"]');
+ if(input.value==='HOUSEHOLD_ADMIN'){
+  group.forEach(el=>{if(el!==input)el.checked=false;});
+ }else{
+  group.forEach(el=>{if(el.value==='HOUSEHOLD_ADMIN')el.checked=false;});
+ }
+}
 async function init(){
  try{
   const response=await fetch('/api/config',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
@@ -1079,7 +1111,7 @@ async function afterAuth(){
  const {data:accountAccess,error:accountError}=await sb.from('user_access')
   .select('status,valid_from,valid_until').eq('user_id',user.id).maybeSingle();
  if(accountError){
-  show('join');
+  household=null;availableHouseholds=[];show('join');
   $('joinMsg').textContent='تعذر التحقق من صلاحية الحساب. تواصل مع الأدمن الرئيسي.';
   return;
  }
@@ -1087,48 +1119,130 @@ async function afterAuth(){
  if(!accountAccess||accountAccess.status!=='ACTIVE'||
   (accountAccess.valid_from&&Date.parse(accountAccess.valid_from)>now)||
   (accountAccess.valid_until&&Date.parse(accountAccess.valid_until)<=now)){
-  household=null;show('join');
+  household=null;availableHouseholds=[];show('join');
   $('joinMsg').textContent='حسابك غير نشط أو انتهت صلاحيته. تواصل مع الأدمن الرئيسي.';
   return;
  }
- // اقرأ صف عضويتك فقط؛ العضوية المعلقة لا ترى بيانات البيت حتى موافقة الأدمن.
- const {data,error}=await sb.from('household_members')
-  .select('household_id,role,is_active,households(id,name)')
-  .eq('user_id',user.id)
-  .maybeSingle();
- if(error){show('join');const joinMsg=$('joinMsg');if(joinMsg)joinMsg.textContent='تعذر قراءة بيانات العضوية: '+error.message;return}
- if(!data){household=null;show('join');$('joinMsg').textContent='حسابك غير مرتبط ببيت بعد. تواصل مع الأدمن الرئيسي لإضافته.';return}
- if(data.is_active===false||data.role==='PENDING'){
-  household=null;show('join');
-  const joinMsg=$('joinMsg');
-  if(joinMsg)joinMsg.textContent=data.role==='PENDING'
-   ?'حسابك في انتظار موافقة الأدمن الرئيسي وتعيين صلاحية.'
-   :'عضويتك في البيت موقوفة حاليًا. تواصل مع الأدمن الرئيسي لمراجعة الوصول.';
+
+ // Read all memberships belonging to the signed-in account. The RLS policy
+ // allows users to see their own membership rows while keeping other homes private.
+ const {data:membershipRows,error:membershipError}=await sb.from('household_members')
+  .select('household_id,role,is_active,valid_from,valid_until,households(id,name,invite_code)')
+  .eq('user_id',user.id);
+ if(membershipError){
+  household=null;availableHouseholds=[];show('join');
+  $('joinMsg').textContent='تعذر قراءة عضويات الحساب. حاول مرة أخرى أو تواصل مع الأدمن الرئيسي.';
   return;
  }
- if(!data.households){
-  household=null;show('join');
-  const joinMsg=$('joinMsg');
-  if(joinMsg)joinMsg.textContent='لا توجد عضوية معتمدة لهذا الحساب. تواصل مع الأدمن الرئيسي.';
+ const memberships=membershipRows||[];
+ if(!memberships.length){
+  household=null;availableHouseholds=[];show('join');
+  $('joinMsg').textContent='حسابك غير مرتبط بمنزل بعد. تواصل مع الأدمن الرئيسي لإضافته.';
   return;
  }
- household=data.households; currentRole=data.role||'PENDING';
- const {data:roleRows,error:roleErr}=await sb.from('household_member_roles').select('role').eq('household_id',household.id).eq('user_id',user.id);
- if(roleErr){household=null;show('join');$('joinMsg').textContent='تعذر التحقق من أدوار العضوية. تواصل مع الأدمن الرئيسي.';return}
- currentRoles=(roleRows||[]).map(x=>x.role).filter(r=>['ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
- if(!currentRoles.length){household=null;show('join');$('joinMsg').textContent='عضويتك في انتظار تعيين صلاحية من الأدمن الرئيسي.';return;}
+
+ const {data:roleRows,error:roleError}=await sb.from('household_member_roles')
+  .select('household_id,role').eq('user_id',user.id);
+ if(roleError){
+  household=null;availableHouseholds=[];show('join');
+  $('joinMsg').textContent='تعذر التحقق من أدوار المنازل. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
+ const rolesByHousehold=new Map();
+ for(const row of roleRows||[]){
+  rolesByHousehold.set(row.household_id,[...(rolesByHousehold.get(row.household_id)||[]),row.role]);
+ }
+ availableHouseholds=memberships.filter(m=>{
+  if(m.is_active!==true||!m.households)return false;
+  if(m.valid_from&&Date.parse(m.valid_from)>now)return false;
+  if(m.valid_until&&Date.parse(m.valid_until)<=now)return false;
+  const roles=rolesByHousehold.get(m.household_id)||[];
+  return roles.some(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
+ }).map(m=>({
+  id:m.household_id,
+  name:m.households.name,
+  invite_code:m.households.invite_code,
+  role:m.role,
+  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r))
+ }));
+
+ if(!availableHouseholds.length){
+  household=null;show('join');
+  $('joinMsg').textContent=memberships.some(m=>m.role==='PENDING'||m.is_active===false)
+   ?'حسابك في انتظار موافقة الأدمن الرئيسي أو تفعيل عضويتك.'
+   :'لا توجد عضوية بصلاحية معتمدة لهذا الحساب. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
+ if(availableHouseholds.length===1){
+  await activateHousehold(availableHouseholds[0].id);
+  return;
+ }
+ household=null;
+ renderHouseholdPicker();
+ show('householdPicker');
+}
+
+function renderHouseholdPicker(){
+ const target=$('householdPickerList');
+ if(!target)return;
+ target.innerHTML=availableHouseholds.map(h=>{
+  const roleLabel=h.roles.includes('ADMIN')?'ADMIN':h.roles.join(' · ');
+  return `<button type="button" class="item" style="width:100%;text-align:right;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:16px" onclick="selectHousehold('${esc(h.id)}')">
+   <span style="display:flex;align-items:center;gap:12px"><span class="item-icon">⌂</span><span><strong>${esc(h.name)}</strong><small>${esc(roleLabel)}</small></span></span>
+   <span class="tag">دخول إلى المنزل ←</span>
+  </button>`;
+ }).join('');
+}
+
+async function selectHousehold(householdId){
+ await activateHousehold(householdId);
+}
+
+async function switchHousehold(){
+ if(availableHouseholds.length<2)return msg('لا توجد منازل أخرى مرتبطة بهذا الحساب');
+ if(channel){await sb.removeChannel(channel);channel=null;}
+ household=null;
+ renderHouseholdPicker();
+ show('householdPicker');
+}
+
+async function activateHousehold(householdId){
+ const selected=availableHouseholds.find(h=>h.id===householdId);
+ if(!selected)return msg('هذا المنزل غير متاح لهذا الحساب');
+ if(channel){await sb.removeChannel(channel);channel=null;}
+ household={id:selected.id,name:selected.name,invite_code:selected.invite_code};
+ currentRole=selected.role||'PENDING';
+ currentRoles=[...selected.roles];
+ const switchButton=$('householdSwitchBtn');
+ if(switchButton){
+  switchButton.style.display='';
+  switchButton.disabled=availableHouseholds.length<2;
+  switchButton.title=availableHouseholds.length>1?'المنزل الحالي · اضغط للتبديل بين المنازل':'المنزل الحالي';
+  switchButton.setAttribute('aria-label','المنزل الحالي: '+selected.name);
+  const label=$('activeHouseholdName');
+  if(label)label.textContent=selected.name;
+  const arrow=$('householdSwitchArrow');
+  if(arrow)arrow.style.display=availableHouseholds.length>1?'':'none';
+ }
  show('app');
-  const isPrimaryAdmin=hasRole('ADMIN') && (user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
-  const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
-  const householdAdminSettings=$('householdAdminSettings');if(householdAdminSettings)householdAdminSettings.style.display=hasRole('ADMIN')?'':'none';
-  document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{const adminOnly=['expenses','reports','activity'];if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}b.style.display=((!hasRole('ADMIN')&&!hasRole('KITCHEN')&&b.dataset.tab==='recipes')||(!hasRole('ADMIN')&&adminOnly.includes(b.dataset.tab))||(!hasRole('ADMIN')&&!hasRole('SHOPPING_SHORTAGES')&&['inventory','shopping'].includes(b.dataset.tab)))?'none':'';});
- const houseLabel=$('houseLabel'); if(houseLabel) houseLabel.textContent=household.name+' · 4 أفراد';
+ const isPrimaryAdmin=hasRole('ADMIN')&&(user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
+ const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
+ const householdAdminSettings=$('householdAdminSettings');
+ if(householdAdminSettings)householdAdminSettings.style.display=canManageHousehold()?'':'none';
+ const inviteButton=$('invitePartnerButton');if(inviteButton)inviteButton.style.display=isPrimaryAdmin?'':'none';
+ document.querySelectorAll('.side-nav button[data-tab]').forEach(b=>{
+  const adminOnly=['expenses','reports','activity'];
+  if(b.dataset.tab==='adminUsers'){b.style.display=isPrimaryAdmin?'':'none';return;}
+  b.style.display=((!canManageHousehold()&&!hasRole('KITCHEN')&&b.dataset.tab==='recipes')||
+   (!canManageHousehold()&&adminOnly.includes(b.dataset.tab))||
+   (!canManageHousehold()&&!hasRole('SHOPPING_SHORTAGES')&&['inventory','shopping'].includes(b.dataset.tab)))?'none':'';
+ });
  await refreshIdentity();
  await loadAll();
  subscribe();
 }
 async function openFamilySettings(){
-  if(!hasRole('ADMIN'))return msg('عرض أفراد العائلة متاح للأدمن فقط');
+  if(!canManageHousehold())return msg('عرض أفراد العائلة متاح لمدير المنزل أو الأدمن الرئيسي');
   if(!household?.id) return msg('لم يتم تحديد البيت المرتبط بالحساب');
   const {data,error}=await sb.from('household_members').select('user_id,role').eq('household_id',household.id);
   if(error) return modal(`<h3>أفراد العائلة</h3><p>تعذر تحميل قائمة أفراد البيت: ${esc(error.message)}</p><button onclick="closeModal()">إغلاق</button>`);
@@ -1152,48 +1266,316 @@ async function openUserManagement(){
  try{adminManagementData=await adminManageRequest({action:'list_admin_data'});renderUserManagement();}
  catch(e){if(target)target.innerHTML=`<div class="empty">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:12px"><button class="secondary small" onclick="openUserManagement()">إعادة المحاولة</button></div></div>`;}
 }
+function renderHouseholdManagement(houses){
+ const cards=houses.map(h=>{
+  const st=h.stats||{};
+  const isEmpty=Boolean(h.is_empty);
+  const totalSetup=(st.inventory_items||0)+(st.shopping_categories||0)+(st.shopping_stores||0)+(st.shopping_lists||0)+(st.recipes||0);
+  return `<section class="panel" style="padding:15px;margin:0;box-shadow:none;border:1px solid var(--line)">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <b>⌂ ${esc(h.name)}</b><span class="tag">${isEmpty?'فارغ / جاهز للنسخ':'به تجهيزات'}</span>
+   </div>
+   <div class="grid2" style="gap:8px;margin-top:12px">
+    <div class="item"><span>الأعضاء</span><b>${st.members||0}</b></div>
+    <div class="item"><span>أصناف المخزون</span><b>${st.inventory_items||0}</b></div>
+    <div class="item"><span>الوصفات</span><b>${st.recipes||0}</b></div>
+    <div class="item"><span>المتاجر</span><b>${st.shopping_stores||0}</b></div>
+   </div>
+   <div class="row" style="margin-top:12px">
+    ${isEmpty
+      ?`<button class="small" onclick="openHouseholdSetup('','${esc(h.id)}')">إعادة تسمية أو نسخ التجهيزات إليه</button>`
+      :`<button class="secondary small" onclick="openHouseholdSetup('${esc(h.id)}','')">نسخ تجهيزاته إلى منزل جديد</button>`}
+   </div>
+  </section>`;
+ }).join('');
+ return `<section class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)">
+  <div class="head"><div><h3 style="margin:0">إدارة المنازل</h3><p class="muted">إنشاء منزل فارغ أو نسخ تجهيزات منزل إلى منزل آخر دون نقل البيانات التشغيلية</p></div><button onclick="openHouseholdSetup()">＋ إنشاء منزل</button></div>
+  <div class="grid2">${cards||'<div class="empty">لا توجد منازل مسجلة.</div>'}</div>
+ </section>`;
+}
+function openHouseholdSetup(sourceId='',targetId=''){
+ if(!hasRole('ADMIN')||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com')return msg('إدارة المنازل متاحة للأدمن الرئيسي فقط');
+ const houses=adminManagementData.households||[];
+ const target=houses.find(h=>h.id===targetId);
+ const source=houses.find(h=>h.id===sourceId);
+ const sources=houses.filter(h=>!h.is_empty&&h.id!==targetId);
+ const defaultSourceId=sourceId||(targetId?sources[0]?.id||'':'');
+ const targets=houses.filter(h=>h.is_empty&&h.id!==sourceId);
+ const sourceOptions='<option value="">منزل فارغ - دون نسخ تجهيزات</option>'+sources.map(h=>`<option value="${esc(h.id)}" ${h.id===defaultSourceId?'selected':''}>${esc(h.name)} · ${h.stats?.inventory_items||0} صنف</option>`).join('');
+ const targetOptions='<option value="">إنشاء منزل جديد</option>'+targets.map(h=>`<option value="${esc(h.id)}" ${h.id===targetId?'selected':''}>${esc(h.name)} · منزل فارغ</option>`).join('');
+ const suggestedName=target?.name||(source?source.name+' - نسخة':'');
+ modal(`<h3>إنشاء أو تجهيز منزل</h3>
+  <p class="muted">اختر المنزل المصدر لنسخ الإعدادات فقط. الكميات والمشتريات والوجبات والسجلات القديمة لا تنتقل.</p>
+  <div class="form" style="margin-top:16px">
+   <div class="field"><label>المنزل المصدر</label><select id="hm_source">${sourceOptions}</select></div>
+   <div class="field"><label>المنزل الوجهة</label><select id="hm_target" onchange="updateHouseholdTargetName()">${targetOptions}</select></div>
+   <div class="field"><label>اسم المنزل الجديد أو الوجهة</label><input id="hm_name" maxlength="80" value="${esc(suggestedName)}" placeholder="اكتب اسم المنزل"></div>
+   <div class="note">سيُربط حساب الأدمن الرئيسي بالمنزل بصلاحية ADMIN. إذا اخترت منزلًا فارغًا موجودًا، ستتم إعادة تسميته واستخدامه بدل إنشاء منزل إضافي.</div>
+   <div class="row"><button onclick="submitHouseholdSetup()">حفظ وإنشاء التجهيزات</button><button class="secondary" onclick="closeModal()">إلغاء</button></div>
+  </div>`);
+}
+function updateHouseholdTargetName(){
+ const id=$('hm_target')?.value||'';
+ if(!id)return;
+ const h=(adminManagementData.households||[]).find(x=>x.id===id);
+ if(h&&$('hm_name'))$('hm_name').value=h.name;
+}
+async function submitHouseholdSetup(){
+ const name=$('hm_name')?.value.trim()||'';
+ const sourceId=$('hm_source')?.value||null;
+ const targetId=$('hm_target')?.value||null;
+ if(!name)return msg('اكتب اسم المنزل أولاً');
+ if(sourceId&&targetId&&sourceId===targetId)return msg('لا يمكن نسخ المنزل إلى نفسه');
+ try{
+  const result=await adminManageRequest({
+   action:'manage_household',
+   household_name:name,
+   source_household_id:sourceId,
+   target_household_id:targetId
+  });
+  closeModal();
+  const copied=result.copied||{};
+  msg(sourceId
+   ?`تم تجهيز المنزل بنجاح: ${copied.inventory_items||0} صنف · ${copied.recipes||0} وصفة`
+   :'تم إنشاء المنزل وربط حساب الأدمن به');
+  await openUserManagement();
+  await afterAuth();
+ }catch(e){
+  msg('تعذر إنشاء أو نسخ المنزل: '+e.message);
+ }
+}
+function renderAddMembershipForm(m,users,houses){
+ const linkedIds=new Set(users.filter(x=>x.user_id===m.user_id).map(x=>x.household_id));
+ const available=houses.filter(h=>!linkedIds.has(h.id));
+ if(!available.length)return '<p class="subtle" style="margin-top:10px">هذا المستخدم مرتبط بكل المنازل الحالية.</p>';
+ const key=m.user_id;
+ const options=available.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
+ return `<details class="manage-section" style="margin-top:12px">
+  <summary style="cursor:pointer;font-weight:700">＋ ربط المستخدم بمنزل آخر بصلاحية مستقلة</summary>
+  <div class="form" style="margin-top:12px">
+   <div class="field"><label>المنزل الجديد لهذا المستخدم</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
+   <div class="field"><label>صلاحياته في هذا المنزل فقط</label><div style="display:flex;gap:8px;flex-wrap:wrap">
+    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span></label>`).join('')}
+   </div></div>
+   <p class="subtle">هذه الصلاحيات مستقلة عن صلاحيات المستخدم في أي منزل آخر. لا يتم نقل أو تغيير صلاحيات العضويات السابقة.</p>
+   <button type="button" onclick="addManagedMembership('${key}')">ربط المستخدم بالمنزل المحدد</button>
+  </div>
+ </details>`;
+}
+async function addManagedMembership(userId){
+ const householdId=$('am_add_house_'+userId)?.value||'';
+ const roles=Array.from(document.querySelectorAll('input[name="am_add_roles_'+userId+'"]:checked')).map(x=>x.value);
+ if(!householdId)return msg('اختر المنزل الذي تريد ربط المستخدم به');
+ if(!roles.length)return msg('اختر صلاحية لهذا المنزل');
+ if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');
+ if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');
+ try{
+  const result=await adminManageRequest({action:'add_membership',user_id:userId,household_id:householdId,roles});
+  msg('تم ربط المستخدم بالمنزل وتعيين صلاحياته بشكل مستقل');
+  await openUserManagement();
+ }catch(e){msg('تعذر ربط المستخدم بالمنزل: '+e.message)}
+}
+function renderAccountControls(m){
+ return `<div class="row" style="margin-top:10px;align-items:end;flex-wrap:wrap">
+  <div class="field"><label>حالة الحساب (تؤثر على كل المنازل)</label><select id="am_account_status_${m.user_id}"><option value="ACTIVE" ${m.account_status==='ACTIVE'?'selected':''}>نشط</option><option value="SUSPENDED" ${m.account_status==='SUSPENDED'?'selected':''}>موقوف</option></select></div>
+  <div class="field"><label>بداية صلاحية الحساب</label><input id="am_account_from_${m.user_id}" type="date" value="${adminDate(m.account_valid_from)}"></div>
+  <div class="field"><label>نهاية صلاحية الحساب</label><input id="am_account_until_${m.user_id}" type="date" value="${adminDate(m.account_valid_until)}"></div>
+  <button class="secondary small" onclick="saveManagedAccount('${m.user_id}')">حفظ الحساب</button>
+ </div>`;
+}
+const managedHomeSelection = {};
+
+function uniqueManagedAccounts(users){
+ const map=new Map();
+ for(const row of (users||[])){
+  if(!map.has(row.user_id))map.set(row.user_id,{...row,memberships:[]});
+  map.get(row.user_id).memberships.push(row);
+ }
+ return [...map.values()];
+}
+function managedRoleLabel(roles){
+ const r=roles||[];
+ if(r.includes('ADMIN'))return 'ADMIN · الأدمن الرئيسي';
+ if(r.includes('HOUSEHOLD_ADMIN'))return 'HOUSEHOLD_ADMIN · مدير المنزل';
+ if(r.includes('SHOPPING_SHORTAGES'))return 'SHOPPING_SHORTAGES';
+ if(r.includes('KITCHEN'))return 'KITCHEN · المطبخ والوجبات';
+ return 'PENDING · بدون صلاحيات';
+}
+function selectManagedHome(userId,householdId){
+ managedHomeSelection[userId]=householdId;
+ renderUserManagement();
+}
+function renderSelectedMembership(account,membership){
+ if(!membership)return '<div class="empty">اختر منزلًا مرتبطًا لعرض صلاحياته، أو أضف منزلًا جديدًا.</div>';
+ const userId=account.user_id,householdId=membership.household_id,key=userId+'_'+householdId;
+ const roles=membership.roles||[membership.role||'PENDING'];
+ const roleOptions=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'];
+ const roleControls=roles.includes('ADMIN')
+  ? '<span class="tag">ADMIN · الأدمن الرئيسي</span>'
+  : roleOptions.map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
+     <input type="checkbox" name="am_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_roles_${key}')" ${roles.includes(r)?'checked':''} style="width:17px;height:17px;margin:0">
+     <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
+    </label>`).join('');
+ return `<div class="manage-section" style="margin-top:12px">
+  <div class="manage-section-head">
+   <div><strong>صلاحيات هذا المنزل</strong><small>${esc(membership.household_name||'المنزل المحدد')} · ${esc(managedRoleLabel(roles))}</small></div>
+   ${roles.includes('ADMIN')?'<span class="tag">الأدمن الرئيسي</span>':'<button type="button" class="danger small" onclick="removeManagedMembership(\''+userId+'\',\''+householdId+'\')">إزالة ربط هذا المنزل</button>'}
+  </div>
+  <div class="field"><label>الأدوار في هذا المنزل فقط</label><div style="display:flex;gap:8px;flex-wrap:wrap">${roleControls}</div></div>
+  <div class="grid2" style="margin-top:12px">
+   <div class="field"><label>حالة العضوية</label><select id="am_member_active_${key}"><option value="true" ${membership.is_active?'selected':''}>نشطة</option><option value="false" ${!membership.is_active?'selected':''}>موقوفة</option></select></div>
+   <div class="field"><label>بداية العضوية</label><input id="am_member_from_${key}" type="date" value="${adminDate(membership.valid_from)}"></div>
+   <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${key}" type="date" value="${adminDate(membership.valid_until)}"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button type="button" onclick="saveManagedMembership('${userId}','${householdId}')">حفظ صلاحيات هذا المنزل</button></div>
+ </div>`;
+}
+function renderAddMembershipForm(account,houses){
+ const linkedIds=new Set((account.memberships||[]).map(x=>x.household_id));
+ const available=(houses||[]).filter(h=>!linkedIds.has(h.id));
+ if(!available.length)return '<div class="subtle" style="margin-top:12px">هذا المستخدم مرتبط بكل المنازل المتاحة حاليًا.</div>';
+ const key=account.user_id;
+ const options=available.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
+ return `<details class="manage-section" style="margin-top:12px">
+  <summary style="cursor:pointer;font-weight:700">＋ ربط المستخدم بمنزل آخر</summary>
+  <div class="form" style="margin-top:12px">
+   <div class="field"><label>اختر المنزل</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
+   <div class="field"><label>حدد دور المستخدم في هذا المنزل</label><div style="display:flex;gap:8px;flex-wrap:wrap">
+    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
+     <input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0">
+     <span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span>
+    </label>`).join('')}
+   </div></div>
+   <p class="subtle">الربط والدور خاصان بهذا المنزل فقط، ولا يؤثران على صلاحياته في المنازل الأخرى.</p>
+   <button type="button" onclick="addManagedMembership('${key}')">ربط المستخدم بهذا المنزل</button>
+  </div>
+ </details>`;
+}
+function renderAccountControls(account){
+ return `<div class="row" style="margin-top:12px;align-items:end;flex-wrap:wrap">
+  <div class="field"><label>حالة الحساب العامة (تؤثر على كل المنازل)</label><select id="am_account_status_${account.user_id}"><option value="ACTIVE" ${account.account_status==='ACTIVE'?'selected':''}>نشط</option><option value="SUSPENDED" ${account.account_status==='SUSPENDED'?'selected':''}>موقوف</option></select></div>
+  <div class="field"><label>بداية صلاحية الحساب</label><input id="am_account_from_${account.user_id}" type="date" value="${adminDate(account.account_valid_from)}"></div>
+  <div class="field"><label>نهاية صلاحية الحساب</label><input id="am_account_until_${account.user_id}" type="date" value="${adminDate(account.account_valid_until)}"></div>
+  <button class="secondary small" onclick="saveManagedAccount('${account.user_id}')">حفظ حالة الحساب</button>
+ </div>`;
+}
+
+async function removeManagedMembership(userId,householdId){
+ const account=(adminManagementData.users||[]).find(x=>x.user_id===userId);
+ const household=(adminManagementData.households||[]).find(x=>x.id===householdId);
+ const homeName=household?.name||'المنزل المحدد';
+ if(!confirm('هل تريد إزالة ربط هذا المستخدم بمنزل "'+homeName+'"؟\n\nسيظل حساب المستخدم وباقي عضوياته في المنازل الأخرى كما هي.'))return;
+ try{
+  await adminManageRequest({action:'remove_membership',user_id:userId,household_id:householdId});
+  if(managedHomeSelection[userId]===householdId)delete managedHomeSelection[userId];
+  msg('تم إزالة ربط المستخدم بهذا المنزل فقط');
+  await openUserManagement();
+ }catch(e){
+  msg('تعذر إزالة ربط المنزل: '+e.message);
+ }
+}
+
 function renderUserManagement(){
  const target=$('adminUsersContent');if(!target)return;
- const houses=adminManagementData.households||[], users=adminManagementData.users||[];
+ const houses=adminManagementData.households||[];
+ const accounts=uniqueManagedAccounts(adminManagementData.users||[]);
+ const cards=accounts.map(account=>{
+  const memberships=account.memberships||[];
+  let selectedId=managedHomeSelection[account.user_id];
+  if(!memberships.some(m=>m.household_id===selectedId))selectedId=memberships[0]?.household_id||'';
+  if(selectedId)managedHomeSelection[account.user_id]=selectedId;
+  const selected=memberships.find(m=>m.household_id===selectedId);
+  const homeOptions=memberships.map(m=>`<option value="${esc(m.household_id)}" ${m.household_id===selectedId?'selected':''}>${esc(m.household_name||houses.find(h=>h.id===m.household_id)?.name||'منزل')} · ${esc(managedRoleLabel(m.roles||[m.role]))}</option>`).join('');
+  return `<section class="panel" style="padding:16px;margin:12px 0;box-shadow:none;border:1px solid var(--line)">
+   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+    <div><b>${esc(account.display_name||account.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(account.email||'')} · ${memberships.length} منزل مرتبط</small></div>
+    <span class="tag">${account.account_status==='ACTIVE'?'حساب نشط':'حساب موقوف'}</span>
+   </div>
+   <div class="field" style="margin-top:14px">
+    <label>منازل هذا المستخدم</label>
+    <select id="am_home_select_${account.user_id}" onchange="selectManagedHome('${account.user_id}',this.value)">
+     <option value="" disabled ${selectedId?'':'selected'}>اختر المنزل لعرض صلاحياته</option>${homeOptions}
+    </select>
+   </div>
+   ${renderSelectedMembership(account,selected)}
+   ${renderAddMembershipForm(account,houses)}
+   ${renderAccountControls(account)}
+  </section>`;
+ }).join('');
  const houseOptions=houses.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
- const cards=users.map(m=>`<section class="panel" style="padding:16px;margin:12px 0;box-shadow:none;border:1px solid var(--line)">
-  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>${esc(m.display_name||m.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(m.email)} · ${esc((houses.find(h=>h.id===m.household_id)||{}).name||'بيت')}</small></div><span class="tag">${m.account_status==='ACTIVE'?'حساب نشط':'حساب موقوف'}</span></div>
-  <div class="row" style="margin-top:14px;align-items:end;flex-wrap:wrap">
-   <div class="field" style="min-width:260px"><label>صلاحيات العضوية</label><div id="am_roles_${m.user_id}" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">${(m.roles||[]).includes('ADMIN')?'<span class="tag">ADMIN · الأدمن الرئيسي</span>':''}${['SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_roles_${m.user_id}" value="${r}" ${(m.roles||[m.role]).includes(r)?'checked':''} style="width:17px;height:17px;margin:0"><span>${r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span></label>`).join('')}</div></div>
-   <div class="field"><label>حالة العضوية</label><select id="am_member_active_${m.user_id}"><option value="true" ${m.is_active?'selected':''}>نشطة</option><option value="false" ${!m.is_active?'selected':''}>موقوفة</option></select></div>
-   <div class="field"><label>بداية العضوية</label><input id="am_member_from_${m.user_id}" type="date" value="${adminDate(m.valid_from)}"></div>
-   <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${m.user_id}" type="date" value="${adminDate(m.valid_until)}"></div>
-   <button class="small" onclick="saveManagedMembership('${m.user_id}','${m.household_id}')">حفظ العضوية</button>
-  </div>
-  <div class="row" style="margin-top:10px;align-items:end;flex-wrap:wrap">
-   <div class="field"><label>حالة الحساب</label><select id="am_account_status_${m.user_id}"><option value="ACTIVE" ${m.account_status==='ACTIVE'?'selected':''}>نشط</option><option value="SUSPENDED" ${m.account_status==='SUSPENDED'?'selected':''}>موقوف</option></select></div>
-   <div class="field"><label>بداية صلاحية الحساب</label><input id="am_account_from_${m.user_id}" type="date" value="${adminDate(m.account_valid_from)}"></div>
-   <div class="field"><label>نهاية صلاحية الحساب</label><input id="am_account_until_${m.user_id}" type="date" value="${adminDate(m.account_valid_until)}"></div>
-   <button class="secondary small" onclick="saveManagedAccount('${m.user_id}')">حفظ الحساب</button>
-  </div>
- </section>`).join('');
- target.innerHTML=`<details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)"><summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد</summary>
- <div class="form" style="margin-top:16px"><div class="grid2"><div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
- <div class="grid2"><div class="field"><label>البيت</label><select id="am_new_house" multiple size="3">${houseOptions}</select></div><div class="field"><label>الصلاحيات</label><div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)"><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="SHOPPING_SHORTAGES" checked style="width:17px;height:17px;margin:0"><span>SHOPPING_SHORTAGES</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="KITCHEN" style="width:17px;height:17px;margin:0"><span>KITCHEN – المطبخ والوجبات</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="PENDING" style="width:17px;height:17px;margin:0"><span>PENDING – بدون صلاحيات</span></label></div></div></div>
- <div class="grid2"><div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div><div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div></div>
- <div class="grid2"><div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div><div class="field"><label>نهاية العضوية (اختياري)</label><input id="am_new_member_until" type="date"></div></div>
- <button onclick="createManagedUser()" ${houses.length?'':'disabled'}>إنشاء الحساب وربطه بالبيت</button></div></details>
- <div class="head" style="margin-top:8px"><div><h3 style="margin:0">الحسابات والعضويات الحالية</h3><p class="muted">${users.length} عضوية مسجلة</p></div></div><div>${cards||'<p class="empty">لا توجد عضويات.</p>'}</div>`;
+ target.innerHTML=renderHouseholdManagement(houses)+`
+  <details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)">
+   <summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد وربطه بمنزل</summary>
+   <div class="form" style="margin-top:16px">
+    <div class="grid2">
+     <div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div>
+     <div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div>
+    </div>
+    <div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
+    <div class="grid2">
+     <div class="field"><label>المنزل</label><select id="am_new_house"><option value="" selected disabled>اختر المنزل</option>${houseOptions}</select></div>
+     <div class="field"><label>دور المستخدم في هذا المنزل</label>
+      <div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">
+       ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
+        <input type="checkbox" name="am_new_roles" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_new_roles')" style="width:17px;height:17px;margin:0">
+        <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
+       </label>`).join('')}
+      </div>
+     </div>
+    </div>
+    <div class="grid2">
+     <div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div>
+     <div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div>
+    </div>
+    <div class="grid2">
+     <div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div>
+     <div class="field"><label>نهاية العضوية (اختياري)</label><input id="am_new_member_until" type="date"></div>
+    </div>
+    <button type="button" onclick="createManagedUser()" ${houses.length?'':'disabled'}>إنشاء الحساب وربطه بالمنزل المحدد</button>
+   </div>
+  </details>
+  <div class="head" style="margin-top:8px"><div><h3 style="margin:0">الحسابات الحالية</h3><p class="muted">${accounts.length} حساب · ${(adminManagementData.users||[]).length} عضوية منزلية</p></div></div>
+  ${cards||'<p class="empty">لا توجد حسابات مرتبطة بمنازل.</p>'}`;
 }
+
 async function createManagedUser(){
- const email=$('am_new_email')?.value.trim(),password=$('am_new_password')?.value||'',selectedHouses=Array.from($('am_new_house')?.selectedOptions||[]).map(o=>o.value),roles=Array.from(document.querySelectorAll('input[name=\"am_new_roles\"]:checked')).map(o=>o.value);
- if(!email||!password||!selectedHouses.length||!roles.length)return msg('أكمل البريد وكلمة المرور واختر بيتًا وصلاحية واحدة على الأقل');
+ const email=$('am_new_email')?.value.trim(),password=$('am_new_password')?.value||'',
+  selectedHousehold=$('am_new_house')?.value||'',
+  roles=Array.from(document.querySelectorAll('input[name=\"am_new_roles\"]:checked')).map(o=>o.value);
+ if(!email||!password||!selectedHousehold||!roles.length)return msg('أكمل البريد وكلمة المرور واختر منزلًا وصلاحية');
  if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');
- try{await adminManageRequest({action:'create',email,password,display_name:$('am_new_name').value.trim(),account_valid_from:$('am_new_account_from').value||null,account_valid_until:$('am_new_account_until').value||null,memberships:selectedHouses.map(householdId=>({household_id:householdId,roles,valid_from:$('am_new_member_from').value||null,valid_until:$('am_new_member_until').value||null}))});msg('تم إنشاء الحساب وربطه بالبيوت المحددة');await openUserManagement();}
- catch(e){msg('تعذر إنشاء الحساب: '+e.message)}
+ if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');
+ try{
+  await adminManageRequest({
+   action:'create',email,password,display_name:$('am_new_name').value.trim(),
+   account_valid_from:$('am_new_account_from').value||null,
+   account_valid_until:$('am_new_account_until').value||null,
+   memberships:[{household_id:selectedHousehold,roles,valid_from:$('am_new_member_from').value||null,valid_until:$('am_new_member_until').value||null}]
+  });
+  msg('تم إنشاء الحساب وربطه بالمنزل المحدد. يمكنك إضافة منازل أخرى بصلاحيات مستقلة من بطاقة الحساب.');
+  await openUserManagement();
+ }catch(e){msg('تعذر إنشاء الحساب: '+e.message)}
 }
 async function saveManagedAccount(userId){
  try{await adminManageRequest({action:'update_account',user_id:userId,status:$('am_account_status_'+userId).value,valid_from:$('am_account_from_'+userId).value||null,valid_until:$('am_account_until_'+userId).value||null});msg('تم تحديث الحساب');await openUserManagement();}
  catch(e){msg('تعذر تحديث الحساب: '+e.message)}
 }
 async function saveManagedMembership(userId,householdId){
- try{const roles=Array.from(document.querySelectorAll('input[name=\"am_roles_'+userId+'\"]:checked')).map(o=>o.value);if(!roles.length)return msg('اختر صلاحية واحدة على الأقل');if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');await adminManageRequest({action:'update_membership',user_id:userId,household_id:householdId,roles,is_active:$('am_member_active_'+userId).value==='true',valid_from:$('am_member_from_'+userId).value||null,valid_until:$('am_member_until_'+userId).value||null});msg('تم تحديث العضوية');await openUserManagement();}
- catch(e){msg('تعذر تحديث العضوية: '+e.message)}
+ const key=userId+'_'+householdId;
+ try{
+  const roles=Array.from(document.querySelectorAll('input[name="am_roles_'+key+'"]:checked')).map(o=>o.value);
+  if(!roles.length)return msg('اختر صلاحية واحدة على الأقل');
+  if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');
+  if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');
+  await adminManageRequest({
+   action:'update_membership',user_id:userId,household_id:householdId,roles,
+   is_active:$('am_member_active_'+key).value==='true',
+   valid_from:$('am_member_from_'+key).value||null,
+   valid_until:$('am_member_until_'+key).value||null
+  });
+  msg('تم تحديث صلاحيات هذا المنزل فقط');
+  await openUserManagement();
+ }catch(e){msg('تعذر تحديث العضوية: '+e.message)}
 }
 function statusForQuantity(x){
  const quantity=Number(x?.quantity||0);
