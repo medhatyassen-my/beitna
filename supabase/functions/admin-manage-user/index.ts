@@ -244,25 +244,31 @@ Deno.serve(async (req) => {
       const { data: currentRoleRows, error: roleReadError } = await admin.from("household_member_roles")
         .select("role").eq("household_id", householdId).eq("user_id", targetId);
       if (roleReadError) return send({ error: roleReadError.message, table: "household_member_roles" }, 500);
-      const currentRoles = (currentRoleRows || []).map((r: any) => String(r.role));
+      const currentRoles = [...new Set([
+        ...(currentRoleRows || []).map((r: any) => String(r.role)),
+        ...(current.role && current.role !== "PENDING" ? [String(current.role)] : []),
+      ])];
       const isHomeManager = currentRoles.some((r) => ["ADMIN", "HOUSEHOLD_ADMIN"].includes(r));
       if (isHomeManager) {
-        const { count, error: countError } = await admin.from("household_member_roles")
+        // Count managers from the base membership rows as well as the
+        // role table, so a legacy role row cannot bypass the last-admin guard.
+        const { count, error: countError } = await admin.from("household_members")
           .select("user_id", { count: "exact", head: true })
           .eq("household_id", householdId).in("role", ["ADMIN", "HOUSEHOLD_ADMIN"]);
-        if (countError) return send({ error: countError.message, table: "household_member_roles" }, 500);
+        if (countError) return send({ error: countError.message, table: "household_members" }, 500);
         if ((count || 0) <= 1) return send({ error: "لا يمكن إزالة آخر مدير للمنزل. عيّن مديرًا آخر أولاً." }, 400);
       }
 
-      stage = "remove_membership_delete_roles";
-      const { error: deleteRolesError } = await admin.from("household_member_roles")
-        .delete().eq("household_id", householdId).eq("user_id", targetId);
-      if (deleteRolesError) return send({ error: deleteRolesError.message, table: "household_member_roles" }, 500);
-
+      // Delete the membership row once. Its foreign key to household_member_roles
+      // is ON DELETE CASCADE, so membership and all its role rows disappear as
+      // a single database statement rather than two partially independent calls.
       stage = "remove_membership_delete_base";
-      const { error: deleteMembershipError } = await admin.from("household_members")
-        .delete().eq("household_id", householdId).eq("user_id", targetId);
-      if (deleteMembershipError) return send({ error: deleteMembershipError.message, table: "household_members" }, 500);
+      const { data: deletedRows, error: deleteMembershipError } = await admin.from("household_members")
+        .delete().eq("household_id", householdId).eq("user_id", targetId).select("user_id");
+      if (deleteMembershipError) {
+        return send({ error: deleteMembershipError.message, table: "household_members", diagnostic_stage: stage }, 500);
+      }
+      if (!deletedRows?.length) return send({ error: "تعذر إزالة العضوية: لم يتم العثور على ربط نشط لهذا المنزل." }, 404);
 
       const logError = await audit(householdId, targetId, "MEMBERSHIP_REMOVED", {
         old_role: current.role, old_roles: currentRoles, household_id: householdId,
