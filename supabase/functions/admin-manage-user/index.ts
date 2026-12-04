@@ -446,11 +446,14 @@ Deno.serve(async (req) => {
         .select("role").eq("household_id", householdId).eq("user_id", targetId);
       if (currentRolesErr) return send({ error: currentRolesErr.message, table: "household_member_roles" }, 500);
       const currentRoles = (currentRolesRows || []).map((r: any) => r.role as string);
-      if (currentRoles.includes("ADMIN") && !roles.includes("ADMIN")) {
-        const { count, error: adminCountErr } = await admin.from("household_member_roles")
-          .select("user_id", { count: "exact", head: true }).eq("household_id", householdId).eq("role", "ADMIN");
-        if (adminCountErr) return send({ error: adminCountErr.message, table: "household_member_roles" }, 500);
-        if ((count || 0) <= 1) return send({ error: "يجب أن يبقى في البيت مسؤول ADMIN واحد على الأقل." }, 400);
+      const currentHasManager = currentRoles.some((r) => ["ADMIN", "HOUSEHOLD_ADMIN"].includes(r));
+      const desiredHasManager = roles.some((r) => ["ADMIN", "HOUSEHOLD_ADMIN"].includes(r));
+      if (currentHasManager && !desiredHasManager) {
+        const { count, error: managerCountErr } = await admin.from("household_member_roles")
+          .select("user_id", { count: "exact", head: true })
+          .eq("household_id", householdId).in("role", ["ADMIN", "HOUSEHOLD_ADMIN"]);
+        if (managerCountErr) return send({ error: managerCountErr.message, table: "household_member_roles" }, 500);
+        if ((count || 0) <= 1) return send({ error: "يجب أن يبقى مدير واحد على الأقل لهذا المنزل." }, 400);
       }
 
       // Add selected roles first, then update the legacy membership row, then remove unselected roles.
