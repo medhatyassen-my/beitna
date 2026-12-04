@@ -621,6 +621,25 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 @media(max-width:600px){.beitna-identity-bar{min-height:64px;padding:9px 12px;gap:10px;margin:6px 0 10px}.beitna-identity-mark{width:38px;height:38px;font-size:30px}.beitna-identity-name{font-size:22px}.beitna-identity-divider{height:36px}.beitna-identity-bar p{font-size:12px}}
 </style>
 
+<style>
+.household-header-chip{
+ display:inline-flex!important;align-items:center;gap:7px;flex:0 1 auto;
+ max-width:220px;min-width:0;white-space:nowrap;overflow:hidden;
+ background:#f4f8fb!important;color:#17385f!important;
+ border:1px solid #dce7ef!important;box-shadow:none!important;
+ padding:9px 12px!important;border-radius:13px!important;
+}
+.household-header-chip #activeHouseholdName{
+ display:inline-block;min-width:0;max-width:145px;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:750;
+}
+.household-header-chip:disabled{opacity:1!important;cursor:default!important;filter:none!important}
+.household-header-chip:not(:disabled):hover{background:#edf5fa!important;border-color:#c7dce9!important}
+@media(max-width:800px){
+ .household-header-chip{max-width:155px;padding:8px 9px!important;gap:5px}
+ .household-header-chip #activeHouseholdName{max-width:88px;font-size:11px}
+}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
@@ -648,7 +667,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <span class="beitna-identity-divider"></span>
   <p>كل ما تحتاج متابعته في مكان واحد</p>
   <div class="identity-account-actions" aria-label="الحساب وتسجيل الخروج">
-    <button class="secondary small" id="householdSwitchBtn" style="display:none" onclick="switchHousehold()">🏠 <span id="activeHouseholdName">المنزل</span> ⌄</button>
+    <button class="secondary small household-header-chip" id="householdSwitchBtn" type="button" aria-label="المنزل الحالي" title="المنزل الحالي" onclick="switchHousehold()">🏠 <span id="activeHouseholdName">المنزل</span><span id="householdSwitchArrow" aria-hidden="true">⌄</span></button>
     <button class="user-chip header-user identity-user" onclick="openProfile()">
       <span class="avatar" id="userAvatar">م</span>
       <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
@@ -1196,9 +1215,14 @@ async function activateHousehold(householdId){
  currentRoles=[...selected.roles];
  const switchButton=$('householdSwitchBtn');
  if(switchButton){
-  switchButton.style.display=availableHouseholds.length>1?'':'none';
+  switchButton.style.display='';
+  switchButton.disabled=availableHouseholds.length<2;
+  switchButton.title=availableHouseholds.length>1?'المنزل الحالي · اضغط للتبديل بين المنازل':'المنزل الحالي';
+  switchButton.setAttribute('aria-label','المنزل الحالي: '+selected.name);
   const label=$('activeHouseholdName');
   if(label)label.textContent=selected.name;
+  const arrow=$('householdSwitchArrow');
+  if(arrow)arrow.style.display=availableHouseholds.length>1?'':'none';
  }
  show('app');
  const isPrimaryAdmin=hasRole('ADMIN')&&(user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
