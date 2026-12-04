@@ -171,6 +171,7 @@ Deno.serve(async (req) => {
         let roles: string[];
         try { roles = normalizeRoles(m.roles, m.role); }
         catch (e) { return send({ error: e instanceof Error ? e.message : "Invalid roles." }, 400); }
+        if (roles.includes("ADMIN")) return send({ error: "صلاحية ADMIN محجوزة لحساب الأدمن الرئيسي فقط." }, 400);
         if (!hid || seen.has(hid)) return send({ error: "Invalid or duplicate household assignment." }, 400);
         seen.add(hid);
         const from = parseDate(m.valid_from, "membership start date");
@@ -178,7 +179,7 @@ Deno.serve(async (req) => {
         validRange(from, until, "Membership");
         const { data: house, error: houseErr } = await admin.from("households").select("id").eq("id", hid).maybeSingle();
         if (houseErr || !house) return send({ error: houseErr?.message || "One selected household does not exist.", table: "households" }, 400);
-        rows.push({ household_id: hid, roles, role: legacyRoleFor(roles), is_active: true, valid_from: from || new Date().toISOString(), valid_until: until });
+        rows.push({ household_id: hid, roles, role: legacyRoleFor(roles), is_active: !roles.includes("PENDING"), valid_from: from || new Date().toISOString(), valid_until: until });
       }
 
       stage = "create_auth_user";
@@ -261,6 +262,7 @@ Deno.serve(async (req) => {
       let roles: string[];
       try { roles = normalizeRoles(body.roles, body.role); }
       catch (e) { return send({ error: e instanceof Error ? e.message : "Invalid roles." }, 400); }
+      if (roles.includes("ADMIN")) return send({ error: "صلاحية ADMIN محجوزة لحساب الأدمن الرئيسي فقط." }, 400);
       if (!targetId || targetId === actorId || !householdId) {
         return send({ error: "Invalid membership update. The primary administrator account cannot be modified here." }, 400);
       }
@@ -281,7 +283,8 @@ Deno.serve(async (req) => {
       if (currentErr || !current) return send({ error: currentErr?.message || "Membership not found.", table: "household_members" }, 404);
       const finalFrom = body.valid_from === undefined ? current.valid_from : from;
       const finalUntil = body.valid_until === undefined ? current.valid_until : until;
-      const finalActive = body.is_active === undefined ? current.is_active : isActive;
+      const finalActive = roles.includes("PENDING") ? false :
+        (body.is_active === undefined ? current.is_active : isActive);
       validRange(finalFrom, finalUntil, "Membership");
 
       stage = "update_membership_read_current_roles";

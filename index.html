@@ -622,9 +622,9 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 </style>
 
 </head><body>
-<div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
+<div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
-<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div> <div id="app" class="app hidden">
+<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p id="joinMsg" class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div> <div id="app" class="app hidden">
 <aside class="sidebar">
   <div class="side-brand"><div class="side-logo">⌂</div><div class="side-name">بيتنا<small>Beitna</small></div></div>
   <div class="side-house">مساحة البيت المشتركة</div>
@@ -865,7 +865,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <script>
 const $=id=>document.getElementById(id);let sb, user, household, currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
-const cfg=JSON.parse(localStorage.getItem('beitna_cloud_cfg')||'{}');document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
+const cfg={};document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function msg(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function show(id){['config','auth','join','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -1049,23 +1049,74 @@ function renderDashboardExtras(){
  let av=$('userAvatarTop');if(av)av.innerHTML=$('userAvatar')?.innerHTML||'م';
 }
 function hasRole(role){return currentRoles.includes(role)}
-function init(){if(!cfg.url||!cfg.key){show('config');return}sb=supabase.createClient(cfg.url,cfg.key);sb.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await afterAuth()}else show('auth')});sb.auth.onAuthStateChange(async(_e,s)=>{if(s){user=s.user;await afterAuth()}else show('auth')})}
-function saveConfig(){localStorage.setItem('beitna_cloud_cfg',JSON.stringify({url:$('sbUrl').value.trim(),key:$('sbKey').value.trim()}));location.reload()}
+async function init(){
+ try{
+  const response=await fetch('/api/config',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+  let cloudConfig={};
+  try{cloudConfig=await response.json();}catch(_){}
+  if(!response.ok||!cloudConfig.url||!cloudConfig.key)throw new Error(cloudConfig.error||'تعذر تحميل إعدادات الاتصال من الخادم.');
+  cfg.url=String(cloudConfig.url).trim();
+  cfg.key=String(cloudConfig.key).trim();
+  sb=supabase.createClient(cfg.url,cfg.key);
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(data.session){user=data.session.user;await afterAuth();}else show('auth');
+  sb.auth.onAuthStateChange(async(_event,session)=>{
+   if(session){user=session.user;await afterAuth();}
+   else{user=null;household=null;currentRole='PENDING';currentRoles=['PENDING'];show('auth');}
+  });
+ }catch(error){
+  console.error('Beitna connection initialization failed:',error);
+  show('config');
+  const message=$('configMsg');
+  if(message)message.textContent='تعذر تحميل إعدادات الاتصال. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع الأدمن الرئيسي.';
+ }
+}
 async function signIn(){let {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('authMsg').textContent=error?error.message:'تم تسجيل الدخول'}
 async function signOut(){if(channel)await sb.removeChannel(channel);await sb.auth.signOut()}
 async function afterAuth(){
  if(!user){show('auth');return}
- // اقرأ عضوية المستخدم الحالي فقط؛ لا تختَر أول بيت عشوائيًا من جدول الأعضاء.
+ const {data:accountAccess,error:accountError}=await sb.from('user_access')
+  .select('status,valid_from,valid_until').eq('user_id',user.id).maybeSingle();
+ if(accountError){
+  show('join');
+  $('joinMsg').textContent='تعذر التحقق من صلاحية الحساب. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
+ const now=Date.now();
+ if(!accountAccess||accountAccess.status!=='ACTIVE'||
+  (accountAccess.valid_from&&Date.parse(accountAccess.valid_from)>now)||
+  (accountAccess.valid_until&&Date.parse(accountAccess.valid_until)<=now)){
+  household=null;show('join');
+  $('joinMsg').textContent='حسابك غير نشط أو انتهت صلاحيته. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
+ // اقرأ صف عضويتك فقط؛ العضوية المعلقة لا ترى بيانات البيت حتى موافقة الأدمن.
  const {data,error}=await sb.from('household_members')
-  .select('household_id,role,households(id,name,invite_code)')
+  .select('household_id,role,is_active,households(id,name)')
   .eq('user_id',user.id)
   .maybeSingle();
- if(error){show('join');const joinMsg=$('joinMsg');if(joinMsg)joinMsg.textContent='تعذر قراءة بيانات البيت: '+error.message;return}
- if(!data || !data.households){household=null;show('join');return}
+ if(error){show('join');const joinMsg=$('joinMsg');if(joinMsg)joinMsg.textContent='تعذر قراءة بيانات العضوية: '+error.message;return}
+ if(!data){household=null;show('join');$('joinMsg').textContent='حسابك غير مرتبط ببيت بعد. تواصل مع الأدمن الرئيسي لإضافته.';return}
+ if(data.is_active===false||data.role==='PENDING'){
+  household=null;show('join');
+  const joinMsg=$('joinMsg');
+  if(joinMsg)joinMsg.textContent=data.role==='PENDING'
+   ?'حسابك في انتظار موافقة الأدمن الرئيسي وتعيين صلاحية.'
+   :'عضويتك في البيت موقوفة حاليًا. تواصل مع الأدمن الرئيسي لمراجعة الوصول.';
+  return;
+ }
+ if(!data.households){
+  household=null;show('join');
+  const joinMsg=$('joinMsg');
+  if(joinMsg)joinMsg.textContent='لا توجد عضوية معتمدة لهذا الحساب. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
  household=data.households; currentRole=data.role||'PENDING';
  const {data:roleRows,error:roleErr}=await sb.from('household_member_roles').select('role').eq('household_id',household.id).eq('user_id',user.id);
- currentRoles=roleErr||!roleRows?.length?(currentRole==='PENDING'?[]:[currentRole]):roleRows.map(x=>x.role);
- if(!currentRoles.length||currentRoles.includes('PENDING')){show('join');$('joinMsg').textContent='تم ربط حسابك بالبيت، لكن لم يتم تعيين دور لك بعد. اطلب من ADMIN تعيين صلاحياتك.';return;}
+ if(roleErr){household=null;show('join');$('joinMsg').textContent='تعذر التحقق من أدوار العضوية. تواصل مع الأدمن الرئيسي.';return}
+ currentRoles=(roleRows||[]).map(x=>x.role).filter(r=>['ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
+ if(!currentRoles.length){household=null;show('join');$('joinMsg').textContent='عضويتك في انتظار تعيين صلاحية من الأدمن الرئيسي.';return;}
  show('app');
   const isPrimaryAdmin=hasRole('ADMIN') && (user?.email||'').toLowerCase()==='medhat.yassen@gmail.com';
   const um=$('userManagementButton');if(um)um.style.display=isPrimaryAdmin?'':'none';
@@ -1108,7 +1159,7 @@ function renderUserManagement(){
  const cards=users.map(m=>`<section class="panel" style="padding:16px;margin:12px 0;box-shadow:none;border:1px solid var(--line)">
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>${esc(m.display_name||m.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(m.email)} · ${esc((houses.find(h=>h.id===m.household_id)||{}).name||'بيت')}</small></div><span class="tag">${m.account_status==='ACTIVE'?'حساب نشط':'حساب موقوف'}</span></div>
   <div class="row" style="margin-top:14px;align-items:end;flex-wrap:wrap">
-   <div class="field" style="min-width:260px"><label>صلاحيات العضوية</label><div id="am_roles_${m.user_id}" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">${['ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_roles_${m.user_id}" value="${r}" ${(m.roles||[m.role]).includes(r)?'checked':''} style="width:17px;height:17px;margin:0"><span>${r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span></label>`).join('')}</div></div>
+   <div class="field" style="min-width:260px"><label>صلاحيات العضوية</label><div id="am_roles_${m.user_id}" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">${(m.roles||[]).includes('ADMIN')?'<span class="tag">ADMIN · الأدمن الرئيسي</span>':''}${['SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_roles_${m.user_id}" value="${r}" ${(m.roles||[m.role]).includes(r)?'checked':''} style="width:17px;height:17px;margin:0"><span>${r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span></label>`).join('')}</div></div>
    <div class="field"><label>حالة العضوية</label><select id="am_member_active_${m.user_id}"><option value="true" ${m.is_active?'selected':''}>نشطة</option><option value="false" ${!m.is_active?'selected':''}>موقوفة</option></select></div>
    <div class="field"><label>بداية العضوية</label><input id="am_member_from_${m.user_id}" type="date" value="${adminDate(m.valid_from)}"></div>
    <div class="field"><label>نهاية العضوية</label><input id="am_member_until_${m.user_id}" type="date" value="${adminDate(m.valid_until)}"></div>
@@ -1123,7 +1174,7 @@ function renderUserManagement(){
  </section>`).join('');
  target.innerHTML=`<details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)"><summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد</summary>
  <div class="form" style="margin-top:16px"><div class="grid2"><div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
- <div class="grid2"><div class="field"><label>البيت</label><select id="am_new_house" multiple size="3">${houseOptions}</select></div><div class="field"><label>الصلاحيات</label><div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)"><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="SHOPPING_SHORTAGES" checked style="width:17px;height:17px;margin:0"><span>SHOPPING_SHORTAGES</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="KITCHEN" style="width:17px;height:17px;margin:0"><span>KITCHEN – المطبخ والوجبات</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="ADMIN" style="width:17px;height:17px;margin:0"><span>ADMIN</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="PENDING" style="width:17px;height:17px;margin:0"><span>PENDING – بدون صلاحيات</span></label></div></div></div>
+ <div class="grid2"><div class="field"><label>البيت</label><select id="am_new_house" multiple size="3">${houseOptions}</select></div><div class="field"><label>الصلاحيات</label><div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)"><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="SHOPPING_SHORTAGES" checked style="width:17px;height:17px;margin:0"><span>SHOPPING_SHORTAGES</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="KITCHEN" style="width:17px;height:17px;margin:0"><span>KITCHEN – المطبخ والوجبات</span></label><label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0"><input type="checkbox" name="am_new_roles" value="PENDING" style="width:17px;height:17px;margin:0"><span>PENDING – بدون صلاحيات</span></label></div></div></div>
  <div class="grid2"><div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div><div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div></div>
  <div class="grid2"><div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div><div class="field"><label>نهاية العضوية (اختياري)</label><input id="am_new_member_until" type="date"></div></div>
  <button onclick="createManagedUser()" ${houses.length?'':'disabled'}>إنشاء الحساب وربطه بالبيت</button></div></details>
