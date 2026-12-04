@@ -622,9 +622,9 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 </style>
 
 </head><body>
-<div id="config" class="auth hidden"><div class="panel"><h2>إعداد الاتصال السحابي</h2><p class="muted">أدخل بيانات مشروع Supabase مرة واحدة بعد إنشائه.</p><div class="form"><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><textarea id="sbKey" rows="3" placeholder="مفتاح النشر العام فقط"></textarea></div><button onclick="saveConfig()">حفظ الاتصال</button></div><p class="muted">لا تضع service_role key في المتصفح مطلقاً.</p></div></div>
+<div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
-<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div> <div id="app" class="app hidden">
+<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p id="joinMsg" class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div> <div id="app" class="app hidden">
 <aside class="sidebar">
   <div class="side-brand"><div class="side-logo">⌂</div><div class="side-name">بيتنا<small>Beitna</small></div></div>
   <div class="side-house">مساحة البيت المشتركة</div>
@@ -865,7 +865,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <script>
 const $=id=>document.getElementById(id);let sb, user, household, currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
-const cfg=JSON.parse(localStorage.getItem('beitna_cloud_cfg')||'{}');document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
+const cfg={};document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function msg(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function show(id){['config','auth','join','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -1049,19 +1049,54 @@ function renderDashboardExtras(){
  let av=$('userAvatarTop');if(av)av.innerHTML=$('userAvatar')?.innerHTML||'م';
 }
 function hasRole(role){return currentRoles.includes(role)}
-function init(){if(!cfg.url||!cfg.key){show('config');return}sb=supabase.createClient(cfg.url,cfg.key);sb.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await afterAuth()}else show('auth')});sb.auth.onAuthStateChange(async(_e,s)=>{if(s){user=s.user;await afterAuth()}else show('auth')})}
-function saveConfig(){localStorage.setItem('beitna_cloud_cfg',JSON.stringify({url:$('sbUrl').value.trim(),key:$('sbKey').value.trim()}));location.reload()}
+async function init(){
+ try{
+  const response=await fetch('/api/config',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+  let cloudConfig={};
+  try{cloudConfig=await response.json();}catch(_){}
+  if(!response.ok||!cloudConfig.url||!cloudConfig.key)throw new Error(cloudConfig.error||'تعذر تحميل إعدادات الاتصال من الخادم.');
+  cfg.url=String(cloudConfig.url).trim();
+  cfg.key=String(cloudConfig.key).trim();
+  sb=supabase.createClient(cfg.url,cfg.key);
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(data.session){user=data.session.user;await afterAuth();}else show('auth');
+  sb.auth.onAuthStateChange(async(_event,session)=>{
+   if(session){user=session.user;await afterAuth();}
+   else{user=null;household=null;currentRole='PENDING';currentRoles=['PENDING'];show('auth');}
+  });
+ }catch(error){
+  console.error('Beitna connection initialization failed:',error);
+  show('config');
+  const message=$('configMsg');
+  if(message)message.textContent='تعذر تحميل إعدادات الاتصال. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع الأدمن الرئيسي.';
+ }
+}
 async function signIn(){let {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('authMsg').textContent=error?error.message:'تم تسجيل الدخول'}
 async function signOut(){if(channel)await sb.removeChannel(channel);await sb.auth.signOut()}
 async function afterAuth(){
  if(!user){show('auth');return}
  // اقرأ عضوية المستخدم الحالي فقط؛ لا تختَر أول بيت عشوائيًا من جدول الأعضاء.
  const {data,error}=await sb.from('household_members')
-  .select('household_id,role,households(id,name,invite_code)')
+  .select('household_id,role,is_active,households(id,name,invite_code)')
   .eq('user_id',user.id)
   .maybeSingle();
  if(error){show('join');const joinMsg=$('joinMsg');if(joinMsg)joinMsg.textContent='تعذر قراءة بيانات البيت: '+error.message;return}
- if(!data || !data.households){household=null;show('join');return}
+ if(!data){household=null;show('join');return}
+ if(data.is_active===false){
+  household=null;show('join');
+  const joinMsg=$('joinMsg');
+  if(joinMsg)joinMsg.textContent=data.role==='PENDING'
+   ?'تم إنشاء حسابك وربطه بالبيت، وهو الآن في انتظار تعيين صلاحية من الأدمن الرئيسي.'
+   :'عضويتك في البيت موقوفة حاليًا. تواصل مع الأدمن الرئيسي لمراجعة الوصول.';
+  return;
+ }
+ if(!data.households){
+  household=null;show('join');
+  const joinMsg=$('joinMsg');
+  if(joinMsg)joinMsg.textContent='حسابك موجود، لكن لا توجد عضوية نشطة بصلاحية معتمدة. تواصل مع الأدمن الرئيسي.';
+  return;
+ }
  household=data.households; currentRole=data.role||'PENDING';
  const {data:roleRows,error:roleErr}=await sb.from('household_member_roles').select('role').eq('household_id',household.id).eq('user_id',user.id);
  currentRoles=roleErr||!roleRows?.length?(currentRole==='PENDING'?[]:[currentRole]):roleRows.map(x=>x.role);
