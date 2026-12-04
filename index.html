@@ -1436,6 +1436,21 @@ function renderAccountControls(account){
  </div>`;
 }
 
+async function removeManagedMembership(userId,householdId){
+ const account=(adminManagementData.users||[]).find(x=>x.user_id===userId);
+ const household=(adminManagementData.households||[]).find(x=>x.id===householdId);
+ const homeName=household?.name||'المنزل المحدد';
+ if(!confirm('هل تريد إزالة ربط هذا المستخدم بمنزل "'+homeName+'"؟\n\nسيظل حساب المستخدم وباقي عضوياته في المنازل الأخرى كما هي.'))return;
+ try{
+  await adminManageRequest({action:'remove_membership',user_id:userId,household_id:householdId});
+  if(managedHomeSelection[userId]===householdId)delete managedHomeSelection[userId];
+  msg('تم إزالة ربط المستخدم بهذا المنزل فقط');
+  await openUserManagement();
+ }catch(e){
+  msg('تعذر إزالة ربط المنزل: '+e.message);
+ }
+}
+
 function renderUserManagement(){
  const target=$('adminUsersContent');if(!target)return;
  const houses=adminManagementData.households||[];
