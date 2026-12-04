@@ -624,7 +624,9 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><div class="form"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="row"><button onclick="signIn()">تسجيل الدخول</button></div><div id="authMsg" class="muted"></div></div></div></div>
-<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p id="joinMsg" class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div> <div id="app" class="app hidden">
+<div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p id="joinMsg" class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div>
+<div id="householdPicker" class="auth hidden"><div class="panel" style="max-width:620px;margin:auto"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">اختر المنزل الذي تريد العمل عليه</p></div></div><p class="muted" style="margin:18px 0 12px">حسابك مرتبط بأكثر من منزل. كل منزل له مخزونه ومشترياته ووجباته وصلاحياته المستقلة.</p><div id="householdPickerList" class="list"></div><div style="margin-top:16px"><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div></div>
+<div id="app" class="app hidden">
 <aside class="sidebar">
   <div class="side-brand"><div class="side-logo">⌂</div><div class="side-name">بيتنا<small>Beitna</small></div></div>
   <div class="side-house">مساحة البيت المشتركة</div>
@@ -646,6 +648,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <span class="beitna-identity-divider"></span>
   <p>كل ما تحتاج متابعته في مكان واحد</p>
   <div class="identity-account-actions" aria-label="الحساب وتسجيل الخروج">
+    <button class="secondary small" id="householdSwitchBtn" style="display:none" onclick="switchHousehold()">🏠 <span id="activeHouseholdName">المنزل</span> ⌄</button>
     <button class="user-chip header-user identity-user" onclick="openProfile()">
       <span class="avatar" id="userAvatar">م</span>
       <span class="header-user-copy"><b>مرحباً، <span id="userName">حسابي</span></b><small id="userEmail">الملف الشخصي</small></span>
@@ -863,12 +866,12 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id);let sb, user, household, currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
+const $=id=>document.getElementById(id);let sb, user, household, availableHouseholds=[], currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
 const cfg={};document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function msg(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
-function show(id){['config','auth','join','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function show(id){['config','auth','join','householdPicker','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 
 const DASH_CATS=[['المواد الغذائية','🥫'],['الفواكه والخضروات','🥦'],['الألبان والبيض','🥛'],['المخبوزات','🥖'],['أدوات المطبخ','🍲'],['الثلاجة والفريزر','🥩'],['العناية الشخصية','🧴'],['الورقيات','🧻'],['المنظفات','🧽'],['المشروبات','☕'],['مستلزمات المنزل','🧺'],['أخرى','📦']];
 function showToast(t){msg(t)}
