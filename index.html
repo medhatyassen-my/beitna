@@ -1012,7 +1012,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <div id="modalback" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id);let sb, user, household, availableHouseholds=[], currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
+const $=id=>document.getElementById(id);let sb, user, household, availableHouseholds=[], authUserId=null, currentRole='PENDING', currentRoles=['PENDING'], recipes=[],stock=[],buys=[],meals=[],activities=[],expenses=[],shoppingLists=[],stores=[],purchaseTransactions=[],purchaseItems=[], month=new Date();let channel;let activeStoreTab='all', shoppingTripMode=localStorage.getItem('beitna_shopping_trip_mode')==='true';let shoppingSyncError='',purchaseHistoryLoadError='';
 const stockAdvancedFilters={statuses:[],categories:[],stores:[],expiry:[]};
 const cfg={};document.documentElement.dataset.theme=localStorage.getItem('beitna_theme')||'orange';document.documentElement.dataset.view=localStorage.getItem('beitna_view')||'grid';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1220,9 +1220,44 @@ async function init(){
   const {data,error}=await sb.auth.getSession();
   if(error)throw error;
   if(data.session){user=data.session.user;await afterAuth();}else show('auth');
-  sb.auth.onAuthStateChange(async(_event,session)=>{
-   if(session){user=session.user;await afterAuth();}
-   else{user=null;household=null;currentRole='PENDING';currentRoles=['PENDING'];show('auth');}
+  sb.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'){
+    authUserId=null;user=null;household=null;availableHouseholds=[];
+    currentRole='PENDING';currentRoles=['PENDING'];
+    show('auth');
+    return;
+   }
+   if(!session){
+    if(event==='INITIAL_SESSION'&&!authUserId)show('auth');
+    return;
+   }
+   user=session.user;
+   const sameUser=authUserId===session.user.id;
+   const initializeUser=()=>{
+    authUserId=session.user.id;
+    Promise.resolve().then(()=>afterAuth()).catch(error=>{
+     console.error('Beitna auth transition failed:',error);
+     msg('تعذر استعادة المنزل. حدّث التطبيق وحاول مرة أخرى.');
+    });
+   };
+   // Refreshing an access token is not a new sign-in. Keep the active
+   // household and current screen instead of restarting afterAuth().
+   if(event==='TOKEN_REFRESHED'){
+    if(!sameUser)initializeUser();
+    return;
+   }
+   // getSession() above already handles the initial stored session.
+   // Only initialize here if a session appeared between getSession and this event.
+   if(event==='INITIAL_SESSION'){
+    if(!sameUser)initializeUser();
+    return;
+   }
+   if(event==='SIGNED_IN'||event==='PASSWORD_RECOVERY'){
+    if(!sameUser||!household?.id)initializeUser();
+    return;
+   }
+   // A profile update should not interrupt the active household.
+   if(event==='USER_UPDATED'&&!sameUser)initializeUser();
   });
  }catch(error){
   console.error('Beitna connection initialization failed:',error);
@@ -1327,6 +1362,16 @@ async function afterAuth(){
    :'لا توجد عضوية بصلاحية معتمدة لهذا الحساب. تواصل مع الأدمن الرئيسي.';
   return;
  }
+ const activeHouseholdKey=user?.id?'beitna_active_household_'+user.id:null;
+ let rememberedHouseholdId=null;
+ try{rememberedHouseholdId=activeHouseholdKey?localStorage.getItem(activeHouseholdKey):null;}catch(error){console.warn('Could not read saved household:',error);}
+ if(rememberedHouseholdId&&availableHouseholds.some(h=>h.id===rememberedHouseholdId)){
+  await activateHousehold(rememberedHouseholdId);
+  return;
+ }
+ if(rememberedHouseholdId){
+  try{localStorage.removeItem(activeHouseholdKey);}catch(error){console.warn('Could not clear unavailable saved household:',error);}
+ }
  if(availableHouseholds.length===1){
   await activateHousehold(availableHouseholds[0].id);
   return;
@@ -1364,6 +1409,9 @@ async function activateHousehold(householdId){
  const selected=availableHouseholds.find(h=>h.id===householdId);
  if(!selected)return msg('هذا المنزل غير متاح لهذا الحساب');
  if(channel){await sb.removeChannel(channel);channel=null;}
+ try{
+  if(user?.id)localStorage.setItem('beitna_active_household_'+user.id,selected.id);
+ }catch(error){console.warn('Could not remember active household:',error);}
  household={id:selected.id,name:selected.name,invite_code:selected.invite_code};
  currentRole=selected.role||'PENDING';
  currentRoles=[...selected.roles];
