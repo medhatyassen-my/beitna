@@ -673,7 +673,14 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 #adminUsersContent .admin-user-actions-body{padding:5px 12px 9px;border-top:1px solid var(--line)}
 #adminUsersContent .admin-user-actions-body details.admin-inline-compact{margin:8px 0!important}
 </style>
-</head><body>
+<style id="beitna-favorites-style">
+.favorite-star{display:inline-grid;place-items:center;vertical-align:middle;width:28px;height:28px;min-width:28px;padding:0!important;border:1px solid #e6e8eb!important;border-radius:9px!important;background:#fff!important;color:#9aa5ad!important;font-size:20px!important;line-height:1!important;box-shadow:none!important}
+.favorite-star.is-favorite{color:#e5a21b!important;background:#fff8e7!important;border-color:#f1d58e!important}
+.favorite-filter{min-height:34px;padding:7px 12px!important;border:1px solid #e1e7eb!important;border-radius:20px!important;background:#fff!important;color:#637381!important;font-size:11px!important;font-weight:750!important;white-space:nowrap}
+.favorite-filter.active{background:#fff7e4!important;border-color:#edce83!important;color:#9a6b08!important}
+.task-card-title .favorite-star{margin-inline-end:5px}
+#recipeList .item-copy .favorite-star,#stockList .item-copy .favorite-star,#buyList .item-copy .favorite-star{margin-inline-end:5px}
+</style></head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><form id="loginForm" class="form" onsubmit="event.preventDefault();signIn();return false;"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.requestSubmit();}"></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.requestSubmit();}"></div><div class="row"><button id="loginButton" type="submit">تسجيل الدخول</button></div><div id="authMsg" class="muted" role="status" aria-live="polite"></div></form></div></div>
 <div id="join" class="auth hidden"><div class="panel"><h2>الحساب غير مرتبط ببيت</h2><p id="joinMsg" class="muted">إنشاء الحسابات وربطها بالبيوت يتم من خلال الأدمن الرئيسي فقط. تواصل مع مسؤول بيتنا لإضافة حسابك.</p><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div></div>
@@ -1984,6 +1991,40 @@ async function changeBuyStore(id,storeId){
  renderShoppingFeature();
  msg(storeId?'تم نقل المنتج للمتجر المختار':'تم وضع المنتج بدون متجر');
 }
+let userFavorites=new Set();
+const favoriteOnly={task:false,meal:false,recipe:false,shopping:false,product:false};
+function favoriteKey(type,id){return String(type)+'|'+String(id);}
+function isFavorite(type,id){return userFavorites.has(favoriteKey(type,id));}
+function favoriteButton(type,id){
+ const active=isFavorite(type,id);
+ return '<button type="button" class="favorite-star '+(active?'is-favorite':'')+'" aria-label="'+(active?'إزالة من المفضلة':'إضافة للمفضلة')+'" title="'+(active?'إزالة من المفضلة':'إضافة للمفضلة')+'" onclick="event.stopPropagation();toggleFavorite(\''+type+'\',\''+String(id)+'\')">'+(active?'★':'☆')+'</button>';
+}
+function refreshFavoriteFilterButtons(){
+ document.querySelectorAll('[data-favorite-filter]').forEach(b=>b.classList.toggle('active',!!favoriteOnly[b.dataset.favoriteFilter]));
+}
+async function toggleFavorite(type,id){
+ if(!user?.id||!household?.id)return msg('سجل الدخول أولًا');
+ const key=favoriteKey(type,id),wasFavorite=userFavorites.has(key);
+ if(wasFavorite)userFavorites.delete(key);else userFavorites.add(key);
+ render();renderTasks();refreshFavoriteFilterButtons();
+ try{
+  let result;
+  if(wasFavorite)result=await sb.from('user_favorites').delete().eq('user_id',user.id).eq('household_id',household.id).eq('item_type',type).eq('item_id',String(id));
+  else result=await sb.from('user_favorites').insert({user_id:user.id,household_id:household.id,item_type:type,item_id:String(id)});
+  if(result.error)throw result.error;
+ }catch(error){
+  if(wasFavorite)userFavorites.add(key);else userFavorites.delete(key);
+  render();renderTasks();refreshFavoriteFilterButtons();
+  msg('تعذر حفظ المفضلة: '+error.message);
+ }
+}
+function toggleFavoriteFilter(type){
+ favoriteOnly[type]=!favoriteOnly[type];
+ refreshFavoriteFilterButtons();
+ if(type==='task')renderTasks();
+ else if(type==='meal')renderCalendar();
+ else render();
+}
 async function loadAll(){
  if(!household?.id){msg('لم يتم تحديد البيت المرتبط بالحساب');return}
  const h=household.id;
@@ -2009,6 +2050,8 @@ async function loadAll(){
   console.error('Beitna load errors',failed);
   return;
  }
+ const favResult=await sb.from('user_favorites').select('item_type,item_id').eq('household_id',h).eq('user_id',user.id);
+ if(favResult.error){console.warn('Favorites could not be loaded:',favResult.error.message);userFavorites=new Set();}else userFavorites=new Set((favResult.data||[]).map(x=>favoriteKey(x.item_type,x.item_id)));
  recipes=r.data||[];stock=s.data||[];buys=b.data||[];meals=m.data||[];
  await syncInventoryStatuses();
  activities=a.error?[]:(a.data||[]);expenses=e.error?[]:(e.data||[]);
