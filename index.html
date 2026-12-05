@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#47785e"><title>بيتنا | إدارة البيت</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/beitna-192.png">
+<link rel="apple-touch-icon" href="/icons/beitna-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بيتنا">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f3f6f8;--card:#fff;--ink:#172b3a;--muted:#718096;--line:#e4eaf0;--green:#137c72;--green2:#e4f4f0;--teal:#19a89a;--blue:#4776c5;--amber:#e5a33b;--red:#d35f69;--shadow:0 12px 32px #17324d0d}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 0%,#e7f4f1 0,transparent 27%),var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,var(--green),var(--teal));color:white;font-weight:700;transition:.18s;box-shadow:0 5px 14px #137c721c}button:hover{transform:translateY(-1px);filter:brightness(1.04)}button.secondary{background:#edf3f5;color:#385166;box-shadow:none}button.danger{background:#fff0f1;color:var(--red);box-shadow:none}button.small{padding:7px 10px;font-size:12px}.app{max-width:1440px;margin:auto;padding:26px 30px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;padding:18px 22px;background:#ffffffd9;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}.brand{display:flex;gap:13px;align-items:center}.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#126e68,#26b5a1);color:white;display:grid;place-items:center;font-size:27px;box-shadow:0 8px 20px #137c7230}.brand h1{margin:0;font-size:25px;letter-spacing:-.5px}.muted{color:var(--muted);font-size:13px}.top-actions{display:flex;align-items:center;gap:10px}.user-chip{display:flex;align-items:center;gap:10px;background:#f2f7f7;border:1px solid var(--line);border-radius:15px;padding:7px 12px;color:var(--ink);box-shadow:none}.avatar{width:34px;height:34px;border-radius:11px;background:#d9efeb;color:#116c64;display:grid;place-items:center;font-weight:800}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:19px;padding:8px;background:#eaf0f3;border-radius:16px}.tabs button{background:transparent;color:#607487;border:0;box-shadow:none;padding:10px 16px}.tabs button.active{background:#fff;color:var(--green);box-shadow:0 4px 12px #20384c12}.page{display:none}.page.active{display:block}.panel,.stat,.item,.day{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.panel{padding:21px;margin-bottom:17px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.head h2{font-size:18px;margin:0;font-weight:750}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:17px}.stat{padding:19px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;inset-inline-end:0;top:0;width:5px;height:100%;background:var(--teal)}.stat:nth-child(2):after{background:var(--amber)}.stat:nth-child(3):after{background:var(--blue)}.stat:nth-child(4):after{background:var(--red)}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:30px;margin-top:8px;letter-spacing:-1px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.list{display:grid;gap:9px}.item{padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:9px;box-shadow:none}.item strong{font-size:14px}.item small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdfe;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px #19a89a18}.form{display:grid;gap:10px}.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:650}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.weekday{text-align:center;color:var(--muted);font-size:11px;padding:7px}.day-weekday{display:none}.day{min-height:100px;padding:10px;cursor:pointer;box-shadow:none;transition:.15s}.day:hover{border-color:var(--teal);background:#f7fcfb;transform:translateY(-1px)}.day.today{border:2px solid var(--teal);background:#f0faf8}.day.today>b{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 6px;border-radius:50%;background:var(--teal);color:#fff}.meal{font-size:11px;color:var(--green);font-weight:bold;margin-top:10px;line-height:1.5}.empty{border:1px dashed #d9e5e4;border-radius:14px;padding:24px;text-align:center;color:var(--muted);background:#fbfdfd}.tag{font-size:11px;background:var(--green2);color:var(--green);border-radius:20px;padding:5px 9px}.hidden{display:none!important}.auth{max-width:480px;margin:7vh auto}.auth .panel{padding:27px}.note{background:#eff8f6;padding:13px;border-radius:12px;font-size:12px;color:#426b66;line-height:1.7}.modalback{position:fixed;inset:0;background:#102b35a8;display:none;align-items:center;justify-content:center;padding:15px;z-index:5;backdrop-filter:blur(4px)}.modalback.show{display:flex}.modal{background:white;border-radius:20px;padding:23px;width:min(540px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 70px #0c263333}.toast{position:fixed;bottom:18px;left:18px;background:#173b3b;color:white;padding:12px 17px;border-radius:12px;display:none;z-index:8;box-shadow:var(--shadow)}.foot{text-align:center;color:var(--muted);font-size:11px;padding:18px}.activity-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.activity-dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block}.activity-time{font-size:11px;color:var(--muted)}@media(max-width:800px){.app{padding:12px}.top{align-items:flex-start;padding:14px;flex-direction:column}.top-actions{width:100%;flex-wrap:wrap}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.tabs{overflow-x:auto;flex-wrap:nowrap}.tabs button{white-space:nowrap}.day{min-height:76px;padding:5px}.meal{font-size:10px}.weekday{font-size:9px}.panel{padding:15px}}
@@ -645,6 +651,19 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 .tasks-page{padding:4px 0 28px}.tasks-page-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;margin-bottom:14px;background:linear-gradient(115deg,#fff,#f4faf8);border:1px solid #e4eeeb;border-radius:19px}.tasks-page-header h2{margin:5px 0;font-size:22px;color:#1d3447}.tasks-page-header p{margin:0;color:#758593;font-size:12px}.tasks-kicker{font-size:10px;font-weight:850;letter-spacing:1.4px;color:var(--accent)}.task-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.task-stat{padding:16px;border:1px solid #e7edf0;border-radius:16px;background:#fff;box-shadow:0 4px 15px #152c3e08}.task-stat span{display:block;color:#788896;font-size:11px}.task-stat b{display:block;margin-top:6px;color:#17364b;font-size:27px}.task-editor{scroll-margin-top:14px}.task-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.task-assignee-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.task-member-choice{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #e6ecef;border-radius:12px;background:#fbfdfd;cursor:pointer}.task-member-choice input{width:18px;min-height:18px;flex:0 0 18px;accent-color:var(--accent)}.task-member-choice span{min-width:0}.task-member-choice b,.task-member-choice small{display:block;overflow-wrap:anywhere}.task-member-choice b{font-size:12px}.task-member-choice small{margin-top:3px;color:#8593a0;font-size:10px}.task-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.task-scope-tabs,.task-filter-tabs{display:flex;gap:6px;flex-wrap:wrap}.task-scope-tabs button,.task-filter-tabs button{background:#f1f5f6;color:#536a78;box-shadow:none;padding:8px 12px;font-size:11px}.task-scope-tabs button.active,.task-filter-tabs button.active{background:#e0f3ed;color:#087568;outline:1px solid #c6e7dc}.task-toolbar input{max-width:250px}.task-filter-tabs{padding:11px 0 13px;margin-bottom:12px;border-bottom:1px solid #edf0f2}.task-cards{display:grid;gap:11px}.task-card{padding:16px;border:1px solid #e5ecee;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfdfd);box-shadow:0 4px 14px #18334b07}.task-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.task-card-title h3{margin:0;color:#1e3548;font-size:16px}.task-card-title p{margin:5px 0 0;color:#7d8b98;font-size:11px}.task-type-badge{background:#edf6f3;color:#1b7c6e;border-radius:20px;padding:6px 9px;font-size:10px;white-space:nowrap}.task-type-badge.high{background:#fff3e5;color:#b86b10}.task-type-badge.urgent{background:#fff0f0;color:#c84b51}.task-description{margin:12px 0;color:#5f7180;font-size:13px;line-height:1.7}.task-meta{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;color:#778693;font-size:11px}.task-overdue{color:#bf424b;background:#fff0f0;border-radius:20px;padding:3px 8px}.task-assignment-list{display:grid;gap:8px}.task-assignment{padding:10px;border:1px solid #edf1f2;border-radius:12px;background:#fbfcfd}.task-assignee-name{display:flex;align-items:center;gap:7px;color:#344e60;font-size:12px}.task-assignee-time{margin-inline-start:auto;color:#7d8a96;font-size:10px}.task-assignment-controls{display:grid;grid-template-columns:145px minmax(0,1fr) auto;gap:7px;margin-top:8px}.task-assignment-controls select,.task-assignment-controls input{min-height:38px;padding:7px 10px;font-size:11px}.task-assignment-controls button{min-height:38px;padding:7px 10px;font-size:11px}.task-status-pill{display:inline-block;margin-top:7px;background:#eef3f5;color:#4c6573;border-radius:20px;padding:5px 9px;font-size:10px}.task-card-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid #edf1f2}
 @media(max-width:800px){.tasks-page{padding-top:0}.tasks-page-header{align-items:flex-start;padding:15px;flex-direction:column}.tasks-page-header button{width:100%}.task-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.task-stat{padding:12px}.task-stat b{font-size:24px}.task-toolbar{align-items:stretch;flex-direction:column}.task-toolbar input{max-width:none;width:100%}.task-scope-tabs button,.task-filter-tabs button{flex:1;min-width:0;padding:9px 6px;font-size:10px}.task-filter-tabs{gap:5px}.task-form-grid{grid-template-columns:1fr}.task-assignee-choices{grid-template-columns:1fr}.task-assignment-controls{grid-template-columns:1fr}.task-assignment-controls button{width:100%}.task-card{padding:13px}.task-card-title h3{font-size:15px}}
 </style>
+
+<style id="beitna-pwa-install-styles">
+.pwa-install-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px!important;background:linear-gradient(115deg,#fff 0%,#f2faf6 100%)!important;border:1px solid #dcebe4!important}
+.pwa-install-card .pwa-install-copy{display:flex;align-items:center;gap:13px;min-width:0}
+.pwa-install-icon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;background:#e0f0e7;color:#47785e;font-size:25px}
+.pwa-install-card h3{margin:0 0 5px;color:#20384c;font-size:14px}
+.pwa-install-card p{margin:0;color:#708292;font-size:11px;line-height:1.6}
+.pwa-install-card small{display:block;margin-top:5px;color:#8a98a2;font-size:10px;line-height:1.5}
+.pwa-install-actions{display:grid;justify-items:end;gap:6px;flex:0 0 auto}
+.pwa-install-button{min-width:142px;padding:10px 14px!important}
+.pwa-install-status{font-size:10px;color:#47785e;min-height:14px}
+@media(max-width:700px){.pwa-install-card{align-items:flex-start;flex-direction:column;padding:15px!important}.pwa-install-actions{width:100%;justify-items:stretch}.pwa-install-button{width:100%}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><form id="loginForm" class="form" onsubmit="event.preventDefault();signIn();return false;"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.requestSubmit();}"></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.requestSubmit();}"></div><div class="row"><button id="loginButton" type="submit">تسجيل الدخول</button></div><div id="authMsg" class="muted" role="status" aria-live="polite"></div></form></div></div>
@@ -868,6 +887,21 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 <section id="settings" class="page settings-page">
   <div class="settings-page-heading"><div><span class="settings-kicker">BEITNA PREFERENCES</span><h2>إعدادات بيتنا</h2><p>خصص تجربة إدارة المنزل بما يناسب أسرتك</p></div><button class="secondary" onclick="go('home')">← العودة للرئيسية</button></div>
   <div class="settings-page-grid">
+  <div class="drawer-section pwa-install-card" id="pwaInstallCard">
+    <div class="pwa-install-copy">
+      <div class="pwa-install-icon" aria-hidden="true">⌂</div>
+      <div>
+        <h3>تثبيت تطبيق بيتنا</h3>
+        <p>أضف بيتنا إلى الشاشة الرئيسية لفتحه كتطبيق مستقل والوصول إليه بسهولة.</p>
+        <small>سيستخدم التطبيق نفس حسابك وبيانات منزلك الحالية، دون إنشاء حساب أو قاعدة بيانات جديدة.</small>
+      </div>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" class="pwa-install-button" id="pwaInstallButton" onclick="installBeitnaApp()">تثبيت التطبيق</button>
+      <span class="pwa-install-status" id="pwaInstallStatus" aria-live="polite"></span>
+    </div>
+  </div>
+
   <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="go('home')">العودة للرئيسية</button></div>
   <details class="settings-accordion profile-accordion" id="profilePhotoAccordion">
     <summary><span class="accordion-icon">📷</span><span><b>الصورة الشخصية</b><small>تغيير الصورة التي تظهر بجانب اسمك</small></span><span class="accordion-chevron">⌄</span></summary>
@@ -3116,6 +3150,68 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 /* Keep every inactive top-level app page hidden, regardless of its internal layout (grid/flex/block). */
 .page:not(.active){display:none!important}
 </style>
+<script id="beitna-pwa-setup">
+(function(){
+ let deferredInstallPrompt=null;
+ const installButton=()=>document.getElementById('pwaInstallButton');
+ const installStatus=()=>document.getElementById('pwaInstallStatus');
+ const isInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ function syncInstallUi(){
+  const btn=installButton(),status=installStatus();
+  if(!btn)return;
+  if(isInstalled()){
+   btn.hidden=true;
+   if(status)status.textContent='بيتنا مثبت بالفعل على هذا الجهاز';
+   return;
+  }
+  btn.hidden=false;
+  btn.textContent=deferredInstallPrompt?'تثبيت بيتنا':'طريقة التثبيت';
+  if(status)status.textContent=isIOS()?'على iPhone: افتح الموقع في Safari ثم اختر مشاركة.':'يمكن تثبيت التطبيق من قائمة المتصفح.';
+ }
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  syncInstallUi();
+ });
+ window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  syncInstallUi();
+  if(installStatus())installStatus().textContent='تم تثبيت بيتنا بنجاح';
+ });
+ window.installBeitnaApp=async function(){
+  if(isInstalled()){syncInstallUi();return;}
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;
+   deferredInstallPrompt=null;
+   try{
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    if(installStatus())installStatus().textContent=choice.outcome==='accepted'?'تم قبول تثبيت بيتنا':'يمكنك تثبيت بيتنا لاحقًا من المتصفح';
+   }catch(error){
+    console.warn('Beitna install prompt failed:',error);
+    if(installStatus())installStatus().textContent='تعذر فتح نافذة التثبيت؛ استخدم قائمة المتصفح.';
+   }
+   syncInstallUi();
+   return;
+  }
+  if(isIOS()){
+   modal('<h3>تثبيت بيتنا على iPhone</h3><ol style="line-height:2;padding-right:22px"><li>افتح بيتنا في متصفح <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> أسفل الشاشة.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b>.</li><li>فعّل <b>فتح كتطبيق ويب</b> إذا ظهر الخيار.</li><li>اضغط <b>إضافة</b>.</li></ol><p class="muted">بعدها ستجد أيقونة بيتنا على الشاشة الرئيسية.</p><button type="button" onclick="closeModal()">حسنًا</button>');
+  }else{
+   modal('<h3>تثبيت بيتنا</h3><p>افتح قائمة المتصفح ⋮ ثم اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</p><p class="muted">قد يختلف اسم الخيار حسب المتصفح والجهاز.</p><button type="button" onclick="closeModal()">حسنًا</button>');
+  }
+ };
+ if('serviceWorker' in navigator&&window.isSecureContext){
+  window.addEventListener('load',()=>{
+   navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(registration=>{
+    registration.update().catch(()=>{});
+   }).catch(error=>console.warn('Beitna service worker registration failed:',error));
+  });
+ }
+ document.addEventListener('DOMContentLoaded',syncInstallUi);
+ if(document.readyState!=='loading')syncInstallUi();
+})();
+</script>
 </body></html>
 
 <style id="beitna-home-status-user-final-alignment">
