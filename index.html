@@ -1362,16 +1362,9 @@ async function afterAuth(){
    :'لا توجد عضوية بصلاحية معتمدة لهذا الحساب. تواصل مع الأدمن الرئيسي.';
   return;
  }
- const activeHouseholdKey=user?.id?'beitna_active_household_'+user.id:null;
- let rememberedHouseholdId=null;
- try{rememberedHouseholdId=activeHouseholdKey?localStorage.getItem(activeHouseholdKey):null;}catch(error){console.warn('Could not read saved household:',error);}
- if(rememberedHouseholdId&&availableHouseholds.some(h=>h.id===rememberedHouseholdId)){
-  await activateHousehold(rememberedHouseholdId);
-  return;
- }
- if(rememberedHouseholdId){
-  try{localStorage.removeItem(activeHouseholdKey);}catch(error){console.warn('Could not clear unavailable saved household:',error);}
- }
+ // A single-home account can enter directly. For every multi-home account,
+ // always show the chooser so the user can explicitly select the intended home.
+ // Keep the last selected home stored for reference, but never skip the chooser.
  if(availableHouseholds.length===1){
   await activateHousehold(availableHouseholds[0].id);
   return;
@@ -3253,7 +3246,7 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
   }
  };
  if('serviceWorker' in navigator&&window.isSecureContext){
-  const shellRelease='beitna-20261205-accounts-list-fix';
+  const shellRelease='beitna-20261205-multi-home-picker';
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
    try{
     if(localStorage.getItem('beitna_shell_release')===shellRelease)return;
