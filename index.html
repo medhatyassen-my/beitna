@@ -1987,7 +1987,9 @@ function removeTaskEditorSubtask(index){
  taskEditorSubtasks.splice(index,1);renderTaskEditorSubtasks();
 }
 async function toggleHouseholdTaskSubtask(subtaskId,isCompleted){
- const {error}=await sb.rpc('toggle_household_task_subtask',{p_subtask_id:subtaskId,p_is_completed:!!isCompleted});
+ const {error}=await sb.from('household_task_subtasks')
+  .update({is_completed:!!isCompleted,completed_at:isCompleted?new Date().toISOString():null,updated_at:new Date().toISOString()})
+  .eq('id',subtaskId).eq('household_id',household.id).select('id').single();
  if(error){msg(error.message);await loadHouseholdTasks();return;}
  await loadHouseholdTasks();
 }
@@ -2261,15 +2263,20 @@ async function saveHouseholdTask(){
   if(result.error)throw result.error;
   const taskId=taskEditorId||result.data;
   if(!taskId)throw new Error('تم حفظ المهمة لكن لم يرجع معرّفها. حدّث الصفحة وتحقق من القائمة.');
-  const listResult=await sb.rpc('set_household_task_list',{p_task_id:taskId,p_list_id:selectedList});
+  const listResult=await sb.from('household_tasks')
+   .update({list_id:selectedList,updated_at:new Date().toISOString()})
+   .eq('id',taskId).eq('household_id',household.id).select('id').single();
   if(listResult.error)throw listResult.error;
   for(const subtaskId of taskEditorDeletedSubtasks){
-   const deleted=await sb.rpc('delete_household_task_subtask',{p_subtask_id:subtaskId});
+   const deleted=await sb.from('household_task_subtasks').delete()
+    .eq('id',subtaskId).eq('household_id',household.id).select('id').single();
    if(deleted.error)throw deleted.error;
   }
   const pending=taskEditorSubtasks.filter(s=>!s.id);
   for(let i=0;i<pending.length;i++){
-   const created=await sb.rpc('create_household_task_subtask',{p_task_id:taskId,p_title:pending[i].title,p_sort_order:i});
+   const created=await sb.from('household_task_subtasks').insert({
+    task_id:taskId,household_id:household.id,title:pending[i].title,sort_order:i,created_by:user.id
+   }).select('id').single();
    if(created.error)throw created.error;
   }
   closeTaskEditor();
