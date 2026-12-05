@@ -3667,3 +3667,36 @@ body{min-height:100vh;min-height:100dvh}
   #home .home-daily-grid{width:100%!important;margin-left:0!important;margin-right:0!important;}
 }
 </style>
+
+
+<style id="beitna-mobile-home-cards-fix-20261206">
+/* Repair dashboard card clipping on phones and compact tablets */
+@media(max-width:900px){
+  #home .home-daily-summary{min-height:0!important;height:auto!important;padding:14px!important;overflow:hidden!important}
+  #home .home-daily-heading{height:auto!important;min-height:76px!important;margin:0 0 12px!important;padding:0!important}
+  #home .home-daily-heading>div{position:relative!important;inset:auto!important;width:100%!important}
+  #home .home-daily-heading h2{font-size:clamp(19px,3vw,24px)!important;line-height:1.3!important;white-space:normal!important}
+  #home .home-daily-heading .daily-date{position:absolute!important;top:0!important;left:0!important;right:auto!important;max-width:46%!important;white-space:normal!important;text-align:center!important;font-size:clamp(9px,1.5vw,11px)!important;padding:6px 8px!important}
+  #home .home-daily-grid{width:100%!important;margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #home .home-daily-grid .daily-card{height:auto!important;min-height:138px!important;width:100%!important;padding:11px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important}
+  #home .daily-card-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;min-width:0!important}
+  #home .daily-status{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:11px!important;line-height:1.35!important}
+  #home .daily-card-label{font-size:11px!important;line-height:1.4!important;white-space:normal!important}
+  #home .daily-card strong{display:block!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:clamp(16px,2.7vw,20px)!important;line-height:1.35!important;margin:5px 0!important}
+  #home .daily-card small{display:block!important;min-height:0!important;font-size:10px!important;line-height:1.4!important;white-space:normal!important}
+  #home .daily-card button{display:block!important;width:100%!important;margin-top:auto!important;padding:7px 2px 0!important;font-size:10px!important;white-space:normal!important}
+  #home .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #home .dashboard-stats .stat{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;min-width:0!important;min-height:104px!important;height:auto!important;padding:13px 12px 13px 58px!important;text-align:right!important;overflow:hidden!important}
+  #home .dashboard-stats .stat span{display:block!important;max-width:100%!important;font-size:11px!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  #home .dashboard-stats .stat b{display:block!important;position:static!important;margin:5px 0 0!important;font-size:clamp(22px,4vw,29px)!important;line-height:1.1!important;white-space:normal!important}
+  #home .dashboard-stats .stat i{position:absolute!important;left:10px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;display:grid!important;place-items:center!important;border-radius:50%!important;font-style:normal!important}
+}
+@media(max-width:420px){
+  #home .home-daily-grid{gap:7px!important}
+  #home .home-daily-grid .daily-card{min-height:132px!important;padding:9px!important}
+  #home .home-daily-heading{min-height:84px!important}
+  #home .home-daily-heading .daily-date{max-width:42%!important;font-size:9px!important}
+  #home .dashboard-stats .stat{min-height:96px!important;padding-left:52px!important;padding-right:9px!important}
+  #home .dashboard-stats .stat i{left:7px!important;width:34px!important;height:34px!important;font-size:17px!important}
+}
+</style>
