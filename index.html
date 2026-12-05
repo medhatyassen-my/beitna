@@ -1475,6 +1475,7 @@ function managedRoleLabel(roles){
  if(r.includes('HOUSEHOLD_ADMIN'))return 'HOUSEHOLD_ADMIN · مدير المنزل';
  if(r.includes('SHOPPING_SHORTAGES'))return 'SHOPPING_SHORTAGES';
  if(r.includes('KITCHEN'))return 'KITCHEN · المطبخ والوجبات';
+ if(r.includes('TASKS'))return 'TASKS · إدارة المهام';
  return 'PENDING · بدون صلاحيات';
 }
 function selectManagedHome(userId,householdId){
@@ -1485,12 +1486,12 @@ function renderSelectedMembership(account,membership){
  if(!membership)return '<div class="empty">اختر منزلًا مرتبطًا لعرض صلاحياته، أو أضف منزلًا جديدًا.</div>';
  const userId=account.user_id,householdId=membership.household_id,key=userId+'_'+householdId;
  const roles=membership.roles||[membership.role||'PENDING'];
- const roleOptions=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'];
+ const roleOptions=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'];
  const roleControls=roles.includes('ADMIN')
   ? '<span class="tag">ADMIN · الأدمن الرئيسي</span>'
   : roleOptions.map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
      <input type="checkbox" name="am_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_roles_${key}')" ${roles.includes(r)?'checked':''} style="width:17px;height:17px;margin:0">
-     <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
+     <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='TASKS'?'TASKS – إدارة المهام':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
     </label>`).join('');
  return `<div class="manage-section" style="margin-top:12px">
   <div class="manage-section-head">
@@ -1551,30 +1552,57 @@ async function removeManagedMembership(userId,householdId){
  }
 }
 
+function renderUnlinkedHouseholdAssignment(account,house){
+ const userId=account.user_id,householdId=house.id,key=userId+'_'+householdId;
+ const roleName='am_add_roles_'+key;
+ const options=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'];
+ return `<div class="manage-section" style="margin-top:10px;padding:13px;border:1px dashed var(--line);border-radius:13px">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
+   <strong>⌂ ${esc(house.name)}</strong><span class="tag">غير مرتبط</span>
+  </div>
+  <div class="field" style="margin-top:10px"><label>اختر أدوار المستخدم في هذا المنزل</label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    ${options.map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
+     <input type="checkbox" name="${roleName}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'${roleName}')" style="width:17px;height:17px;margin:0">
+     <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='TASKS'?'TASKS – إدارة المهام':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
+    </label>`).join('')}
+   </div>
+  </div>
+  <button type="button" class="secondary small" style="margin-top:10px" onclick="addManagedMembershipToHome('${userId}','${householdId}')">＋ ربط المستخدم بهذا المنزل</button>
+ </div>`;
+}
+async function addManagedMembershipToHome(userId,householdId){
+ const roleName='am_add_roles_'+userId+'_'+householdId;
+ const roles=Array.from(document.querySelectorAll('input[name="'+roleName+'"]:checked')).map(x=>x.value);
+ if(!roles.length)return msg('اختر دورًا واحدًا على الأقل لهذا المنزل');
+ if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');
+ if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');
+ try{
+  await adminManageRequest({action:'add_membership',user_id:userId,household_id:householdId,roles});
+  msg('تم ربط المستخدم بالمنزل وتعيين صلاحياته');
+  await openUserManagement();
+ }catch(e){msg('تعذر ربط المستخدم بالمنزل: '+e.message)}
+}
 function renderUserManagement(){
  const target=$('adminUsersContent');if(!target)return;
  const houses=adminManagementData.households||[];
  const accounts=uniqueManagedAccounts(adminManagementData.users||[]);
  const cards=accounts.map(account=>{
   const memberships=account.memberships||[];
-  let selectedId=managedHomeSelection[account.user_id];
-  if(!memberships.some(m=>m.household_id===selectedId))selectedId=memberships[0]?.household_id||'';
-  if(selectedId)managedHomeSelection[account.user_id]=selectedId;
-  const selected=memberships.find(m=>m.household_id===selectedId);
-  const homeOptions=memberships.map(m=>`<option value="${esc(m.household_id)}" ${m.household_id===selectedId?'selected':''}>${esc(m.household_name||houses.find(h=>h.id===m.household_id)?.name||'منزل')} · ${esc(managedRoleLabel(m.roles||[m.role]))}</option>`).join('');
+  const membershipByHouse=new Map(memberships.map(m=>[m.household_id,m]));
+  const homeAssignments=houses.map(h=>{
+   const membership=membershipByHouse.get(h.id);
+   return membership
+    ? `<div style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fbfdfd"><div style="font-weight:750;margin-bottom:8px">⌂ ${esc(h.name)} <span class="tag">مرتبط</span></div>${renderSelectedMembership(account,membership)}</div>`
+    : renderUnlinkedHouseholdAssignment(account,h);
+  }).join('');
   return `<section class="panel" style="padding:16px;margin:12px 0;box-shadow:none;border:1px solid var(--line)">
    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
-    <div><b>${esc(account.display_name||account.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(account.email||'')} · ${memberships.length} منزل مرتبط</small></div>
+    <div><b>${esc(account.display_name||account.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(account.email||'')} · ${memberships.length} من ${houses.length} منزل مرتبط</small></div>
     <span class="tag">${account.account_status==='ACTIVE'?'حساب نشط':'حساب موقوف'}</span>
    </div>
-   <div class="field" style="margin-top:14px">
-    <label>منازل هذا المستخدم</label>
-    <select id="am_home_select_${account.user_id}" onchange="selectManagedHome('${account.user_id}',this.value)">
-     <option value="" disabled ${selectedId?'':'selected'}>اختر المنزل لعرض صلاحياته</option>${homeOptions}
-    </select>
-   </div>
-   ${renderSelectedMembership(account,selected)}
-   ${renderAddMembershipForm(account,houses)}
+   <div style="margin-top:14px"><strong>ربط المنازل والأدوار</strong><p class="muted" style="margin:5px 0 10px">كل منزل مستقل بصلاحياته. يمكنك ربط المستخدم بأي منزل دون التأثير على ارتباطاته الأخرى.</p></div>
+   ${homeAssignments||'<div class="empty">لا توجد منازل مسجلة حاليًا.</div>'}
    ${renderAccountControls(account)}
   </section>`;
  }).join('');
