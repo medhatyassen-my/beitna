@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#47785e"><title>بيتنا | إدارة البيت</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/beitna-192.png">
@@ -3502,6 +3502,77 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
   height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 11px!important;
  }
 }
+
+<style id="beitna-mobile-first-pass-20261206">
+/* Mobile-first pass: safe areas, stable viewport, readable controls and no page-level sideways scroll. */
+html{scroll-padding-top:12px;scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body{min-height:100vh;min-height:100dvh}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+@media(max-width:800px){
+  body{min-width:320px;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+  .app{min-height:100vh;min-height:100dvh}
+  .workspace{width:100%;max-width:100%;min-width:0;padding-left:12px!important;padding-right:12px!important;padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+  .beitna-header{width:100%;min-width:0;gap:8px!important}
+  .brand-lockup,.brand-copy,.header-user,.header-left-tools{min-width:0}
+  .brand-copy strong,.brand-copy small,.header-user-copy b{overflow-wrap:anywhere}
+  .header-left-tools{max-width:100%;flex-wrap:wrap!important}
+  .page,.panel,.dashboard-center,.dashboard-main{min-width:0;max-width:100%}
+  .panel,.stat,.dash-card,.category-panel{min-width:0}
+  .stats,.dashboard-stats,.grid2,.dashboard-two-col,.meal-report-filters,.meal-report-stats{min-width:0}
+  .sidebar{left:0;right:0;width:100%;padding-left:max(6px,env(safe-area-inset-left))!important;padding-right:max(6px,env(safe-area-inset-right))!important;padding-bottom:calc(5px + env(safe-area-inset-bottom))!important}
+  .side-nav{min-width:0;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .side-nav button,.side-settings{touch-action:manipulation}
+  button,a,input,select,textarea,[role="button"]{-webkit-tap-highlight-color:transparent}
+  button{touch-action:manipulation}
+  input,select,textarea{font-size:16px!important;max-width:100%}
+  textarea{min-height:100px}
+  .row{min-width:0;flex-wrap:wrap}
+  .row>*{min-width:0;max-width:100%}
+  .item,.item-main,.item-copy,.item-actions{min-width:0;max-width:100%}
+  .item-actions button{min-height:42px}
+  .section-tools{min-width:0}
+  .section-tools>*{max-width:100%}
+  .category-grid,.dashboard-three,.quick-tiles,.shopping-dashboard-grid,.task-stats-grid{min-width:0}
+  .calendar,.task-calendar-grid{min-width:0}
+  #calendarGrid.month-view .day{min-width:0}
+  .modalback{padding:0!important;padding-bottom:env(safe-area-inset-bottom)!important;align-items:flex-end!important}
+  .modal{width:100%!important;max-width:100%!important;max-height:calc(92dvh - env(safe-area-inset-top))!important;overflow:auto!important;overscroll-behavior:contain;border-radius:20px 20px 0 0!important;padding:16px!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+  #modalback .modal:has(.admin-user-modal){width:100%!important;max-height:calc(96dvh - env(safe-area-inset-top))!important}
+  #modalback .modal:has(.admin-user-modal) #modalContent{max-height:calc(96dvh - env(safe-area-inset-top))!important;overflow:auto!important}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom))!important;left:max(10px,env(safe-area-inset-left))!important;right:max(10px,env(safe-area-inset-right))!important}
+  .settings-drawer.open{top:max(10px,env(safe-area-inset-top))!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;left:10px!important;right:10px!important}
+  table{max-width:100%}
+  .table-wrap,.overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:520px){
+  .workspace{padding-left:9px!important;padding-right:9px!important}
+  .beitna-header{padding:10px!important}
+  .brand-copy strong{font-size:19px!important}
+  .header-left-tools{gap:5px!important}
+  .panel{padding:13px!important}
+  .head{align-items:flex-start;flex-wrap:wrap}
+  .head h2{max-width:100%;overflow-wrap:anywhere}
+  .stats,.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .stat{padding:12px!important}
+  .stat b{font-size:23px!important}
+  .item{gap:8px!important}
+  .item-actions{width:100%;justify-content:flex-start}
+  .item-actions button{flex:1 1 auto}
+  .task-form-grid{grid-template-columns:1fr!important}
+  .task-board-lane-cards{grid-template-columns:1fr!important}
+  .admin-inline-membership-fields{grid-template-columns:1fr!important}
+}
+@media(max-width:380px){
+  .workspace{padding-left:7px!important;padding-right:7px!important}
+  .panel{padding:11px!important}
+  .brand-copy strong{font-size:18px!important}
+  .header-user-copy{display:none!important}
+  .side-nav button{flex-basis:64px!important;width:64px!important;min-width:64px!important}
+  .stats,.dashboard-stats{gap:6px!important}
+  .stat b{font-size:21px!important}
+  #calendarGrid.month-view .day{min-height:58px!important;padding:4px 2px!important}
+}
+</style>
 </style>
 </body></html>
 
