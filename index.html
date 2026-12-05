@@ -1431,7 +1431,7 @@ function renderAddMembershipForm(m,users,houses){
   <div class="form" style="margin-top:12px">
    <div class="field"><label>المنزل الجديد لهذا المستخدم</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
    <div class="field"><label>صلاحياته في هذا المنزل فقط</label><div style="display:flex;gap:8px;flex-wrap:wrap">
-    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span></label>`).join('')}
+    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span></label>`).join('')}
    </div></div>
    <p class="subtle">هذه الصلاحيات مستقلة عن صلاحيات المستخدم في أي منزل آخر. لا يتم نقل أو تغيير صلاحيات العضويات السابقة.</p>
    <button type="button" onclick="addManagedMembership('${key}')">ربط المستخدم بالمنزل المحدد</button>
@@ -1518,7 +1518,7 @@ function renderAddMembershipForm(account,houses){
   <div class="form" style="margin-top:12px">
    <div class="field"><label>اختر المنزل</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
    <div class="field"><label>حدد دور المستخدم في هذا المنزل</label><div style="display:flex;gap:8px;flex-wrap:wrap">
-    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
+    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
      <input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0">
      <span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span>
     </label>`).join('')}
@@ -1620,7 +1620,7 @@ function renderUserManagement(){
      <div class="field"><label>المنزل</label><select id="am_new_house"><option value="" selected disabled>اختر المنزل</option>${houseOptions}</select></div>
      <div class="field"><label>دور المستخدم في هذا المنزل</label>
       <div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">
-       ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
+       ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
         <input type="checkbox" name="am_new_roles" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_new_roles')" style="width:17px;height:17px;margin:0">
         <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
        </label>`).join('')}
