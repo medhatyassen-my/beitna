@@ -1,4 +1,4 @@
-const BEITNA_CACHE = 'beitna-app-shell-v1';
+const BEITNA_CACHE = 'beitna-app-shell-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -6,6 +6,10 @@ const APP_SHELL = [
   '/icons/beitna-192.png',
   '/icons/beitna-512.png'
 ];
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -33,12 +37,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache Supabase configuration, authentication, or API routes.
+  // Never cache API, authentication, or user-specific backend requests.
   if (url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
