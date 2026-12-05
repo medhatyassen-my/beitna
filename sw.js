@@ -1,4 +1,4 @@
-const BEITNA_CACHE = 'beitna-app-shell-v3';
+const BEITNA_CACHE = 'beitna-app-shell-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
