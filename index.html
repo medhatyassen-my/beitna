@@ -1895,6 +1895,8 @@ function subscribe(){
   .on('postgres_changes',{event:'*',schema:'public',table:'shopping_items',filter:'household_id=eq.'+h},()=>loadAll())
   .on('postgres_changes',{event:'*',schema:'public',table:'household_tasks',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
   .on('postgres_changes',{event:'*',schema:'public',table:'task_assignments',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
+  .on('postgres_changes',{event:'*',schema:'public',table:'household_task_lists',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
+  .on('postgres_changes',{event:'*',schema:'public',table:'household_task_subtasks',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
   .subscribe();
 }
 
@@ -1934,10 +1936,11 @@ async function saveTaskList(){
  if(!canManageTasks())return msg('لا تملك صلاحية إدارة القوائم');
  const name=$('taskListName')?.value.trim()||'';
  if(!name)return msg('اكتب اسم القائمة');
+ const editing=!!taskListEditorId;
  const payload={name,icon:$('taskListIcon').value,color:$('taskListColor').value,updated_at:new Date().toISOString()};
  try{
   let list;
-  if(taskListEditorId){
+  if(editing){
    const {data,error}=await sb.from('household_task_lists').update(payload).eq('id',taskListEditorId).eq('household_id',household.id).select('*').single();
    if(error)throw error;list=data;
   }else{
@@ -1950,7 +1953,7 @@ async function saveTaskList(){
   closeTaskListEditor();renderTaskListOptions();
   if($('taskListFilter'))$('taskListFilter').value=list.id;
   if($('taskListSelect'))$('taskListSelect').value=list.id;
-  renderTasks();msg(taskListEditorId?'تم تحديث القائمة':'تم إنشاء القائمة');
+  renderTasks();msg(editing?'تم تحديث القائمة':'تم إنشاء القائمة');
  }catch(error){msg(error?.code==='23505'?'يوجد قائمة بنفس الاسم في هذا المنزل':(error?.message||'تعذر حفظ القائمة'));}
 }
 async function deleteTaskList(){
@@ -2043,12 +2046,12 @@ function moveTaskCalendar(delta){
  renderTasks();
 }
 function openTaskFromCalendar(taskId){
- taskView='list';taskQuickFilter='all';taskStatusFilter='all';taskListFilter='all';
+ taskView='list';taskQuickFilter='all';taskStatusFilter='all';taskScope=canManageTasks()?'all':'mine';taskListFilter='all';
  if($('taskListFilter'))$('taskListFilter').value='all';
  if($('taskSearch'))$('taskSearch').value='';
- const taskButton=document.querySelector('#taskViewTabs button[onclick*="list"]');
- if(taskButton)setTaskView('list',taskButton);else renderTasks();
- const el=document.querySelector('[data-task-id="'+taskId+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+ renderTasks();
+ const el=document.querySelector('[data-task-id="'+taskId+'"]');
+ if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function setTaskView(view,button){
  taskView=view;
@@ -2121,6 +2124,7 @@ function setTaskStatusFilter(filter,button){
 }
 function renderTasks(){
  const manager=canManageTasks();
+ if($('taskListFilter'))taskListFilter=$('taskListFilter').value||'all';
  const newBtn=$('taskNewBtn'),listBtn=$('taskListManagerBtn'),scopeTabs=$('taskScopeTabs');
  if(newBtn)newBtn.style.display=manager?'':'none';
  if(listBtn)listBtn.style.display=manager?'':'none';
@@ -2128,8 +2132,8 @@ function renderTasks(){
  if(!manager)taskScope='mine';
  const rowsFor=t=>taskAssignments.filter(a=>a.task_id===t.id);
  const total=householdTasks.length;
- const progress=taskAssignments.filter(a=>a.status==='in_progress').length;
- const completed=householdTasks.filter(t=>{const rows=rowsFor(t);return rows.length&&rows.every(a=>a.status==='completed')}).length;
+ const progress=householdTasks.filter(t=>taskAggregateStatus(rowsFor(t))==='in_progress').length;
+ const completed=householdTasks.filter(t=>taskAggregateStatus(rowsFor(t))==='completed').length;
  const overdue=householdTasks.filter(t=>taskIsOverdue(t,rowsFor(t))).length;
  [['tasksTotal',total],['tasksInProgress',progress],['tasksCompleted',completed],['tasksOverdue',overdue],['homeTasksTotal',total],['homeTasksInProgress',progress],['homeTasksCompleted',completed],['homeTasksOverdue',overdue]].forEach(([id,value])=>{if($(id))$(id).textContent=String(value)});
  if($('dailyTasksValue'))$('dailyTasksValue').textContent=String(total);
@@ -2158,7 +2162,7 @@ function renderTasks(){
  document.querySelectorAll('[data-task-quick]').forEach(b=>b.classList.toggle('active',b.dataset.taskQuick===taskQuickFilter));
  document.querySelectorAll('#taskViewTabs button').forEach(b=>b.classList.toggle('active',(b.getAttribute('onclick')||'').includes("'"+taskView+"'")));
  const editListBtn=$('taskEditListBtn');
- if(editListBtn){editListBtn.hidden=!manager||taskListFilter==='all';}
+ if(editListBtn)editListBtn.hidden=!manager||taskListFilter==='all';
  if(taskView==='calendar'){
   cards.classList.add('hidden');if(calendar)calendar.classList.remove('hidden');
   if(loading)loading.classList.add('hidden');
