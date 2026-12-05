@@ -1420,23 +1420,26 @@ async function submitHouseholdSetup(){
   msg('تعذر إنشاء أو نسخ المنزل: '+e.message);
  }
 }
-function renderAddMembershipForm(m,users,houses){
- const linkedIds=new Set(users.filter(x=>x.user_id===m.user_id).map(x=>x.household_id));
+function renderAddMembershipForm(account,users,houses){
+ const linkedRows=(users||[]).filter(x=>x.user_id===account.user_id);
+ const linkedIds=new Set(linkedRows.map(x=>x.household_id));
+ if(!houses||!houses.length)return '<div class="empty">لا توجد منازل مسجلة في النظام حتى الآن.</div>';
  const available=houses.filter(h=>!linkedIds.has(h.id));
- if(!available.length)return '<p class="subtle" style="margin-top:10px">هذا المستخدم مرتبط بكل المنازل الحالية.</p>';
- const key=m.user_id;
- const options=available.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
- return `<details class="manage-section" style="margin-top:12px">
-  <summary style="cursor:pointer;font-weight:700">＋ ربط المستخدم بمنزل آخر بصلاحية مستقلة</summary>
-  <div class="form" style="margin-top:12px">
-   <div class="field"><label>المنزل الجديد لهذا المستخدم</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
-   <div class="field"><label>صلاحياته في هذا المنزل فقط</label><div style="display:flex;gap:8px;flex-wrap:wrap">
-    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0"><span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span></label>`).join('')}
-   </div></div>
-   <p class="subtle">هذه الصلاحيات مستقلة عن صلاحيات المستخدم في أي منزل آخر. لا يتم نقل أو تغيير صلاحيات العضويات السابقة.</p>
-   <button type="button" onclick="addManagedMembership('${key}')">ربط المستخدم بالمنزل المحدد</button>
-  </div>
- </details>`;
+ const key=account.user_id;
+ const options=houses.map(h=>{
+  const linked=linkedIds.has(h.id);
+  return '<option value="'+esc(h.id)+'" '+(linked?'disabled':'')+'>'+esc(h.name)+(linked?' · مرتبط بالفعل':'')+'</option>';
+ }).join('');
+ const roles=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'];
+ return '<details class="manage-section admin-link-home" style="margin-top:12px">'
+  +'<summary style="cursor:pointer;font-weight:750">＋ ربط المستخدم بمنزل آخر</summary>'
+  +'<div class="form" style="margin-top:12px">'
+  +'<div class="field"><label>اختر المنزل من جميع المنازل المسجلة</label><select id="am_add_house_'+esc(key)+'"><option value="" selected disabled>اختر المنزل</option>'+options+'</select><small class="muted">كل المنازل ظاهرة هنا. المنزل المرتبط بالفعل يظهر للتوضيح ولا يمكن ربطه مرة أخرى.</small></div>'
+  +'<div class="field"><label>حدد دور المستخدم في هذا المنزل</label><div class="admin-create-roles">'+roles.map(r=>'<label><input type="checkbox" name="am_add_roles_'+esc(key)+'" value="'+r+'" onchange="toggleExclusiveHouseholdRole(this,&#39;am_add_roles_'+esc(key)+'&#39;)"><span>'+esc(managedUserRoleName(r))+'</span><small>'+r+'</small></label>').join('')+'</div></div>'
+  +'<p class="subtle">الربط والدور خاصان بهذا المنزل فقط، ولا يؤثران على صلاحياته في المنازل الأخرى.</p>'
+  +'<button type="button" onclick="addManagedMembership(\''+esc(key)+'\')" '+(available.length?'':'disabled')+'>حفظ ربط المنزل والدور</button>'
+  +(available.length?'':'<small class="muted">المستخدم مرتبط حاليًا بكل المنازل المسجلة.</small>')
+  +'</div></details>';
 }
 async function addManagedMembership(userId){
  const householdId=$('am_add_house_'+userId)?.value||'';
@@ -1507,26 +1510,26 @@ function renderSelectedMembership(account,membership){
   <div class="row" style="margin-top:12px"><button type="button" onclick="saveManagedMembership('${userId}','${householdId}')">حفظ صلاحيات هذا المنزل</button></div>
  </div>`;
 }
-function renderAddMembershipForm(account,houses){
- const linkedIds=new Set((account.memberships||[]).map(x=>x.household_id));
- const available=(houses||[]).filter(h=>!linkedIds.has(h.id));
- if(!available.length)return '<div class="subtle" style="margin-top:12px">هذا المستخدم مرتبط بكل المنازل المتاحة حاليًا.</div>';
+function renderAddMembershipForm(account,users,houses){
+ const linkedRows=(users||[]).filter(x=>x.user_id===account.user_id);
+ const linkedIds=new Set(linkedRows.map(x=>x.household_id));
+ if(!houses||!houses.length)return '<div class="empty">لا توجد منازل مسجلة في النظام حتى الآن.</div>';
+ const available=houses.filter(h=>!linkedIds.has(h.id));
  const key=account.user_id;
- const options=available.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
- return `<details class="manage-section" style="margin-top:12px">
-  <summary style="cursor:pointer;font-weight:700">＋ ربط المستخدم بمنزل آخر</summary>
-  <div class="form" style="margin-top:12px">
-   <div class="field"><label>اختر المنزل</label><select id="am_add_house_${key}"><option value="" selected disabled>اختر المنزل</option>${options}</select></div>
-   <div class="field"><label>حدد دور المستخدم في هذا المنزل</label><div style="display:flex;gap:8px;flex-wrap:wrap">
-    ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
-     <input type="checkbox" name="am_add_roles_${key}" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_add_roles_${key}')" style="width:17px;height:17px;margin:0">
-     <span>${r==='HOUSEHOLD_ADMIN'?'مدير المنزل – HOUSEHOLD_ADMIN':r==='KITCHEN'?'المطبخ والوجبات – KITCHEN':r==='PENDING'?'بدون صلاحيات – PENDING':r}</span>
-    </label>`).join('')}
-   </div></div>
-   <p class="subtle">الربط والدور خاصان بهذا المنزل فقط، ولا يؤثران على صلاحياته في المنازل الأخرى.</p>
-   <button type="button" onclick="addManagedMembership('${key}')">ربط المستخدم بهذا المنزل</button>
-  </div>
- </details>`;
+ const options=houses.map(h=>{
+  const linked=linkedIds.has(h.id);
+  return '<option value="'+esc(h.id)+'" '+(linked?'disabled':'')+'>'+esc(h.name)+(linked?' · مرتبط بالفعل':'')+'</option>';
+ }).join('');
+ const roles=['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'];
+ return '<details class="manage-section admin-link-home" style="margin-top:12px">'
+  +'<summary style="cursor:pointer;font-weight:750">＋ ربط المستخدم بمنزل آخر</summary>'
+  +'<div class="form" style="margin-top:12px">'
+  +'<div class="field"><label>اختر المنزل من جميع المنازل المسجلة</label><select id="am_add_house_'+esc(key)+'"><option value="" selected disabled>اختر المنزل</option>'+options+'</select><small class="muted">كل المنازل ظاهرة هنا. المنزل المرتبط بالفعل يظهر للتوضيح ولا يمكن ربطه مرة أخرى.</small></div>'
+  +'<div class="field"><label>حدد دور المستخدم في هذا المنزل</label><div class="admin-create-roles">'+roles.map(r=>'<label><input type="checkbox" name="am_add_roles_'+esc(key)+'" value="'+r+'" onchange="toggleExclusiveHouseholdRole(this,&#39;am_add_roles_'+esc(key)+'&#39;)"><span>'+esc(managedUserRoleName(r))+'</span><small>'+r+'</small></label>').join('')+'</div></div>'
+  +'<p class="subtle">الربط والدور خاصان بهذا المنزل فقط، ولا يؤثران على صلاحياته في المنازل الأخرى.</p>'
+  +'<button type="button" onclick="addManagedMembership(\''+esc(key)+'\')" '+(available.length?'':'disabled')+'>حفظ ربط المنزل والدور</button>'
+  +(available.length?'':'<small class="muted">المستخدم مرتبط حاليًا بكل المنازل المسجلة.</small>')
+  +'</div></details>';
 }
 function renderAccountControls(account){
  return `<div class="row" style="margin-top:12px;align-items:end;flex-wrap:wrap">
