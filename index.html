@@ -1591,8 +1591,11 @@ function renderAccountControls(m){
 const managedHomeSelection = {};
 
 function uniqueManagedAccounts(users){
+ const rows=users||[];
+ // New API shape: each account is returned once with its household memberships.
+ if(rows.some(row=>Array.isArray(row.memberships)))return rows;
  const map=new Map();
- for(const row of (users||[])){
+ for(const row of rows){
   if(!map.has(row.user_id))map.set(row.user_id,{...row,memberships:[]});
   map.get(row.user_id).memberships.push(row);
  }
@@ -1714,7 +1717,7 @@ async function addManagedMembershipToHome(userId,householdId){
 }
 function renderUserManagement(){
  const target=$('adminUsersContent');if(!target)return;
- const houses=adminManagementData.households||[],accounts=uniqueManagedAccounts(adminManagementData.users||[]);
+ const houses=adminManagementData.households||[],accounts=uniqueManagedAccounts(adminManagementData.accounts||adminManagementData.users||[]);
  const cards=accounts.map(a=>{
   const ms=a.memberships||[],name=a.display_name||a.email||'مستخدم';
   const chips=ms.map(m=>{
@@ -1733,7 +1736,7 @@ function filterManagedUsers(){
  const e=$('adminUserNoResults');if(e)e.style.display=n?'none':'block';
 }
 function openManagedUser(userId){
- const account=uniqueManagedAccounts(adminManagementData.users||[]).find(x=>x.user_id===userId);if(!account)return msg('المستخدم غير موجود');
+ const account=uniqueManagedAccounts(adminManagementData.accounts||adminManagementData.users||[]).find(x=>x.user_id===userId);if(!account)return msg('المستخدم غير موجود');
  const houses=adminManagementData.households||[],ms=account.memberships||[],name=account.display_name||account.email||'مستخدم';
  const editors=ms.map(m=>{const h=houses.find(x=>x.id===m.household_id);return '<section class="admin-edit-home"><div class="admin-edit-home-title">⌂ '+esc(m.household_name||h?.name||'المنزل')+'</div>'+renderSelectedMembership(account,m)+'</section>'}).join('');
  modal('<div class="admin-user-modal" dir="rtl"><header class="admin-user-modal-head"><div><small>إعدادات الحساب والمنازل المرتبطة</small><h3>إدارة المستخدم</h3></div><button class="admin-close" onclick="closeModal()">×</button></header><div class="admin-user-modal-body"><div class="admin-user-profile"><span class="admin-user-avatar big">'+esc(name.trim().charAt(0)||'؟')+'</span><div><b>'+esc(name)+'</b><small>'+esc(account.email||'')+'</small></div><span class="admin-status '+(account.account_status==='ACTIVE'?'active':'suspended')+'">'+(account.account_status==='ACTIVE'?'نشط':'موقوف')+'</span></div><section><div class="admin-modal-section-title"><b>المنازل المرتبطة</b><small>'+ms.length+' منزل · صلاحيات مستقلة</small></div>'+(editors||'<div class="empty">المستخدم غير مرتبط بأي منزل.</div>')+renderAddMembershipForm(account,adminManagementData.users||[],houses)+'</section><details class="admin-advanced"><summary>إعدادات الحساب العامة <small>الحالة وتواريخ الصلاحية</small></summary>'+renderAccountControls(account)+'</details></div><footer class="admin-user-modal-foot"><button class="secondary" onclick="closeModal()">إغلاق</button></footer></div>');
