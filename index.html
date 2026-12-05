@@ -663,7 +663,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
     <button data-tab="expenses"><span>▤</span> المصروفات</button>
     <button data-tab="reports"><span>▥</span> التقارير</button>
   </nav>
-  <button class="side-settings" data-tab="settings" onclick="go('settings')"><span>⚙</span> الإعدادات</button>
+  <button type="button" class="side-settings" data-tab="settings"><span>⚙</span> الإعدادات</button>
   <div class="side-foot">بيتنا · إدارة المنزل بذكاء</div>
 </aside>
 <div class="workspace">
@@ -2305,7 +2305,7 @@ async function saveTaskAssignmentStatus(assignmentId){
 function go(tab){
  if(tab==='adminUsers' && (!hasRole('ADMIN')||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com'))return msg('إدارة الحسابات متاحة للأدمن الرئيسي فقط');
  document.querySelectorAll('.tabs button,.side-nav button,.side-settings').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab));
+ const targetPage=document.getElementById(tab);if(!targetPage||!targetPage.classList.contains('page'))return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===targetPage));
  if(tab==='calendar')renderCalendar();
  if(tab==='reports'){toggleMealReportDates();renderMealReports();}
  if(tab==='home')renderDashboardShopping();
@@ -2313,7 +2313,7 @@ function go(tab){
  if(tab==='settings')window.scrollTo({top:0,behavior:'smooth'});
  if(tab==='adminUsers')openUserManagement();
 }
-document.querySelectorAll('.tabs button,.side-nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll('.tabs button,.side-nav button,.side-settings').forEach(b=>{b.type='button';b.onclick=()=>go(b.dataset.tab)});
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let calendarView='week';
 function setCalendarView(view){calendarView=view;renderCalendar()}
