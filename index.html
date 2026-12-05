@@ -1219,7 +1219,7 @@ async function init(){
   sb=supabase.createClient(cfg.url,cfg.key);
   const {data,error}=await sb.auth.getSession();
   if(error)throw error;
-  if(data.session){user=data.session.user;await afterAuth();}else show('auth');
+  if(data.session){user=data.session.user;authUserId=user.id;await afterAuth();}else show('auth');
   sb.auth.onAuthStateChange((event,session)=>{
    if(event==='SIGNED_OUT'){
     authUserId=null;user=null;household=null;availableHouseholds=[];
