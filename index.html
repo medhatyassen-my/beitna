@@ -1585,61 +1585,66 @@ async function addManagedMembershipToHome(userId,householdId){
 }
 function renderUserManagement(){
  const target=$('adminUsersContent');if(!target)return;
- const houses=adminManagementData.households||[];
- const accounts=uniqueManagedAccounts(adminManagementData.users||[]);
- const cards=accounts.map(account=>{
-  const memberships=account.memberships||[];
-  const membershipByHouse=new Map(memberships.map(m=>[m.household_id,m]));
-  const homeAssignments=houses.map(h=>{
-   const membership=membershipByHouse.get(h.id);
-   return membership
-    ? `<div style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fbfdfd"><div style="font-weight:750;margin-bottom:8px">⌂ ${esc(h.name)} <span class="tag">مرتبط</span></div>${renderSelectedMembership(account,membership)}</div>`
-    : renderUnlinkedHouseholdAssignment(account,h);
+ const houses=adminManagementData.households||[],accounts=uniqueManagedAccounts(adminManagementData.users||[]);
+ const cards=accounts.map(a=>{
+  const ms=a.memberships||[],name=a.display_name||a.email||'مستخدم';
+  const chips=ms.map(m=>{
+   const h=houses.find(x=>x.id===m.household_id),home=m.household_name||h?.name||'منزل',roles=m.roles||[m.role||'PENDING'];
+   return '<span class="admin-home-chip"><b>⌂ '+esc(home)+'</b><span>'+roles.map(managedUserRoleName).map(esc).join(' · ')+'</span></span>';
   }).join('');
-  return `<section class="panel" style="padding:16px;margin:12px 0;box-shadow:none;border:1px solid var(--line)">
-   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
-    <div><b>${esc(account.display_name||account.email||'مستخدم')}</b><small class="muted" style="display:block;margin-top:5px">${esc(account.email||'')} · ${memberships.length} من ${houses.length} منزل مرتبط</small></div>
-    <span class="tag">${account.account_status==='ACTIVE'?'حساب نشط':'حساب موقوف'}</span>
-   </div>
-   <div style="margin-top:14px"><strong>ربط المنازل والأدوار</strong><p class="muted" style="margin:5px 0 10px">كل منزل مستقل بصلاحياته. يمكنك ربط المستخدم بأي منزل دون التأثير على ارتباطاته الأخرى.</p></div>
-   ${homeAssignments||'<div class="empty">لا توجد منازل مسجلة حاليًا.</div>'}
-   ${renderAccountControls(account)}
-  </section>`;
+  const search=[name,a.email,...ms.flatMap(m=>[m.household_name,m.role,...(m.roles||[])])].join(' ').toLowerCase();
+  return '<article class="admin-user-card" data-search="'+esc(search)+'"><div class="admin-user-card-head"><span class="admin-user-avatar">'+esc(name.trim().charAt(0)||'؟')+'</span><div class="admin-user-info"><b>'+esc(name)+'</b><small>'+esc(a.email||'')+'</small></div><span class="admin-status '+(a.account_status==='ACTIVE'?'active':'suspended')+'">'+(a.account_status==='ACTIVE'?'نشط':'موقوف')+'</span></div><div class="admin-user-homes"><small>'+ms.length+' من '+houses.length+' منزل مرتبط</small><div class="admin-user-home-chips">'+(chips||'<span class="muted">لا توجد منازل مرتبطة</span>')+'</div></div><div class="admin-user-actions"><small>صلاحيات مستقلة لكل منزل</small><button class="small" onclick="openManagedUser(\''+esc(a.user_id)+'\')">إدارة المستخدم ✎</button></div></article>';
  }).join('');
- const houseOptions=houses.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
- target.innerHTML=renderHouseholdManagement(houses)+`
-  <details open class="panel" style="padding:16px;margin:0 0 18px;box-shadow:none;border:1px solid var(--line)">
-   <summary style="font-weight:750;cursor:pointer">＋ إنشاء حساب جديد وربطه بمنزل</summary>
-   <div class="form" style="margin-top:16px">
-    <div class="grid2">
-     <div class="field"><label>الاسم</label><input id="am_new_name" placeholder="اسم المستخدم"></div>
-     <div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div>
-    </div>
-    <div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password"></div>
-    <div class="grid2">
-     <div class="field"><label>المنزل</label><select id="am_new_house"><option value="" selected disabled>اختر المنزل</option>${houseOptions}</select></div>
-     <div class="field"><label>دور المستخدم في هذا المنزل</label>
-      <div id="am_new_roles" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">
-       ${['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>`<label style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;margin:0">
-        <input type="checkbox" name="am_new_roles" value="${r}" onchange="toggleExclusiveHouseholdRole(this,'am_new_roles')" style="width:17px;height:17px;margin:0">
-        <span>${r==='HOUSEHOLD_ADMIN'?'HOUSEHOLD_ADMIN – مدير المنزل':r==='KITCHEN'?'KITCHEN – المطبخ والوجبات':r==='PENDING'?'PENDING – بدون صلاحيات':r}</span>
-       </label>`).join('')}
-      </div>
-     </div>
-    </div>
-    <div class="grid2">
-     <div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div>
-     <div class="field"><label>نهاية صلاحية الحساب (اختياري)</label><input id="am_new_account_until" type="date"></div>
-    </div>
-    <div class="grid2">
-     <div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div>
-     <div class="field"><label>نهاية العضوية (اختياري)</label><input id="am_new_member_until" type="date"></div>
-    </div>
-    <button type="button" onclick="createManagedUser()" ${houses.length?'':'disabled'}>إنشاء الحساب وربطه بالمنزل المحدد</button>
-   </div>
-  </details>
-  <div class="head" style="margin-top:8px"><div><h3 style="margin:0">الحسابات الحالية</h3><p class="muted">${accounts.length} حساب · ${(adminManagementData.users||[]).length} عضوية منزلية</p></div></div>
-  ${cards||'<p class="empty">لا توجد حسابات مرتبطة بمنازل.</p>'}`;
+ target.innerHTML='<div class="admin-users-wrap"><div class="admin-user-stats"><div><small>المستخدمون</small><b>'+accounts.length+'</b></div><div><small>المنازل</small><b>'+houses.length+'</b></div><div><small>العضويات</small><b>'+(adminManagementData.users||[]).length+'</b></div></div><div class="admin-user-toolbar"><input id="adminUserSearch" type="search" placeholder="ابحث بالاسم أو البريد أو المنزل أو الدور…" oninput="filterManagedUsers()"><button onclick="openCreateManagedUser()">＋ إضافة مستخدم</button></div><div class="admin-user-list-title"><b>المستخدمون والحسابات</b><small>'+accounts.length+' حساب · كل مستخدم يظهر مرة واحدة</small></div><div id="adminUserList" class="admin-user-list">'+(cards||'<div class="empty">لا توجد حسابات مسجلة.</div>')+'</div><div id="adminUserNoResults" class="empty" style="display:none">لا توجد نتائج مطابقة للبحث.</div><details class="admin-house-fold"><summary>إدارة المنازل <small>'+houses.length+' منازل</small></summary>'+renderHouseholdManagement(houses)+'</details></div>';
+}
+function managedUserRoleName(r){return ({HOUSEHOLD_ADMIN:'مدير المنزل',SHOPPING_SHORTAGES:'النواقص والمشتريات',KITCHEN:'المطبخ والوجبات',TASKS:'إدارة المهام',PENDING:'بدون صلاحيات',ADMIN:'الأدمن الرئيسي'})[r]||r}
+function filterManagedUsers(){
+ const q=($('adminUserSearch')?.value||'').trim().toLowerCase();let n=0;
+ document.querySelectorAll('#adminUserList .admin-user-card').forEach(c=>{const ok=!q||(c.dataset.search||'').includes(q);c.style.display=ok?'':'none';if(ok)n++});
+ const e=$('adminUserNoResults');if(e)e.style.display=n?'none':'block';
+}
+function openManagedUser(userId){
+ const account=uniqueManagedAccounts(adminManagementData.users||[]).find(x=>x.user_id===userId);if(!account)return msg('المستخدم غير موجود');
+ const houses=adminManagementData.households||[],ms=account.memberships||[],name=account.display_name||account.email||'مستخدم';
+ const editors=ms.map(m=>{const h=houses.find(x=>x.id===m.household_id);return '<section class="admin-edit-home"><div class="admin-edit-home-title">⌂ '+esc(m.household_name||h?.name||'المنزل')+'</div>'+renderSelectedMembership(account,m)+'</section>'}).join('');
+ modal('<div class="admin-user-modal" dir="rtl"><header class="admin-user-modal-head"><div><small>إعدادات الحساب والمنازل المرتبطة</small><h3>إدارة المستخدم</h3></div><button class="admin-close" onclick="closeModal()">×</button></header><div class="admin-user-modal-body"><div class="admin-user-profile"><span class="admin-user-avatar big">'+esc(name.trim().charAt(0)||'؟')+'</span><div><b>'+esc(name)+'</b><small>'+esc(account.email||'')+'</small></div><span class="admin-status '+(account.account_status==='ACTIVE'?'active':'suspended')+'">'+(account.account_status==='ACTIVE'?'نشط':'موقوف')+'</span></div><section><div class="admin-modal-section-title"><b>المنازل المرتبطة</b><small>'+ms.length+' منزل · صلاحيات مستقلة</small></div>'+(editors||'<div class="empty">المستخدم غير مرتبط بأي منزل.</div>')+renderAddMembershipForm(account,adminManagementData.users||[],houses)+'</section><details class="admin-advanced"><summary>إعدادات الحساب العامة <small>الحالة وتواريخ الصلاحية</small></summary>'+renderAccountControls(account)+'</details></div><footer class="admin-user-modal-foot"><button class="secondary" onclick="closeModal()">إغلاق</button></footer></div>');
+}
+function openCreateManagedUser(){
+ const houses=adminManagementData.households||[];if(!houses.length)return msg('أنشئ منزلًا أولًا قبل إضافة مستخدم');
+ const opts=houses.map(h=>'<option value="'+esc(h.id)+'">'+esc(h.name)+'</option>').join('');
+ modal('<div class="admin-user-modal" dir="rtl"><header class="admin-user-modal-head"><div><small>إضافة حساب جديد</small><h3>إنشاء مستخدم وربطه بمنزل</h3></div><button class="admin-close" onclick="closeModal()">×</button></header><div class="admin-user-modal-body"><div class="grid2"><div class="field"><label>اسم المستخدم</label><input id="am_new_name" placeholder="الاسم"></div><div class="field"><label>البريد الإلكتروني</label><input id="am_new_email" type="email" placeholder="name@example.com"></div></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="am_new_password" type="password" autocomplete="new-password"></div><section class="admin-create-house"><b>المنزل الأول للمستخدم</b><div class="field"><label>اختر المنزل</label><select id="am_new_house"><option value="" selected disabled>اختر المنزل</option>'+opts+'</select></div><div class="field"><label>الدور في هذا المنزل</label><div class="admin-create-roles">'+['HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS','PENDING'].map(r=>'<label><input type="checkbox" name="am_new_roles" value="'+r+'" onchange="toggleExclusiveHouseholdRole(this,&#39;am_new_roles&#39;)"><span>'+esc(managedUserRoleName(r))+'</span><small>'+r+'</small></label>').join('')+'</div></div></section><details class="admin-advanced"><summary>تواريخ الصلاحية (اختياري)</summary><div class="grid2"><div class="field"><label>بداية صلاحية الحساب</label><input id="am_new_account_from" type="date"></div><div class="field"><label>نهاية صلاحية الحساب</label><input id="am_new_account_until" type="date"></div><div class="field"><label>بداية العضوية</label><input id="am_new_member_from" type="date"></div><div class="field"><label>نهاية العضوية</label><input id="am_new_member_until" type="date"></div></div></details></div><footer class="admin-user-modal-foot"><button class="secondary" onclick="closeModal()">إلغاء</button><button onclick="createManagedUser()">إنشاء الحساب وربطه</button></footer></div>');
+}
+async function addManagedMembership(userId){
+ const householdId=$('am_add_house_'+userId)?.value||'',roles=Array.from(document.querySelectorAll('input[name="am_add_roles_'+userId+'"]:checked')).map(x=>x.value);
+ if(!householdId)return msg('اختر المنزل الذي تريد ربط المستخدم به');if(!roles.length)return msg('اختر صلاحية لهذا المنزل');
+ if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');
+ if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');
+ try{await adminManageRequest({action:'add_membership',user_id:userId,household_id:householdId,roles});closeModal();msg('تم ربط المستخدم بالمنزل');await openUserManagement()}catch(e){msg('تعذر ربط المستخدم: '+e.message)}
+}
+async function saveManagedAccount(userId){
+ try{await adminManageRequest({action:'update_account',user_id:userId,status:$('am_account_status_'+userId).value,valid_from:$('am_account_from_'+userId).value||null,valid_until:$('am_account_until_'+userId).value||null});closeModal();msg('تم تحديث الحساب');await openUserManagement()}catch(e){msg('تعذر تحديث الحساب: '+e.message)}
+}
+async function saveManagedMembership(userId,householdId){
+ const key=userId+'_'+householdId;
+ try{
+  const roles=Array.from(document.querySelectorAll('input[name="am_roles_'+key+'"]:checked')).map(x=>x.value);
+  if(!roles.length)return msg('اختر صلاحية واحدة على الأقل');if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN لا يجمع مع صلاحيات أخرى');
+  await adminManageRequest({action:'update_membership',user_id:userId,household_id:householdId,roles,is_active:$('am_member_active_'+key).value==='true',valid_from:$('am_member_from_'+key).value||null,valid_until:$('am_member_until_'+key).value||null});
+  closeModal();msg('تم تحديث صلاحيات هذا المنزل فقط');await openUserManagement();
+ }catch(e){msg('تعذر تحديث العضوية: '+e.message)}
+}
+async function removeManagedMembership(userId,householdId){
+ const h=(adminManagementData.households||[]).find(x=>x.id===householdId),name=h?.name||'المنزل المحدد';
+ if(!confirm('هل تريد إزالة ربط المستخدم بمنزل "'+name+'؟\\nسيظل حسابه وباقي عضوياته كما هي.'))return;
+ try{await adminManageRequest({action:'remove_membership',user_id:userId,household_id:householdId});closeModal();msg('تمت إزالة ربط هذا المنزل فقط');await openUserManagement()}catch(e){msg('تعذر إزالة ربط المنزل: '+e.message)}
+}
+async function createManagedUser(){
+ const email=$('am_new_email')?.value.trim()||'',password=$('am_new_password')?.value||'',selectedHousehold=$('am_new_house')?.value||'',roles=Array.from(document.querySelectorAll('input[name="am_new_roles"]:checked')).map(x=>x.value);
+ if(!$('am_new_name')?.value.trim()||!email||!password||!selectedHousehold||!roles.length)return msg('أكمل الاسم والبريد وكلمة المرور واختر منزلًا ودورًا');
+ if(password.length<8)return msg('كلمة المرور يجب ألا تقل عن 8 أحرف');
+ if(roles.includes('PENDING')&&roles.length>1)return msg('PENDING لا يمكن جمعه مع صلاحيات أخرى');
+ if(roles.includes('HOUSEHOLD_ADMIN')&&roles.length>1)return msg('HOUSEHOLD_ADMIN صلاحية كاملة للمنزل ولا تجمع مع صلاحيات أخرى');
+ try{await adminManageRequest({action:'create',email,password,display_name:$('am_new_name').value.trim(),account_valid_from:$('am_new_account_from')?.value||null,account_valid_until:$('am_new_account_until')?.value||null,memberships:[{household_id:selectedHousehold,roles,valid_from:$('am_new_member_from')?.value||null,valid_until:$('am_new_member_until')?.value||null}]});closeModal();msg('تم إنشاء الحساب وربطه بالمنزل');await openUserManagement()}catch(e){msg('تعذر إنشاء الحساب: '+e.message)}
 }
 
 async function createManagedUser(){
@@ -2624,6 +2629,79 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
 }
 </style>
 
+<style id="beitna-admin-users-redesign">
+#adminUsersContent .admin-users-wrap{display:grid;gap:15px}
+#adminUsersContent .admin-user-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#adminUsersContent .admin-user-stats>div{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#f9fcfb}
+#adminUsersContent .admin-user-stats small{display:block;color:var(--muted);font-size:11px}
+#adminUsersContent .admin-user-stats b{display:block;font-size:24px;margin-top:4px}
+#adminUsersContent .admin-user-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+#adminUsersContent .admin-user-toolbar input{height:46px;background:#fff}
+#adminUsersContent .admin-user-list-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#adminUsersContent .admin-user-list-title small{color:var(--muted);font-size:10px}
+#adminUsersContent .admin-user-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#adminUsersContent .admin-user-card{padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 5px 18px #17324d09;min-width:0}
+#adminUsersContent .admin-user-card-head{display:flex;align-items:center;gap:9px;min-width:0}
+.admin-user-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e6f4ef;color:var(--green);font-size:18px;font-weight:850}
+.admin-user-avatar.big{width:50px;height:50px;flex-basis:50px}
+#adminUsersContent .admin-user-info{min-width:0;flex:1}
+#adminUsersContent .admin-user-info b,#adminUsersContent .admin-user-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#adminUsersContent .admin-user-info b{font-size:13px}
+#adminUsersContent .admin-user-info small{font-size:10px;color:var(--muted);direction:ltr;text-align:right;margin-top:4px}
+.admin-status{flex:0 0 auto;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:750;background:#f1f4f5;color:#687987}
+.admin-status.active{background:#e8f6ed;color:#267c49}.admin-status.suspended{background:#fff0f1;color:#c34f5d}
+#adminUsersContent .admin-user-homes{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#adminUsersContent .admin-user-homes>small{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
+#adminUsersContent .admin-user-home-chips{display:flex;flex-wrap:wrap;gap:6px}
+.admin-home-chip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid #e5ecea;border-radius:10px;background:#f8fbfa;font-size:10px}
+.admin-home-chip>b{font-size:10px;color:#365367}.admin-home-chip>span{display:flex;gap:4px;flex-wrap:wrap}
+#adminUsersContent .admin-user-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+#adminUsersContent .admin-user-actions small{font-size:10px;color:var(--muted)}
+#adminUsersContent .admin-user-actions button{font-size:11px;padding:8px 11px}
+#adminUsersContent .admin-house-fold{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f9fbfc}
+#adminUsersContent .admin-house-fold>summary{padding:14px;cursor:pointer;font-weight:800;list-style:none}
+#adminUsersContent .admin-house-fold>summary::-webkit-details-marker{display:none}
+#adminUsersContent .admin-house-fold>summary small{margin-inline-start:8px;color:var(--muted);font-weight:500;font-size:10px}
+#modalback .modal:has(.admin-user-modal){width:min(860px,calc(100vw - 24px));max-width:860px;max-height:92dvh;padding:0;overflow:hidden}
+#modalback .modal:has(.admin-user-modal) #modalContent{max-height:92dvh;overflow:auto}
+.admin-user-modal{background:#fff;color:var(--ink);border-radius:17px;overflow:hidden}
+.admin-user-modal-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(110deg,var(--green),var(--teal));color:#fff}
+.admin-user-modal-head small{font-size:10px;color:#d8f1eb}.admin-user-modal-head h3{margin:2px 0 0;font-size:18px}
+.admin-close{width:34px;height:34px;padding:0;background:#ffffff1b;color:#fff;border:1px solid #ffffff55;font-size:23px;box-shadow:none}
+.admin-user-modal-body{display:grid;gap:14px;padding:16px 18px;max-height:calc(92dvh - 125px);overflow:auto}
+.admin-user-profile{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#f9fcfb}
+.admin-user-profile>div{flex:1;min-width:0}.admin-user-profile b,.admin-user-profile small{display:block;overflow-wrap:anywhere}
+.admin-user-profile small{font-size:10px;color:var(--muted);direction:ltr;text-align:right;margin-top:4px}
+.admin-modal-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.admin-modal-section-title b{font-size:14px}.admin-modal-section-title small{color:var(--muted);font-size:10px}
+.admin-edit-home{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.admin-edit-home-title{font-weight:800;font-size:13px;color:var(--green);margin-bottom:6px}
+.admin-advanced{border:1px solid var(--line);border-radius:12px;background:#f9fbfc;padding:0 12px}
+.admin-advanced>summary{padding:12px 0;cursor:pointer;font-weight:750;font-size:12px;list-style:none}
+.admin-advanced>summary::-webkit-details-marker{display:none}
+.admin-advanced>summary small{margin-inline-start:8px;color:var(--muted);font-weight:500;font-size:10px}
+.admin-create-house{padding:12px;border:1px solid var(--line);border-radius:13px}
+.admin-create-house>b{display:block;margin-bottom:10px}
+.admin-create-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.admin-create-roles label{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fafcfb}
+.admin-create-roles input{width:16px;height:16px;margin:0;accent-color:var(--green)}
+.admin-create-roles span{font-size:11px;font-weight:700}.admin-create-roles small{font-size:9px;color:var(--muted);margin-inline-start:auto}
+.admin-user-modal-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;padding:10px 18px;border-top:1px solid var(--line);background:#ffffffed}
+@media(max-width:760px){
+ #adminUsersContent .admin-user-list{grid-template-columns:1fr}
+ #adminUsersContent .admin-user-toolbar{grid-template-columns:1fr}
+ #adminUsersContent .admin-user-toolbar button{width:100%}
+ #adminUsersContent .admin-user-stats{gap:6px}
+ #adminUsersContent .admin-user-stats>div{padding:10px}
+ #adminUsersContent .admin-user-stats b{font-size:20px}
+ #modalback .modal:has(.admin-user-modal){width:calc(100vw - 12px);max-height:96dvh;border-radius:13px}
+ #modalback .modal:has(.admin-user-modal) #modalContent{max-height:96dvh}
+ .admin-user-modal-body{padding:12px;max-height:calc(96dvh - 120px)}
+ .admin-user-modal-head{padding:12px}.admin-user-modal-foot{padding:9px 12px}
+ .admin-user-profile{flex-wrap:wrap}.admin-user-profile .admin-status{margin-inline-start:auto}
+ .admin-create-roles{grid-template-columns:1fr}
+}
+</style>
 </body></html>
 
 <style id="beitna-home-status-user-final-alignment">
