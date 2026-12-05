@@ -3306,7 +3306,7 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
   }
  };
  if('serviceWorker' in navigator&&window.isSecureContext){
-  const shellRelease='beitna-20261205-multi-home-picker';
+  const shellRelease='beitna-20261205-user-inline-admin';
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
    try{
     if(localStorage.getItem('beitna_shell_release')===shellRelease)return;
