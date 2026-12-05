@@ -640,6 +640,11 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  .household-header-chip #activeHouseholdName{max-width:88px;font-size:11px}
 }
 </style>
+
+<style id="beitna-tasks-live">
+.tasks-page{padding:4px 0 28px}.tasks-page-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;margin-bottom:14px;background:linear-gradient(115deg,#fff,#f4faf8);border:1px solid #e4eeeb;border-radius:19px}.tasks-page-header h2{margin:5px 0;font-size:22px;color:#1d3447}.tasks-page-header p{margin:0;color:#758593;font-size:12px}.tasks-kicker{font-size:10px;font-weight:850;letter-spacing:1.4px;color:var(--accent)}.task-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.task-stat{padding:16px;border:1px solid #e7edf0;border-radius:16px;background:#fff;box-shadow:0 4px 15px #152c3e08}.task-stat span{display:block;color:#788896;font-size:11px}.task-stat b{display:block;margin-top:6px;color:#17364b;font-size:27px}.task-editor{scroll-margin-top:14px}.task-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.task-assignee-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.task-member-choice{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #e6ecef;border-radius:12px;background:#fbfdfd;cursor:pointer}.task-member-choice input{width:18px;min-height:18px;flex:0 0 18px;accent-color:var(--accent)}.task-member-choice span{min-width:0}.task-member-choice b,.task-member-choice small{display:block;overflow-wrap:anywhere}.task-member-choice b{font-size:12px}.task-member-choice small{margin-top:3px;color:#8593a0;font-size:10px}.task-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.task-scope-tabs,.task-filter-tabs{display:flex;gap:6px;flex-wrap:wrap}.task-scope-tabs button,.task-filter-tabs button{background:#f1f5f6;color:#536a78;box-shadow:none;padding:8px 12px;font-size:11px}.task-scope-tabs button.active,.task-filter-tabs button.active{background:#e0f3ed;color:#087568;outline:1px solid #c6e7dc}.task-toolbar input{max-width:250px}.task-filter-tabs{padding:11px 0 13px;margin-bottom:12px;border-bottom:1px solid #edf0f2}.task-cards{display:grid;gap:11px}.task-card{padding:16px;border:1px solid #e5ecee;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfdfd);box-shadow:0 4px 14px #18334b07}.task-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.task-card-title h3{margin:0;color:#1e3548;font-size:16px}.task-card-title p{margin:5px 0 0;color:#7d8b98;font-size:11px}.task-type-badge{background:#edf6f3;color:#1b7c6e;border-radius:20px;padding:6px 9px;font-size:10px;white-space:nowrap}.task-type-badge.high{background:#fff3e5;color:#b86b10}.task-type-badge.urgent{background:#fff0f0;color:#c84b51}.task-description{margin:12px 0;color:#5f7180;font-size:13px;line-height:1.7}.task-meta{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;color:#778693;font-size:11px}.task-overdue{color:#bf424b;background:#fff0f0;border-radius:20px;padding:3px 8px}.task-assignment-list{display:grid;gap:8px}.task-assignment{padding:10px;border:1px solid #edf1f2;border-radius:12px;background:#fbfcfd}.task-assignee-name{display:flex;align-items:center;gap:7px;color:#344e60;font-size:12px}.task-assignee-time{margin-inline-start:auto;color:#7d8a96;font-size:10px}.task-assignment-controls{display:grid;grid-template-columns:145px minmax(0,1fr) auto;gap:7px;margin-top:8px}.task-assignment-controls select,.task-assignment-controls input{min-height:38px;padding:7px 10px;font-size:11px}.task-assignment-controls button{min-height:38px;padding:7px 10px;font-size:11px}.task-status-pill{display:inline-block;margin-top:7px;background:#eef3f5;color:#4c6573;border-radius:20px;padding:5px 9px;font-size:10px}.task-card-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid #edf1f2}
+@media(max-width:800px){.tasks-page{padding-top:0}.tasks-page-header{align-items:flex-start;padding:15px;flex-direction:column}.tasks-page-header button{width:100%}.task-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.task-stat{padding:12px}.task-stat b{font-size:24px}.task-toolbar{align-items:stretch;flex-direction:column}.task-toolbar input{max-width:none;width:100%}.task-scope-tabs button,.task-filter-tabs button{flex:1;min-width:0;padding:9px 6px;font-size:10px}.task-filter-tabs{gap:5px}.task-form-grid{grid-template-columns:1fr}.task-assignee-choices{grid-template-columns:1fr}.task-assignment-controls{grid-template-columns:1fr}.task-assignment-controls button{width:100%}.task-card{padding:13px}.task-card-title h3{font-size:15px}}
+</style>
 </head><body>
 <div id="config" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><h2 style="margin-top:18px">تعذر الاتصال بخدمة بيتنا</h2><p id="configMsg" class="muted">جاري تحميل إعدادات الاتصال الآمنة…</p><button class="secondary" onclick="location.reload()">إعادة المحاولة</button></div></div>
 <div id="auth" class="auth hidden"><div class="panel"><div class="brand"><div class="logo">⌂</div><div><h1>بيتنا</h1><p class="muted">مساحة البيت المشتركة</p></div></div><div style="height:16px"></div><form id="loginForm" class="form" onsubmit="event.preventDefault();signIn();return false;"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.requestSubmit();}"></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.requestSubmit();}"></div><div class="row"><button id="loginButton" type="submit">تسجيل الدخول</button></div><div id="authMsg" class="muted" role="status" aria-live="polite"></div></form></div></div>
@@ -651,6 +656,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
   <div class="side-house">مساحة البيت المشتركة</div>
   <nav class="side-nav">
     <button class="active" data-tab="home"><span>⌂</span> الرئيسية</button>
+    <button data-tab="tasks"><span>✓</span> المهام</button>
     <button data-tab="inventory"><span>▣</span> المخزون</button>
     <button data-tab="shopping"><span>🛒</span> المشتريات</button>
     <button data-tab="recipes"><span>♨</span> الوجبات والوصفات</button>
@@ -696,7 +702,7 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <div class="home-daily-heading"><div><span class="daily-eyebrow">BEITNA · HOME STATUS</span><h2>حالة البيت اليوم</h2></div><span class="daily-date" id="dailySummaryDate"></span></div>
  <div class="home-daily-grid">
   <article class="daily-card daily-meal"><div class="daily-card-top"><span class="daily-icon">🍽️</span><span class="daily-status" id="dailyMealStatus">وجبة اليوم</span></div><div class="daily-card-label">غداء اليوم</div><strong id="dailyMealName">يتم تحميل الوجبة...</strong><small id="dailyMealNote">خطة وجبات الأسرة</small><button type="button" onclick="document.querySelector('[data-tab=calendar]').click()">عرض خطة الوجبات ←</button></article>
-  <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="setHomeDashboard('tasks',document.querySelector('[data-home-dash=tasks]'))">لوحة المهام ←</button></article>
+  <article class="daily-card daily-tasks"><div class="daily-card-top"><span class="daily-icon">✓</span><span class="daily-status">إدارة المنزل</span></div><div class="daily-card-label">المهام اليوم</div><strong id="dailyTasksValue">قريبًا</strong><small id="dailyTasksNote">سيظهر ملخص المهام بعد تفعيل نظام المهام</small><button type="button" onclick="go('tasks')">لوحة المهام ←</button></article>
   <article class="daily-card daily-shopping"><div class="daily-card-top"><span class="daily-icon">🛒</span><span class="daily-status">قائمة الشراء</span></div><div class="daily-card-label">مشتريات معلقة</div><strong id="dailyShoppingValue">0</strong><small id="dailyShoppingNote">أصناف تحتاج شراء</small><button type="button" onclick="document.querySelector('[data-tab=shopping]').click()">عرض المشتريات ←</button></article>
   <article class="daily-card daily-expenses"><div class="daily-card-top"><span class="daily-icon">💰</span><span class="daily-status">هذا الشهر</span></div><div class="daily-card-label">مصروفات الشهر</div><strong id="dailyExpensesValue">0.00 ر.س</strong><small>من سجل مصروفات البيت</small><button type="button" onclick="document.querySelector('[data-tab=expenses]').click()">عرض المصروفات ←</button></article>
   <article class="daily-card daily-alerts"><div class="daily-card-top"><span class="daily-icon">🔔</span><span class="daily-status">متابعة البيت</span></div><div class="daily-card-label">تنبيهات تحتاج متابعة</div><strong id="dailyAlertsValue">0</strong><small id="dailyAlertsNote">نواقص أو منتجات قريبة من الانتهاء</small><button type="button" onclick="setHomeDashboard('inventory',document.querySelector('[data-home-dash=inventory]'))">عرض التنبيهات ←</button></article>
@@ -767,12 +773,55 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
  <div class="panel"><div class="head"><h2>وصفات الأسرة</h2><button class="secondary small" onclick="document.querySelector('[data-tab=recipes]').click()">عرض الوصفات</button></div><div id="homeKitchenRecipes" class="dash-list"></div></div>
 </div>
 <div class="home-dashboard-view" id="homeDash-tasks">
- <div class="tasks-dashboard-intro"><span>✓</span><div><h2>لوحة المهام المنزلية</h2><p>مكان مخصص لمتابعة مهام الأسرة، توزيع المسؤوليات، ومواعيد الإنجاز.</p></div></div>
- <div class="dashboard-kpi-grid"><div class="dashboard-kpi"><span>إجمالي المهام</span><strong>—</strong><small>بانتظار تفعيل نظام المهام</small></div><div class="dashboard-kpi"><span>قيد التنفيذ</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المكتملة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div><div class="dashboard-kpi"><span>المهام المتأخرة</span><strong>—</strong><small>سيظهر بعد ربط المهام</small></div></div>
- <div class="panel"><div class="empty">لم يتم إنشاء نظام المهام وربطه بقاعدة البيانات بعد. هذه اللوحة جاهزة لاستقبال بيانات المهام عند تنفيذ النظام، ولا تعرض أرقامًا افتراضية.</div></div>
+ <div class="tasks-dashboard-intro"><span>✓</span><div><h2>لوحة المهام المنزلية</h2><p>تابع مهامك أو أدر مهام أفراد الأسرة من شاشة المهام.</p></div></div>
+ <div class="panel"><div class="head"><div><h3>نظام المهام</h3><p class="muted">عرض المهام المسندة إليك، والمهام المشتركة، وحالة الإنجاز.</p></div><button type="button" onclick="go('tasks')">فتح المهام ←</button></div><div class="dashboard-kpi-grid"><div class="dashboard-kpi"><span>إجمالي المهام</span><strong id="homeTasksTotal">0</strong><small>في المنزل الحالي</small></div><div class="dashboard-kpi"><span>قيد التنفيذ</span><strong id="homeTasksInProgress">0</strong><small>تحتاج متابعة</small></div><div class="dashboard-kpi"><span>المهام المكتملة</span><strong id="homeTasksCompleted">0</strong><small>تم إنجازها</small></div><div class="dashboard-kpi"><span>المهام المتأخرة</span><strong id="homeTasksOverdue">0</strong><small>تجاوزت موعدها</small></div></div></div>
 </div>
 </section>
- <section id="settings" class="page settings-page">
+ <section id="tasks" class="page tasks-page">
+  <div class="tasks-page-header">
+    <div><span class="tasks-kicker">BEITNA · TASKS</span><h2>المهام المنزلية</h2><p>وزّع المسؤوليات، تابع الإنجاز، واعرف ما يحتاج إلى متابعة</p></div>
+    <button id="taskNewBtn" type="button" onclick="openTaskEditor()">＋ مهمة جديدة</button>
+  </div>
+  <div class="task-stats-grid">
+    <div class="task-stat"><span>إجمالي المهام</span><b id="tasksTotal">0</b></div>
+    <div class="task-stat"><span>قيد التنفيذ</span><b id="tasksInProgress">0</b></div>
+    <div class="task-stat"><span>مكتملة</span><b id="tasksCompleted">0</b></div>
+    <div class="task-stat"><span>متأخرة</span><b id="tasksOverdue">0</b></div>
+  </div>
+  <div id="taskEditor" class="panel task-editor hidden">
+    <div class="head"><h3 id="taskEditorTitle">إنشاء مهمة جديدة</h3><button class="secondary small" type="button" onclick="closeTaskEditor()">إغلاق</button></div>
+    <form id="taskEditorForm" class="form" onsubmit="event.preventDefault();saveHouseholdTask();return false;">
+      <div class="field"><label for="taskTitle">عنوان المهمة</label><input id="taskTitle" maxlength="160" required placeholder="مثال: ترتيب غرفة المعيشة"></div>
+      <div class="field"><label for="taskDescription">التفاصيل (اختياري)</label><textarea id="taskDescription" rows="2" placeholder="اكتب أي تعليمات أو تفاصيل تساعد على تنفيذ المهمة"></textarea></div>
+      <div class="task-form-grid">
+        <div class="field"><label for="taskType">نوع المهمة</label><select id="taskType" onchange="taskTypeChanged()"><option value="assigned">مهمة فردية – مسؤول واحد</option><option value="shared">مهمة مشتركة – أكثر من شخص</option></select></div>
+        <div class="field"><label for="taskPriority">الأولوية</label><select id="taskPriority"><option value="normal">عادية</option><option value="low">منخفضة</option><option value="high">مرتفعة</option><option value="urgent">عاجلة</option></select></div>
+        <div class="field"><label for="taskDueAt">موعد الإنجاز</label><input id="taskDueAt" type="datetime-local"></div>
+      </div>
+      <div class="field"><label>توزيع المهمة على أفراد المنزل</label><div id="taskAssigneeChoices" class="task-assignee-choices"></div><small id="taskAssigneeHint" class="muted">اختر مسؤولًا واحدًا للمهمة الفردية.</small></div>
+      <div class="row"><button id="taskSaveBtn" type="submit">حفظ المهمة</button><button class="secondary" type="button" onclick="closeTaskEditor()">إلغاء</button></div>
+    </form>
+  </div>
+  <div class="panel task-list-panel">
+    <div class="task-toolbar">
+      <div id="taskScopeTabs" class="task-scope-tabs">
+        <button class="active" type="button" onclick="setTaskScope('all',this)">كل مهام المنزل</button>
+        <button type="button" onclick="setTaskScope('mine',this)">المهام المسندة إليّ</button>
+      </div>
+      <input id="taskSearch" type="search" placeholder="ابحث عن مهمة..." oninput="renderTasks()">
+    </div>
+    <div class="task-filter-tabs">
+      <button class="active" type="button" onclick="setTaskStatusFilter('all',this)">الكل</button>
+      <button type="button" onclick="setTaskStatusFilter('new',this)">جديدة</button>
+      <button type="button" onclick="setTaskStatusFilter('in_progress',this)">قيد التنفيذ</button>
+      <button type="button" onclick="setTaskStatusFilter('completed',this)">مكتملة</button>
+      <button type="button" onclick="setTaskStatusFilter('overdue',this)">متأخرة</button>
+    </div>
+    <div id="tasksLoading" class="empty">جاري تحميل المهام...</div>
+    <div id="taskCards" class="task-cards hidden"></div>
+  </div>
+</section>
+<section id="settings" class="page settings-page">
   <div class="settings-page-heading"><div><span class="settings-kicker">BEITNA PREFERENCES</span><h2>إعدادات بيتنا</h2><p>خصص تجربة إدارة المنزل بما يناسب أسرتك</p></div><button class="secondary" onclick="go('home')">← العودة للرئيسية</button></div>
   <div class="settings-page-grid">
   <div class="drawer-head"><b>⚙ إعدادات التطبيق</b><button class="secondary small" onclick="go('home')">العودة للرئيسية</button></div>
@@ -1767,8 +1816,201 @@ function subscribe(){
  channel=sb.channel('household-'+h)
   .on('postgres_changes',{event:'*',schema:'public',table:'inventory_items',filter:'household_id=eq.'+h},()=>loadAll())
   .on('postgres_changes',{event:'*',schema:'public',table:'shopping_items',filter:'household_id=eq.'+h},()=>loadAll())
+  .on('postgres_changes',{event:'*',schema:'public',table:'household_tasks',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
+  .on('postgres_changes',{event:'*',schema:'public',table:'task_assignments',filter:'household_id=eq.'+h},()=>loadHouseholdTasks())
   .subscribe();
 }
+
+let householdTasks=[], taskAssignments=[], taskMembers=[], taskScope='all', taskStatusFilter='all', taskEditorId=null, taskSelectedAssignees=[];
+function canManageTasks(){return canManageHousehold()||hasRole('TASKS')}
+function taskStatusLabel(status){return status==='in_progress'?'قيد التنفيذ':status==='completed'?'مكتملة':'جديدة'}
+function taskPriorityLabel(priority){return priority==='urgent'?'عاجلة':priority==='high'?'مرتفعة':priority==='low'?'منخفضة':'عادية'}
+function taskDueLabel(value){
+ if(!value)return 'بدون موعد محدد';
+ const d=new Date(value);
+ if(!Number.isFinite(d.getTime()))return 'موعد غير محدد';
+ return new Intl.DateTimeFormat('ar-SA',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(d);
+}
+function taskIsOverdue(task, rows){
+ return !!task.due_at && new Date(task.due_at).getTime()<Date.now() && (rows||[]).some(a=>a.status!=='completed');
+}
+async function loadHouseholdTasks(){
+ if(!household?.id)return;
+ const loading=$('tasksLoading'),cards=$('taskCards');
+ if(loading){loading.classList.remove('hidden');loading.textContent='جاري تحميل المهام...';}
+ if(cards)cards.classList.add('hidden');
+ const [taskResult,assignmentResult]=await Promise.all([
+  sb.from('household_tasks').select('*').eq('household_id',household.id).order('created_at',{ascending:false}),
+  sb.from('task_assignments').select('*').eq('household_id',household.id).order('assigned_at',{ascending:false})
+ ]);
+ if(taskResult.error||assignmentResult.error){
+  if(loading){loading.classList.remove('hidden');loading.textContent='تعذر تحميل المهام: '+(taskResult.error?.message||assignmentResult.error?.message||'خطأ غير معروف');}
+  return;
+ }
+ householdTasks=taskResult.data||[];
+ taskAssignments=assignmentResult.data||[];
+ if(canManageTasks()){
+  const {data,error}=await sb.rpc('list_household_task_members',{p_household_id:household.id});
+  if(error){
+   taskMembers=[];
+   if(loading){loading.classList.remove('hidden');loading.textContent='تم تحميل المهام، لكن تعذر تحميل قائمة أفراد المنزل: '+error.message;}
+   renderTasks();
+   return;
+  }
+  taskMembers=data||[];
+ }
+ if(loading)loading.classList.add('hidden');
+ renderTasks();
+}
+function setTaskScope(scope,button){
+ taskScope=scope;
+ document.querySelectorAll('#taskScopeTabs button').forEach(b=>b.classList.toggle('active',b===button));
+ renderTasks();
+}
+function setTaskStatusFilter(filter,button){
+ taskStatusFilter=filter;
+ document.querySelectorAll('.task-filter-tabs button').forEach(b=>b.classList.toggle('active',b===button));
+ renderTasks();
+}
+function renderTasks(){
+ const manager=canManageTasks();
+ const newBtn=$('taskNewBtn');if(newBtn)newBtn.style.display=manager?'':'none';
+ const scopeTabs=$('taskScopeTabs');if(scopeTabs)scopeTabs.style.display=manager?'flex':'none';
+ if(!manager)taskScope='mine';
+ const total=householdTasks.length;
+ const progress=taskAssignments.filter(a=>a.status==='in_progress').length;
+ const completed=taskAssignments.filter(a=>a.status==='completed').length;
+ const overdue=householdTasks.filter(t=>taskIsOverdue(t,taskAssignments.filter(a=>a.task_id===t.id))).length;
+ const values=[['tasksTotal',total],['tasksInProgress',progress],['tasksCompleted',completed],['tasksOverdue',overdue],['homeTasksTotal',total],['homeTasksInProgress',progress],['homeTasksCompleted',completed],['homeTasksOverdue',overdue]];
+ values.forEach(([id,value])=>{if($(id))$(id).textContent=String(value);});
+ if($('dailyTasksValue'))$('dailyTasksValue').textContent=String(total);
+ if($('dailyTasksNote'))$('dailyTasksNote').textContent=progress+' قيد التنفيذ · '+completed+' مكتملة · '+overdue+' متأخرة';
+ const query=($('taskSearch')?.value||'').trim().toLocaleLowerCase();
+ let list=householdTasks.filter(t=>{
+  const rows=taskAssignments.filter(a=>a.task_id===t.id);
+  if(taskScope==='mine'&&!rows.some(a=>a.user_id===user?.id))return false;
+  if(query&&!String(t.title||'').toLocaleLowerCase().includes(query))return false;
+  if(taskStatusFilter==='overdue')return taskIsOverdue(t,rows);
+  if(taskStatusFilter==='new')return rows.some(a=>a.status==='new');
+  if(taskStatusFilter==='in_progress')return rows.some(a=>a.status==='in_progress');
+  if(taskStatusFilter==='completed')return rows.length>0&&rows.every(a=>a.status==='completed');
+  return true;
+ });
+ const cards=$('taskCards'),loading=$('tasksLoading');
+ if(!cards)return;
+ if(!list.length){
+  cards.classList.add('hidden');
+  if(loading){loading.classList.remove('hidden');loading.textContent=householdTasks.length?'لا توجد مهام تطابق عوامل التصفية.':(manager?'لا توجد مهام بعد. أنشئ أول مهمة ووزّعها على أفراد المنزل.':'لا توجد مهام مسندة إليك حاليًا.');}
+  return;
+ }
+ if(loading)loading.classList.add('hidden');
+ cards.classList.remove('hidden');
+ cards.innerHTML=list.map(task=>{
+  const rows=taskAssignments.filter(a=>a.task_id===task.id);
+  const mine=rows.some(a=>a.user_id===user?.id);
+  const due=taskDueLabel(task.due_at);
+  const overdueTask=taskIsOverdue(task,rows);
+  const type=task.task_type==='shared'?'مهمة مشتركة':'مهمة فردية';
+  const assignmentHtml=rows.map(a=>{
+   const editable=manager||a.user_id===user?.id;
+   const name=manager?(a.assignee_display_name||'عضو المنزل'):'تكليفك';
+   const statusOptions=['new','in_progress','completed'].map(s=>'<option value="'+s+'" '+(a.status===s?'selected':'')+'>'+taskStatusLabel(s)+'</option>').join('');
+   const controls=editable
+    ? '<div class="task-assignment-controls"><select id="taskStatus_'+a.id+'" aria-label="حالة المهمة" onchange="saveTaskAssignmentStatus(\\''+a.id+'\\')">'+statusOptions+'</select><input id="taskNote_'+a.id+'" maxlength="500" value="'+esc(a.progress_note||'')+'" placeholder="ملاحظة التقدم (اختياري)"><button class="secondary small" type="button" onclick="saveTaskAssignmentStatus(\\''+a.id+'\\')">حفظ التحديث</button></div>'
+    : '<span class="task-status-pill">'+taskStatusLabel(a.status)+'</span>';
+   return '<div class="task-assignment"><div class="task-assignee-name"><span>👤</span><b>'+esc(name)+'</b><span class="task-assignee-time">'+esc(taskStatusLabel(a.status))+'</span></div>'+controls+'</div>';
+  }).join('');
+  const managerActions=manager?'<div class="task-card-actions"><button class="secondary small" type="button" onclick="openTaskEditor(\\''+task.id+'\\')">تعديل</button><button class="danger small" type="button" onclick="deleteHouseholdTask(\\''+task.id+'\\')">حذف</button></div>':'';
+  const statusSummary=rows.length?rows.filter(a=>a.status==='completed').length+' من '+rows.length+' مكتملة':'';
+  return '<article class="task-card"><div class="task-card-top"><div class="task-card-title"><h3>'+esc(task.title)+'</h3><p>'+esc(type)+' · '+esc(taskPriorityLabel(task.priority))+'</p></div><span class="task-type-badge '+(task.priority==='urgent'?'urgent':task.priority==='high'?'high':'')+'">'+esc(taskPriorityLabel(task.priority))+'</span></div>'+(task.description?'<p class="task-description">'+esc(task.description)+'</p>':'')+'<div class="task-meta"><span>🗓 '+esc(due)+'</span>'+(overdueTask?'<span class="task-overdue">متأخرة</span>':'')+(statusSummary?'<span>'+esc(statusSummary)+'</span>':'')+'</div><div class="task-assignment-list">'+assignmentHtml+'</div>'+managerActions+'</article>';
+ }).join('');
+}
+async function openTaskEditor(taskId){
+ if(!canManageTasks())return msg('إدارة المهام متاحة لمسؤول المهام أو مدير المنزل فقط');
+ if(!taskMembers.length){
+  const {data,error}=await sb.rpc('list_household_task_members',{p_household_id:household.id});
+  if(error)return msg('تعذر تحميل أفراد المنزل: '+error.message);
+  taskMembers=data||[];
+ }
+ taskEditorId=taskId||null;
+ const task=taskId?householdTasks.find(t=>t.id===taskId):null;
+ taskSelectedAssignees=task?taskAssignments.filter(a=>a.task_id===taskId).map(a=>a.user_id):[];
+ $('taskEditorTitle').textContent=task?'تعديل المهمة':'إنشاء مهمة جديدة';
+ $('taskTitle').value=task?.title||'';
+ $('taskDescription').value=task?.description||'';
+ $('taskType').value=task?.task_type||'assigned';
+ $('taskPriority').value=task?.priority||'normal';
+ $('taskDueAt').value=task?.due_at?(()=>{const d=new Date(task.due_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)})():'';
+ $('taskSaveBtn').textContent=task?'حفظ التعديلات':'إنشاء المهمة';
+ renderTaskAssigneeChoices();
+ $('taskEditor').classList.remove('hidden');
+ $('taskEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeTaskEditor(){$('taskEditor')?.classList.add('hidden');taskEditorId=null;taskSelectedAssignees=[];}
+function taskTypeChanged(){
+ if($('taskType').value==='assigned'&&taskSelectedAssignees.length>1)taskSelectedAssignees=taskSelectedAssignees.slice(0,1);
+ renderTaskAssigneeChoices();
+}
+function toggleTaskAssignee(id,checked){
+ if($('taskType').value==='assigned'){
+  taskSelectedAssignees=checked?[id]:[];
+ }else if(checked){
+  if(!taskSelectedAssignees.includes(id))taskSelectedAssignees.push(id);
+ }else taskSelectedAssignees=taskSelectedAssignees.filter(x=>x!==id);
+ renderTaskAssigneeChoices();
+}
+function renderTaskAssigneeChoices(){
+ const box=$('taskAssigneeChoices');if(!box)return;
+ const shared=$('taskType').value==='shared';
+ box.innerHTML=taskMembers.length?taskMembers.map(m=>{
+  const id=String(m.user_id);
+  const name=m.display_name||m.email||'عضو المنزل';
+  const selected=taskSelectedAssignees.includes(id);
+  return '<label class="task-member-choice"><input type="checkbox" value="'+esc(id)+'" '+(selected?'checked':'')+' onchange="toggleTaskAssignee(\\''+id+'\\',this.checked)"><span><b>'+esc(name)+'</b><small>'+esc((m.roles||[]).join(' · '))+'</small></span></label>';
+ }).join(''):'<div class="empty">لا يوجد أفراد نشطون يمكن تكليفهم.</div>';
+ const hint=$('taskAssigneeHint');
+ if(hint)hint.textContent=shared?'المهمة المشتركة تتطلب اختيار شخصين على الأقل.':'المهمة الفردية تتطلب اختيار مسؤول واحد فقط.';
+}
+async function saveHouseholdTask(){
+ if(!canManageTasks())return msg('لا تملك صلاحية إدارة المهام');
+ const title=$('taskTitle').value.trim(),description=$('taskDescription').value.trim();
+ const type=$('taskType').value,priority=$('taskPriority').value;
+ const dueInput=$('taskDueAt').value;
+ const assignees=[...taskSelectedAssignees];
+ if(!title)return msg('اكتب عنوان المهمة أولًا');
+ if(type==='assigned'&&assignees.length!==1)return msg('اختر مسؤولًا واحدًا للمهمة الفردية');
+ if(type==='shared'&&assignees.length<2)return msg('اختر شخصين على الأقل للمهمة المشتركة');
+ const dueAt=dueInput?new Date(dueInput).toISOString():null;
+ const button=$('taskSaveBtn');if(button){button.disabled=true;button.textContent='جاري الحفظ...';}
+ try{
+  const args={p_title:title,p_description:description,p_task_type:type,p_priority:priority,p_due_at:dueAt,p_assignee_ids:assignees};
+  const result=taskEditorId
+   ?await sb.rpc('update_household_task',{p_task_id:taskEditorId,...args})
+   :await sb.rpc('create_household_task',{p_household_id:household.id,...args});
+  if(result.error)throw result.error;
+  closeTaskEditor();
+  await loadHouseholdTasks();
+  msg(taskEditorId?'تم تحديث المهمة':'تم إنشاء المهمة وتوزيعها');
+ }catch(error){msg(error?.message||'تعذر حفظ المهمة');}
+ finally{if(button){button.disabled=false;button.textContent=taskEditorId?'حفظ التعديلات':'إنشاء المهمة';}}
+}
+async function deleteHouseholdTask(taskId){
+ if(!canManageTasks())return msg('لا تملك صلاحية حذف المهام');
+ if(!confirm('هل تريد حذف هذه المهمة وكل تكليفاتها؟'))return;
+ const {error}=await sb.rpc('delete_household_task',{p_task_id:taskId});
+ if(error)return msg(error.message);
+ await loadHouseholdTasks();
+ msg('تم حذف المهمة');
+}
+async function saveTaskAssignmentStatus(assignmentId){
+ const status=$('taskStatus_'+assignmentId)?.value||'new';
+ const note=$('taskNote_'+assignmentId)?.value||'';
+ const {error}=await sb.rpc('update_household_task_assignment',{p_assignment_id:assignmentId,p_status:status,p_progress_note:note});
+ if(error)return msg(error.message);
+ await loadHouseholdTasks();
+ msg('تم تحديث حالة المهمة');
+}
+
 function go(tab){
  if(tab==='adminUsers' && (!hasRole('ADMIN')||(user?.email||'').toLowerCase()!=='medhat.yassen@gmail.com'))return msg('إدارة الحسابات متاحة للأدمن الرئيسي فقط');
  document.querySelectorAll('.tabs button,.side-nav button,.side-settings').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
@@ -1776,6 +2018,7 @@ function go(tab){
  if(tab==='calendar')renderCalendar();
  if(tab==='reports'){toggleMealReportDates();renderMealReports();}
  if(tab==='home')renderDashboardShopping();
+ if(tab==='tasks')loadHouseholdTasks();
  if(tab==='settings')window.scrollTo({top:0,behavior:'smooth'});
  if(tab==='adminUsers')openUserManagement();
 }
