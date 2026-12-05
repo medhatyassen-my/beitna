@@ -3253,9 +3253,20 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
   }
  };
  if('serviceWorker' in navigator&&window.isSecureContext){
+  const shellRelease='beitna-20261205-accounts-list-fix';
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   try{
+    if(localStorage.getItem('beitna_shell_release')===shellRelease)return;
+    localStorage.setItem('beitna_shell_release',shellRelease);
+    window.location.reload();
+   }catch(error){console.warn('Beitna app refresh marker unavailable:',error);}
+  });
   window.addEventListener('load',()=>{
-   navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(registration=>{
-    registration.update().catch(()=>{});
+   navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(async registration=>{
+    try{await registration.update();}catch(error){console.warn('Beitna service worker update check failed:',error);}
+    if(registration.waiting&&navigator.serviceWorker.controller){
+     registration.waiting.postMessage({type:'SKIP_WAITING'});
+    }
    }).catch(error=>console.warn('Beitna service worker registration failed:',error));
   });
  }
