@@ -1346,13 +1346,13 @@ async function afterAuth(){
   if(m.valid_from&&Date.parse(m.valid_from)>now)return false;
   if(m.valid_until&&Date.parse(m.valid_until)<=now)return false;
   const roles=rolesByHousehold.get(m.household_id)||[];
-  return roles.some(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r));
+  return roles.some(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS'].includes(r));
  }).map(m=>({
   id:m.household_id,
   name:m.households.name,
   invite_code:m.households.invite_code,
   role:m.role,
-  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN'].includes(r))
+  roles:(rolesByHousehold.get(m.household_id)||[]).filter(r=>['ADMIN','HOUSEHOLD_ADMIN','SHOPPING_SHORTAGES','KITCHEN','TASKS'].includes(r))
  }));
 
  if(!availableHouseholds.length){
