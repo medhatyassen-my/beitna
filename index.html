@@ -689,6 +689,9 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
         <button onclick="openNotificationSection('low')"><span>⚠️</span><span><b>الأصناف الناقصة</b><small id="notificationLow">0 صنف</small></span></button>
         <button onclick="openNotificationSection('expiry')"><span>⏳</span><span><b>قريبة من الانتهاء</b><small id="notificationExpiry">0 صنف</small></span></button>
         <button onclick="openNotificationSection('shopping')"><span>🛒</span><span><b>إضافات المشتريات</b><small id="notificationShopping">0 إضافة جديدة</small></span></button>
+        <button onclick="openNotificationSection('tasks_new')"><span>📌</span><span><b>مهام جديدة مسندة إليك</b><small id="notificationTasksNew">0 مهمة</small></span></button>
+        <button onclick="openNotificationSection('tasks_today')"><span>📅</span><span><b>مهام اليوم</b><small id="notificationTasksToday">0 مهمة</small></span></button>
+        <button onclick="openNotificationSection('tasks_overdue')"><span>⏰</span><span><b>مهام متأخرة</b><small id="notificationTasksOverdue">0 مهمة</small></span></button>
         <button onclick="openNotificationSection('family')"><span>👨‍👩‍👧</span><span><b>طلبات الأسرة الجديدة</b><small id="notificationFamily">لا توجد طلبات جديدة</small></span></button>
       </div>
     </div>
@@ -1886,6 +1889,7 @@ async function loadAll(){
   modal('<h3>تشخيص القوائم الفارغة</h3><p>'+detail+'</p><p><b>معرّف البيت الحالي:</b><br><small>'+esc(h)+'</small></p><p><b>عدد عضويات الحساب:</b> '+memberships.length+'</p><p><b>عدد المنتجات التي يستطيع الحساب رؤيتها:</b> '+visible.length+'</p><p>لم نغيّر أو نحذف أي بيانات. أرسل صورة هذه الرسالة حتى نحدد الإصلاح الصحيح.</p><button onclick="closeModal()">إغلاق</button>');
  }
  render();
+ loadTaskNotificationCounts();
 }
 function subscribe(){
  if(channel)sb.removeChannel(channel);
@@ -1901,6 +1905,7 @@ function subscribe(){
 }
 
 let householdTasks=[], taskAssignments=[], taskMembers=[], householdTaskLists=[], taskSubtasks=[], taskEditorSubtasks=[], taskEditorDeletedSubtasks=[], taskListFilter='all', taskQuickFilter='all', taskView='list', taskCalendarMonth=new Date(), taskListEditorId=null, taskScope='all', taskStatusFilter='all', taskEditorId=null, taskSelectedAssignees=[];
+let taskNotificationCounts={new:0,today:0,overdue:0,total:0};
 
 function renderTaskListOptions(){
  const filter=$('taskListFilter'),editor=$('taskListSelect');
@@ -2096,6 +2101,7 @@ async function loadHouseholdTasks(){
  }
  householdTasks=taskResult.data||[];
  taskAssignments=assignmentResult.data||[];
+ loadTaskNotificationCounts();
  householdTaskLists=listResult.error?[]:(listResult.data||[]);
  taskSubtasks=subtaskResult.error?[]:(subtaskResult.data||[]);
  if(!householdTaskLists.some(x=>x.id===taskListFilter))taskListFilter='all';
@@ -2689,8 +2695,47 @@ function openNotificationSection(kind){
   if(kind==='low'){go('inventory');if($('stockFilter'))$('stockFilter').value='all';if($('stockSearch'))$('stockSearch').value='';render();return}
   if(kind==='expiry'){go('inventory');if($('stockFilter'))$('stockFilter').value='all';if($('stockSearch'))$('stockSearch').value='';render();return}
   if(kind==='shopping'){go('shopping');return}
+  if(kind==='tasks_new'||kind==='tasks_today'||kind==='tasks_overdue'){
+   taskScope='mine';
+   taskQuickFilter=kind==='tasks_today'?'today':'all';
+   taskStatusFilter=kind==='tasks_new'?'new':kind==='tasks_overdue'?'overdue':'all';
+   go('tasks');
+   return;
+  }
   toggleSettings(true);
 }
+async function loadTaskNotificationCounts(){
+ if(!household?.id||!user?.id||!sb)return;
+ const householdId=household.id,userId=user.id;
+ const [tasksResult,assignmentsResult]=await Promise.all([
+  sb.from('household_tasks').select('id,due_at').eq('household_id',householdId),
+  sb.from('task_assignments').select('task_id,status').eq('household_id',householdId).eq('user_id',userId)
+ ]);
+ if(tasksResult.error||assignmentsResult.error){
+  console.warn('Task notification counts could not be loaded:',tasksResult.error?.message||assignmentsResult.error?.message);
+  return;
+ }
+ const taskById=new Map((tasksResult.data||[]).map(task=>[task.id,task]));
+ const now=new Date(),todayKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const newIds=new Set(),todayIds=new Set(),overdueIds=new Set(),activeIds=new Set();
+ (assignmentsResult.data||[]).forEach(assignment=>{
+  if(assignment.status==='completed')return;
+  const task=taskById.get(assignment.task_id);
+  if(!task)return;
+  if(assignment.status==='new'){newIds.add(task.id);activeIds.add(task.id);}
+  if(task.due_at){
+   const due=new Date(task.due_at);
+   if(Number.isFinite(due.getTime())){
+    const dueKey=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
+    if(dueKey===todayKey){todayIds.add(task.id);activeIds.add(task.id);}
+    if(due.getTime()<now.getTime()){overdueIds.add(task.id);activeIds.add(task.id);}
+   }
+  }
+ });
+ taskNotificationCounts={new:newIds.size,today:todayIds.size,overdue:overdueIds.size,total:activeIds.size};
+ renderHeaderNotifications();
+}
+
 function renderHeaderNotifications(){
   const now=new Date(),limit=new Date(Date.now()+30*86400000);
   // Treat an explicitly selected "قارب على النفاد" or "نفد" status as an alert,
@@ -2702,11 +2747,14 @@ function renderHeaderNotifications(){
     return !Number.isNaN(d.getTime())&&d>=now&&d<=limit;
   });
   const newBuys=buys.filter(x=>x.source==='stock'&&!['received','cancelled'].includes(x.status));
-  const total=low.length+exp.length+newBuys.length;
+  const total=low.length+exp.length+newBuys.length+taskNotificationCounts.total;
   if($('notificationCount'))$('notificationCount').textContent=total>99?'99+':String(total);
   if($('notificationLow'))$('notificationLow').textContent=low.length+' صنف';
   if($('notificationExpiry'))$('notificationExpiry').textContent=exp.length+' صنف';
   if($('notificationShopping'))$('notificationShopping').textContent=newBuys.length+' إضافة جديدة';
+  if($('notificationTasksNew'))$('notificationTasksNew').textContent=taskNotificationCounts.new+' مهمة';
+  if($('notificationTasksToday'))$('notificationTasksToday').textContent=taskNotificationCounts.today+' مهمة';
+  if($('notificationTasksOverdue'))$('notificationTasksOverdue').textContent=taskNotificationCounts.overdue+' مهمة';
   if($('notificationFamily'))$('notificationFamily').textContent='طلبات الانضمام تحتاج ربط مصدرها';
  renderHomeDashboardDetails();
 }
