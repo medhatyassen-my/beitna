@@ -3700,3 +3700,57 @@ body{min-height:100vh;min-height:100dvh}
   #home .dashboard-stats .stat i{left:7px!important;width:34px!important;height:34px!important;font-size:17px!important}
 }
 </style>
+
+
+<style id="beitna-tablet-layout-20261206">
+/* Tablet-only layout: deliberately scoped above phone widths; phone rules remain untouched. */
+@media(min-width:801px) and (max-width:1150px){
+  .app{width:100%;max-width:100%;overflow-x:hidden}
+  .sidebar{width:190px!important;flex:0 0 190px!important;padding:16px 9px!important}
+  .side-brand{padding-inline:7px!important;gap:7px!important}
+  .side-name{font-size:21px!important}
+  .side-nav{gap:5px!important}
+  .side-nav button,.side-settings{gap:9px!important;padding:12px 8px!important;font-size:12px!important}
+  .side-nav button span{width:21px!important;flex:0 0 21px!important}
+  .workspace{padding:14px 14px 26px!important;min-width:0!important}
+  .topbar{gap:9px!important;flex-wrap:wrap!important;align-items:center!important}
+  .top-greeting{min-width:0}
+  .top-tools{gap:8px!important;flex-wrap:wrap!important;justify-content:center}
+  .top-actions{gap:6px!important}
+  .dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+  .home-daily-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+  #home .home-daily-grid{width:100%!important;margin:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+  #home .home-daily-grid .daily-card{height:auto!important;min-height:116px!important;padding:11px!important}
+  #home .home-daily-summary{padding:18px!important}
+  #home .home-daily-heading{min-height:66px!important}
+  .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .dashboard-three{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .dashboard-three .dash-card:last-child{grid-column:auto!important}
+  .panel{min-width:0}
+  .section-tools{gap:8px!important}
+  .section-tools input,.section-tools select{min-width:150px!important;flex:1 1 180px}
+  .item{min-width:0;gap:10px}
+  .item-main,.item-copy{min-width:0}
+  .item-actions{flex-wrap:wrap;gap:6px}
+  .item-actions button{white-space:normal}
+  .table-wrap,.overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(min-width:801px) and (max-width:930px){
+  .sidebar{width:174px!important;flex-basis:174px!important;padding-inline:7px!important}
+  .workspace{padding-inline:10px!important}
+  .side-nav button,.side-settings{font-size:11px!important;padding:11px 6px!important}
+  .topbar{justify-content:space-between}
+  .top-tools{order:3;width:100%;margin:0!important}
+  .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(min-width:931px) and (max-width:1150px){
+  .dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(min-width:801px) and (max-width:1150px) and (orientation:portrait){
+  .workspace{padding-inline:11px!important}
+  .dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #home .home-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
