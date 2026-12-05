@@ -1916,11 +1916,11 @@ function renderTasks(){
    const name=manager?(a.assignee_display_name||'عضو المنزل'):'تكليفك';
    const statusOptions=['new','in_progress','completed'].map(s=>'<option value="'+s+'" '+(a.status===s?'selected':'')+'>'+taskStatusLabel(s)+'</option>').join('');
    const controls=editable
-    ? '<div class="task-assignment-controls"><select id="taskStatus_'+a.id+'" aria-label="حالة المهمة" onchange="saveTaskAssignmentStatus(\\''+a.id+'\\')">'+statusOptions+'</select><input id="taskNote_'+a.id+'" maxlength="500" value="'+esc(a.progress_note||'')+'" placeholder="ملاحظة التقدم (اختياري)"><button class="secondary small" type="button" onclick="saveTaskAssignmentStatus(\\''+a.id+'\\')">حفظ التحديث</button></div>'
+    ? '<div class="task-assignment-controls"><select id="taskStatus_'+a.id+'" aria-label="حالة المهمة" onchange="saveTaskAssignmentStatus(\''+a.id+'\')">'+statusOptions+'</select><input id="taskNote_'+a.id+'" maxlength="500" value="'+esc(a.progress_note||'')+'" placeholder="ملاحظة التقدم (اختياري)"><button class="secondary small" type="button" onclick="saveTaskAssignmentStatus(\''+a.id+'\')">حفظ التحديث</button></div>'
     : '<span class="task-status-pill">'+taskStatusLabel(a.status)+'</span>';
    return '<div class="task-assignment"><div class="task-assignee-name"><span>👤</span><b>'+esc(name)+'</b><span class="task-assignee-time">'+esc(taskStatusLabel(a.status))+'</span></div>'+controls+'</div>';
   }).join('');
-  const managerActions=manager?'<div class="task-card-actions"><button class="secondary small" type="button" onclick="openTaskEditor(\\''+task.id+'\\')">تعديل</button><button class="danger small" type="button" onclick="deleteHouseholdTask(\\''+task.id+'\\')">حذف</button></div>':'';
+  const managerActions=manager?'<div class="task-card-actions"><button class="secondary small" type="button" onclick="openTaskEditor(\''+task.id+'\')">تعديل</button><button class="danger small" type="button" onclick="deleteHouseholdTask(\''+task.id+'\')">حذف</button></div>':'';
   const statusSummary=rows.length?rows.filter(a=>a.status==='completed').length+' من '+rows.length+' مكتملة':'';
   return '<article class="task-card"><div class="task-card-top"><div class="task-card-title"><h3>'+esc(task.title)+'</h3><p>'+esc(type)+' · '+esc(taskPriorityLabel(task.priority))+'</p></div><span class="task-type-badge '+(task.priority==='urgent'?'urgent':task.priority==='high'?'high':'')+'">'+esc(taskPriorityLabel(task.priority))+'</span></div>'+(task.description?'<p class="task-description">'+esc(task.description)+'</p>':'')+'<div class="task-meta"><span>🗓 '+esc(due)+'</span>'+(overdueTask?'<span class="task-overdue">متأخرة</span>':'')+(statusSummary?'<span>'+esc(statusSummary)+'</span>':'')+'</div><div class="task-assignment-list">'+assignmentHtml+'</div>'+managerActions+'</article>';
  }).join('');
@@ -1966,7 +1966,7 @@ function renderTaskAssigneeChoices(){
   const id=String(m.user_id);
   const name=m.display_name||m.email||'عضو المنزل';
   const selected=taskSelectedAssignees.includes(id);
-  return '<label class="task-member-choice"><input type="checkbox" value="'+esc(id)+'" '+(selected?'checked':'')+' onchange="toggleTaskAssignee(\\''+id+'\\',this.checked)"><span><b>'+esc(name)+'</b><small>'+esc((m.roles||[]).join(' · '))+'</small></span></label>';
+  return '<label class="task-member-choice"><input type="checkbox" value="'+esc(id)+'" '+(selected?'checked':'')+' onchange="toggleTaskAssignee(\''+id+'\',this.checked)"><span><b>'+esc(name)+'</b><small>'+esc((m.roles||[]).join(' · '))+'</small></span></label>';
  }).join(''):'<div class="empty">لا يوجد أفراد نشطون يمكن تكليفهم.</div>';
  const hint=$('taskAssigneeHint');
  if(hint)hint.textContent=shared?'المهمة المشتركة تتطلب اختيار شخصين على الأقل.':'المهمة الفردية تتطلب اختيار مسؤول واحد فقط.';
@@ -1981,18 +1981,19 @@ async function saveHouseholdTask(){
  if(type==='assigned'&&assignees.length!==1)return msg('اختر مسؤولًا واحدًا للمهمة الفردية');
  if(type==='shared'&&assignees.length<2)return msg('اختر شخصين على الأقل للمهمة المشتركة');
  const dueAt=dueInput?new Date(dueInput).toISOString():null;
+ const editingTask=!!taskEditorId;
  const button=$('taskSaveBtn');if(button){button.disabled=true;button.textContent='جاري الحفظ...';}
  try{
   const args={p_title:title,p_description:description,p_task_type:type,p_priority:priority,p_due_at:dueAt,p_assignee_ids:assignees};
-  const result=taskEditorId
+  const result=editingTask
    ?await sb.rpc('update_household_task',{p_task_id:taskEditorId,...args})
    :await sb.rpc('create_household_task',{p_household_id:household.id,...args});
   if(result.error)throw result.error;
   closeTaskEditor();
   await loadHouseholdTasks();
-  msg(taskEditorId?'تم تحديث المهمة':'تم إنشاء المهمة وتوزيعها');
+  msg(editingTask?'تم تحديث المهمة':'تم إنشاء المهمة وتوزيعها');
  }catch(error){msg(error?.message||'تعذر حفظ المهمة');}
- finally{if(button){button.disabled=false;button.textContent=taskEditorId?'حفظ التعديلات':'إنشاء المهمة';}}
+ finally{if(button){button.disabled=false;button.textContent=editingTask?'حفظ التعديلات':'إنشاء المهمة';}}
 }
 async function deleteHouseholdTask(taskId){
  if(!canManageTasks())return msg('لا تملك صلاحية حذف المهام');
