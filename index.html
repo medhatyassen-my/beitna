@@ -3064,6 +3064,10 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
  .task-calendar-toolbar{gap:5px}.task-calendar-toolbar b{min-width:110px;font-size:12px}
 }
 </style>
+<style id="page-visibility-guard">
+/* Keep every inactive top-level app page hidden, regardless of its internal layout (grid/flex/block). */
+.page:not(.active){display:none!important}
+</style>
 </body></html>
 
 <style id="beitna-home-status-user-final-alignment">
