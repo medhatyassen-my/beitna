@@ -779,45 +779,86 @@ body{background:var(--page);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color
 </section>
  <section id="tasks" class="page tasks-page">
   <div class="tasks-page-header">
-    <div><span class="tasks-kicker">BEITNA · TASKS</span><h2>المهام المنزلية</h2><p>وزّع المسؤوليات، تابع الإنجاز، واعرف ما يحتاج إلى متابعة</p></div>
-    <button id="taskNewBtn" type="button" onclick="openTaskEditor()">＋ مهمة جديدة</button>
+    <div><span class="tasks-kicker">BEITNA · FAMILY TASKS</span><h2>المهام العائلية</h2><p>نظّم مسؤوليات البيت، قسّم المهام لخطوات، وتابع الإنجاز مع الأسرة</p></div>
+    <div class="task-header-actions">
+      <button class="secondary" id="taskListManagerBtn" type="button" onclick="openTaskListEditor()">＋ قائمة جديدة</button>
+      <button id="taskNewBtn" type="button" onclick="openTaskEditor()">＋ مهمة جديدة</button>
+    </div>
   </div>
   <div class="task-stats-grid">
-    <div class="task-stat"><span>إجمالي المهام</span><b id="tasksTotal">0</b></div>
+    <div class="task-stat"><span>كل المهام</span><b id="tasksTotal">0</b></div>
     <div class="task-stat"><span>قيد التنفيذ</span><b id="tasksInProgress">0</b></div>
     <div class="task-stat"><span>مكتملة</span><b id="tasksCompleted">0</b></div>
-    <div class="task-stat"><span>متأخرة</span><b id="tasksOverdue">0</b></div>
+    <div class="task-stat"><span>تحتاج متابعة</span><b id="tasksOverdue">0</b></div>
   </div>
+
+  <div id="taskListEditor" class="panel task-list-editor hidden">
+    <div class="head"><div><h3 id="taskListEditorTitle">إنشاء قائمة جديدة</h3><p class="muted">قسّم مهام البيت إلى مجموعات واضحة</p></div><button class="secondary small" type="button" onclick="closeTaskListEditor()">إغلاق</button></div>
+    <div class="task-list-editor-fields">
+      <div class="field"><label for="taskListName">اسم القائمة</label><input id="taskListName" maxlength="60" placeholder="مثال: التنظيف والصيانة"></div>
+      <div class="field"><label for="taskListIcon">الأيقونة</label><select id="taskListIcon"><option>⌂</option><option>🧹</option><option>🛒</option><option>🍽️</option><option>🧺</option><option>🔧</option><option>👨‍👩‍👧‍👦</option><option>📌</option><option>🌿</option></select></div>
+      <div class="field"><label for="taskListColor">اللون</label><input id="taskListColor" type="color" value="#147d70"></div>
+    </div>
+    <div class="row"><button type="button" onclick="saveTaskList()">حفظ القائمة</button><button class="secondary" id="taskListDeleteBtn" type="button" onclick="deleteTaskList()" hidden>حذف القائمة</button><button class="secondary" type="button" onclick="closeTaskListEditor()">إلغاء</button></div>
+  </div>
+
   <div id="taskEditor" class="panel task-editor hidden">
-    <div class="head"><h3 id="taskEditorTitle">إنشاء مهمة جديدة</h3><button class="secondary small" type="button" onclick="closeTaskEditor()">إغلاق</button></div>
+    <div class="head"><div><h3 id="taskEditorTitle">إنشاء مهمة جديدة</h3><p class="muted">اكتب المطلوب، اختَر القائمة والمسؤولين، ثم أضف الخطوات عند الحاجة</p></div><button class="secondary small" type="button" onclick="closeTaskEditor()">إغلاق</button></div>
     <form id="taskEditorForm" class="form" onsubmit="event.preventDefault();saveHouseholdTask();return false;">
-      <div class="field"><label for="taskTitle">عنوان المهمة</label><input id="taskTitle" maxlength="160" required placeholder="مثال: ترتيب غرفة المعيشة"></div>
-      <div class="field"><label for="taskDescription">التفاصيل (اختياري)</label><textarea id="taskDescription" rows="2" placeholder="اكتب أي تعليمات أو تفاصيل تساعد على تنفيذ المهمة"></textarea></div>
+      <div class="field"><label for="taskTitle">عنوان المهمة</label><input id="taskTitle" maxlength="160" required placeholder="مثال: تجهيز البيت لاستقبال الضيوف"></div>
+      <div class="field"><label for="taskDescription">التفاصيل (اختياري)</label><textarea id="taskDescription" rows="2" placeholder="اكتب تعليمات أو تفاصيل تساعد على التنفيذ"></textarea></div>
       <div class="task-form-grid">
-        <div class="field"><label for="taskType">نوع المهمة</label><select id="taskType" onchange="taskTypeChanged()"><option value="assigned">مهمة فردية – مسؤول واحد</option><option value="shared">مهمة مشتركة – أكثر من شخص</option></select></div>
+        <div class="field"><label for="taskListSelect">قائمة المهمة</label><select id="taskListSelect"><option value="">بدون قائمة</option></select></div>
+        <div class="field"><label for="taskType">نوع المهمة</label><select id="taskType" onchange="taskTypeChanged()"><option value="assigned">فردية – مسؤول واحد</option><option value="shared">مشتركة – أكثر من شخص</option></select></div>
         <div class="field"><label for="taskPriority">الأولوية</label><select id="taskPriority"><option value="normal">عادية</option><option value="low">منخفضة</option><option value="high">مرتفعة</option><option value="urgent">عاجلة</option></select></div>
         <div class="field"><label for="taskDueAt">موعد الإنجاز</label><input id="taskDueAt" type="datetime-local"></div>
       </div>
-      <div class="field"><label>توزيع المهمة على أفراد المنزل</label><div id="taskAssigneeChoices" class="task-assignee-choices"></div><small id="taskAssigneeHint" class="muted">اختر مسؤولًا واحدًا للمهمة الفردية.</small></div>
+
+      <div class="task-subtask-builder">
+        <div class="task-subtask-builder-head"><div><b>الخطوات الفرعية</b><small>قسّم المهمة الكبيرة إلى خطوات صغيرة قابلة للإنجاز</small></div><span class="task-subtask-counter" id="taskEditorSubtaskCount">0 خطوة</span></div>
+        <div class="task-subtask-add"><input id="taskSubtaskDraft" maxlength="160" placeholder="اكتب خطوة، مثل: ترتيب الأواني" onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskEditorSubtask()}"><button type="button" class="secondary" onclick="addTaskEditorSubtask()">＋ إضافة خطوة</button></div>
+        <div id="taskEditorSubtasks" class="task-editor-subtasks"><small class="muted">لا توجد خطوات فرعية بعد. يمكنك إضافتها أو ترك المهمة بسيطة.</small></div>
+      </div>
+
+      <div class="field"><label>المسؤولون عن المهمة</label><div id="taskAssigneeChoices" class="task-assignee-choices"></div><small id="taskAssigneeHint" class="muted">اختر مسؤولًا واحدًا للمهمة الفردية.</small></div>
       <div class="row"><button id="taskSaveBtn" type="submit">حفظ المهمة</button><button class="secondary" type="button" onclick="closeTaskEditor()">إلغاء</button></div>
     </form>
   </div>
+
   <div class="panel task-list-panel">
     <div class="task-toolbar">
       <div id="taskScopeTabs" class="task-scope-tabs">
         <button class="active" type="button" onclick="setTaskScope('all',this)">كل مهام المنزل</button>
         <button type="button" onclick="setTaskScope('mine',this)">المهام المسندة إليّ</button>
       </div>
-      <input id="taskSearch" type="search" placeholder="ابحث عن مهمة..." oninput="renderTasks()">
+      <input id="taskSearch" type="search" placeholder="ابحث باسم المهمة أو تفاصيلها..." oninput="renderTasks()">
+    </div>
+    <div class="task-smart-tabs" id="taskSmartTabs">
+      <button class="active" type="button" data-task-quick="all" onclick="setTaskQuickFilter('all',this)">الكل</button>
+      <button type="button" data-task-quick="today" onclick="setTaskQuickFilter('today',this)">اليوم</button>
+      <button type="button" data-task-quick="upcoming" onclick="setTaskQuickFilter('upcoming',this)">القادمة</button>
+      <button type="button" data-task-quick="priority" onclick="setTaskQuickFilter('priority',this)">الأولوية العالية</button>
     </div>
     <div class="task-filter-tabs">
-      <button class="active" type="button" onclick="setTaskStatusFilter('all',this)">الكل</button>
+      <button class="active" type="button" onclick="setTaskStatusFilter('all',this)">كل الحالات</button>
       <button type="button" onclick="setTaskStatusFilter('new',this)">جديدة</button>
       <button type="button" onclick="setTaskStatusFilter('in_progress',this)">قيد التنفيذ</button>
       <button type="button" onclick="setTaskStatusFilter('completed',this)">مكتملة</button>
       <button type="button" onclick="setTaskStatusFilter('overdue',this)">متأخرة</button>
     </div>
+    <div class="task-view-toolbar">
+      <div class="task-list-filter"><label for="taskListFilter">القائمة</label><select id="taskListFilter" onchange="renderTasks()"><option value="all">كل القوائم</option></select><button class="secondary small" id="taskEditListBtn" type="button" onclick="openTaskListEditor($('taskListFilter').value)" hidden>إدارة</button></div>
+      <div id="taskViewTabs" class="task-view-tabs">
+        <button class="active" type="button" onclick="setTaskView('list',this)">☷ قائمة</button>
+        <button type="button" onclick="setTaskView('board',this)">▥ لوحة</button>
+        <button type="button" onclick="setTaskView('calendar',this)">▦ تقويم</button>
+      </div>
+    </div>
     <div id="tasksLoading" class="empty">جاري تحميل المهام...</div>
+    <div id="taskCalendarView" class="task-calendar-view hidden">
+      <div class="task-calendar-toolbar"><button class="secondary small" type="button" onclick="moveTaskCalendar(-1)">‹</button><b id="taskCalendarMonth"></b><button class="secondary small" type="button" onclick="moveTaskCalendar(1)">›</button><button class="secondary small" type="button" onclick="moveTaskCalendar(0)">هذا الشهر</button></div>
+      <div id="taskCalendarGrid" class="task-calendar-grid"></div>
+    </div>
     <div id="taskCards" class="task-cards hidden"></div>
   </div>
 </section>
@@ -1857,7 +1898,169 @@ function subscribe(){
   .subscribe();
 }
 
-let householdTasks=[], taskAssignments=[], taskMembers=[], taskScope='all', taskStatusFilter='all', taskEditorId=null, taskSelectedAssignees=[];
+let householdTasks=[], taskAssignments=[], taskMembers=[], householdTaskLists=[], taskSubtasks=[], taskEditorSubtasks=[], taskEditorDeletedSubtasks=[], taskListFilter='all', taskQuickFilter='all', taskView='list', taskCalendarMonth=new Date(), taskListEditorId=null, taskScope='all', taskStatusFilter='all', taskEditorId=null, taskSelectedAssignees=[];
+
+function renderTaskListOptions(){
+ const filter=$('taskListFilter'),editor=$('taskListSelect');
+ if(filter){
+  const current=taskListFilter;
+  filter.innerHTML='<option value="all">كل القوائم</option>'+householdTaskLists.map(l=>'<option value="'+esc(l.id)+'">'+esc((l.icon||'⌂')+' '+l.name)+'</option>').join('');
+  filter.value=householdTaskLists.some(l=>l.id===current)?current:'all';
+  taskListFilter=filter.value;
+ }
+ if(editor){
+  const current=editor.value;
+  editor.innerHTML='<option value="">بدون قائمة</option>'+householdTaskLists.map(l=>'<option value="'+esc(l.id)+'">'+esc((l.icon||'⌂')+' '+l.name)+'</option>').join('');
+  if(current&&householdTaskLists.some(l=>l.id===current))editor.value=current;
+ }
+ const editBtn=$('taskEditListBtn');if(editBtn)editBtn.hidden=!canManageTasks()||taskListFilter==='all';
+}
+function openTaskListEditor(listId){
+ if(!canManageTasks())return msg('إدارة القوائم لمسؤول المهام أو مدير المنزل فقط');
+ const list=listId?householdTaskLists.find(x=>x.id===listId):null;
+ taskListEditorId=list?.id||null;
+ $('taskListEditorTitle').textContent=list?'تعديل القائمة':'إنشاء قائمة جديدة';
+ $('taskListName').value=list?.name||'';
+ $('taskListIcon').value=list?.icon||'⌂';
+ $('taskListColor').value=list?.color||'#147d70';
+ $('taskListDeleteBtn').hidden=!list;
+ $('taskListEditor').classList.remove('hidden');
+ $('taskListEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeTaskListEditor(){
+ $('taskListEditor')?.classList.add('hidden');taskListEditorId=null;
+}
+async function saveTaskList(){
+ if(!canManageTasks())return msg('لا تملك صلاحية إدارة القوائم');
+ const name=$('taskListName')?.value.trim()||'';
+ if(!name)return msg('اكتب اسم القائمة');
+ const payload={name,icon:$('taskListIcon').value,color:$('taskListColor').value,updated_at:new Date().toISOString()};
+ try{
+  let list;
+  if(taskListEditorId){
+   const {data,error}=await sb.from('household_task_lists').update(payload).eq('id',taskListEditorId).eq('household_id',household.id).select('*').single();
+   if(error)throw error;list=data;
+  }else{
+   const {data,error}=await sb.from('household_task_lists').insert({...payload,household_id:household.id,created_by:user.id,sort_order:householdTaskLists.length}).select('*').single();
+   if(error)throw error;list=data;
+  }
+  const index=householdTaskLists.findIndex(x=>x.id===list.id);
+  if(index>=0)householdTaskLists[index]=list;else householdTaskLists.push(list);
+  taskListFilter=list.id;
+  closeTaskListEditor();renderTaskListOptions();
+  if($('taskListFilter'))$('taskListFilter').value=list.id;
+  if($('taskListSelect'))$('taskListSelect').value=list.id;
+  renderTasks();msg(taskListEditorId?'تم تحديث القائمة':'تم إنشاء القائمة');
+ }catch(error){msg(error?.code==='23505'?'يوجد قائمة بنفس الاسم في هذا المنزل':(error?.message||'تعذر حفظ القائمة'));}
+}
+async function deleteTaskList(){
+ if(!taskListEditorId||!canManageTasks())return;
+ const list=householdTaskLists.find(x=>x.id===taskListEditorId);
+ if(!confirm('حذف قائمة "'+(list?.name||'')+'"؟ ستبقى المهام كما هي، لكنها ستصبح بدون قائمة.'))return;
+ try{
+  const {error}=await sb.from('household_task_lists').delete().eq('id',taskListEditorId).eq('household_id',household.id);
+  if(error)throw error;
+  closeTaskListEditor();taskListFilter='all';await loadHouseholdTasks();msg('تم حذف القائمة، والمهام محفوظة بدون حذف');
+ }catch(error){msg(error?.message||'تعذر حذف القائمة');}
+}
+function renderTaskEditorSubtasks(){
+ const box=$('taskEditorSubtasks'),count=$('taskEditorSubtaskCount');if(!box)return;
+ if(count)count.textContent=taskEditorSubtasks.length+' خطوة';
+ box.innerHTML=taskEditorSubtasks.length?taskEditorSubtasks.map((s,i)=>
+  '<div class="task-editor-subtask"><span class="task-editor-subtask-number">'+(i+1)+'</span><span class="task-editor-subtask-title">'+esc(s.title)+'</span>'+(s.is_completed?'<span class="task-subtask-done">مكتملة</span>':'')+'<button class="danger small" type="button" aria-label="حذف الخطوة" onclick="removeTaskEditorSubtask('+i+')">حذف</button></div>'
+ ).join(''):'<small class="muted">لا توجد خطوات فرعية بعد. يمكنك إضافتها أو ترك المهمة بسيطة.</small>';
+}
+function addTaskEditorSubtask(){
+ const input=$('taskSubtaskDraft'),title=input?.value.trim()||'';
+ if(!title)return msg('اكتب الخطوة أولًا');
+ if(taskEditorSubtasks.length>=50)return msg('الحد الأقصى 50 خطوة للمهمة');
+ taskEditorSubtasks.push({id:null,title,is_completed:false});
+ if(input)input.value='';
+ renderTaskEditorSubtasks();
+}
+function removeTaskEditorSubtask(index){
+ const row=taskEditorSubtasks[index];if(!row)return;
+ if(row.id)taskEditorDeletedSubtasks.push(row.id);
+ taskEditorSubtasks.splice(index,1);renderTaskEditorSubtasks();
+}
+async function toggleHouseholdTaskSubtask(subtaskId,isCompleted){
+ const {error}=await sb.rpc('toggle_household_task_subtask',{p_subtask_id:subtaskId,p_is_completed:!!isCompleted});
+ if(error){msg(error.message);await loadHouseholdTasks();return;}
+ await loadHouseholdTasks();
+}
+function taskAggregateStatus(rows){
+ if(!rows||!rows.length)return 'new';
+ if(rows.every(a=>a.status==='completed'))return 'completed';
+ if(rows.some(a=>a.status==='in_progress'))return 'in_progress';
+ return 'new';
+}
+function renderTaskCard(task){
+ const rows=taskAssignments.filter(a=>a.task_id===task.id),subtasks=taskSubtasks.filter(s=>s.task_id===task.id);
+ const manager=canManageTasks(),mine=rows.some(a=>a.user_id===user?.id),canToggle=manager||mine;
+ const due=taskDueLabel(task.due_at),overdue=taskIsOverdue(task,rows);
+ const list=householdTaskLists.find(x=>x.id===task.list_id);
+ const assigned=rows.map(a=>{
+  const editable=manager||a.user_id===user?.id;
+  const name=manager?(a.assignee_display_name||'عضو المنزل'):'تكليفك';
+  const options=['new','in_progress','completed'].map(s=>'<option value="'+s+'" '+(a.status===s?'selected':'')+'>'+taskStatusLabel(s)+'</option>').join('');
+  const controls=editable
+   ?'<div class="task-assignment-controls"><select id="taskStatus_'+a.id+'" aria-label="حالة المهمة" onchange="saveTaskAssignmentStatus(\''+a.id+'\')">'+options+'</select><input id="taskNote_'+a.id+'" maxlength="500" value="'+esc(a.progress_note||'')+'" placeholder="ملاحظة التقدم (اختياري)"><button class="secondary small" type="button" onclick="saveTaskAssignmentStatus(\''+a.id+'\')">حفظ</button></div>'
+   :'<span class="task-status-pill">'+taskStatusLabel(a.status)+'</span>';
+  return '<div class="task-assignment"><div class="task-assignee-name"><span>👤</span><b>'+esc(name)+'</b><span class="task-assignee-time">'+esc(taskStatusLabel(a.status))+'</span></div>'+controls+'</div>';
+ }).join('');
+ const done=subtasks.filter(s=>s.is_completed).length,subtaskPercent=subtasks.length?Math.round(done/subtasks.length*100):0;
+ const subtaskHtml=subtasks.length
+  ?'<div class="task-subtasks"><div class="task-subtasks-head"><b>الخطوات</b><span>'+done+'/'+subtasks.length+' · '+subtaskPercent+'%</span></div><div class="task-progress-track"><span style="width:'+subtaskPercent+'%"></span></div>'+subtasks.map(s=>'<label class="task-subtask-row"><input type="checkbox" '+(s.is_completed?'checked':'')+' '+(canToggle?'':'disabled')+' onchange="toggleHouseholdTaskSubtask(\''+s.id+'\',this.checked)"><span class="'+(s.is_completed?'is-done':'')+'">'+esc(s.title)+'</span></label>').join('')+'</div>'
+  :'';
+ const statusSummary=rows.length?rows.filter(a=>a.status==='completed').length+' من '+rows.length+' مكتملة':'';
+ const managerActions=manager?'<div class="task-card-actions"><button class="secondary small" type="button" onclick="openTaskEditor(\''+task.id+'\')">تعديل</button><button class="danger small" type="button" onclick="deleteHouseholdTask(\''+task.id+'\')">حذف</button></div>':'';
+ const listTag=list?'<span class="task-list-tag"><i style="background:'+esc(list.color)+'"></i>'+esc((list.icon||'⌂')+' '+list.name)+'</span>':'';
+ return '<article class="task-card" data-task-id="'+task.id+'"><div class="task-card-top"><div class="task-card-title"><h3>'+esc(task.title)+'</h3><p>'+esc(task.task_type==='shared'?'مهمة مشتركة':'مهمة فردية')+' · '+esc(taskPriorityLabel(task.priority))+'</p></div><div class="task-card-badges">'+listTag+'<span class="task-type-badge '+(task.priority==='urgent'?'urgent':task.priority==='high'?'high':'')+'">'+esc(taskPriorityLabel(task.priority))+'</span></div></div>'+(task.description?'<p class="task-description">'+esc(task.description)+'</p>':'')+'<div class="task-meta"><span>🗓 '+esc(due)+'</span>'+(overdue?'<span class="task-overdue">متأخرة</span>':'')+(statusSummary?'<span>'+esc(statusSummary)+'</span>':'')+'</div>'+subtaskHtml+'<div class="task-assignment-list">'+assigned+'</div>'+managerActions+'</article>';
+}
+function renderTaskCalendar(list){
+ const grid=$('taskCalendarGrid'),label=$('taskCalendarMonth');if(!grid||!label)return;
+ const y=taskCalendarMonth.getFullYear(),m=taskCalendarMonth.getMonth();
+ label.textContent=new Intl.DateTimeFormat('ar-SA',{month:'long',year:'numeric'}).format(new Date(y,m,1));
+ const names=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+ const map={};
+ list.forEach(t=>{if(!t.due_at)return;const key=taskDateKey(t.due_at);(map[key]||(map[key]=[])).push(t)});
+ let html=names.map(n=>'<div class="task-calendar-weekday">'+n+'</div>').join('');
+ for(let i=0;i<first;i++)html+='<div class="task-calendar-empty"></div>';
+ for(let day=1;day<=last;day++){
+  const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0'),items=map[key]||[];
+  html+='<div class="task-calendar-day"><b>'+day+'</b><div class="task-calendar-day-items">'+items.slice(0,3).map(t=>'<button type="button" class="task-calendar-event" onclick="openTaskFromCalendar(\''+t.id+'\')">'+esc(t.title)+'</button>').join('')+(items.length>3?'<small>+'+(items.length-3)+' أخرى</small>':'')+'</div></div>';
+ }
+ grid.innerHTML=html;
+}
+function taskDateKey(value){
+ const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function moveTaskCalendar(delta){
+ if(delta===0)taskCalendarMonth=new Date();
+ else taskCalendarMonth=new Date(taskCalendarMonth.getFullYear(),taskCalendarMonth.getMonth()+delta,1);
+ renderTasks();
+}
+function openTaskFromCalendar(taskId){
+ taskView='list';taskQuickFilter='all';taskStatusFilter='all';taskListFilter='all';
+ if($('taskListFilter'))$('taskListFilter').value='all';
+ if($('taskSearch'))$('taskSearch').value='';
+ const taskButton=document.querySelector('#taskViewTabs button[onclick*="list"]');
+ if(taskButton)setTaskView('list',taskButton);else renderTasks();
+ const el=document.querySelector('[data-task-id="'+taskId+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function setTaskView(view,button){
+ taskView=view;
+ document.querySelectorAll('#taskViewTabs button').forEach(b=>b.classList.toggle('active',b===button));
+ renderTasks();
+}
+function setTaskQuickFilter(filter,button){
+ taskQuickFilter=filter;
+ document.querySelectorAll('[data-task-quick]').forEach(b=>b.classList.toggle('active',b===button));
+ renderTasks();
+}
+
 function canManageTasks(){return canManageHousehold()||hasRole('TASKS')}
 function taskStatusLabel(status){return status==='in_progress'?'قيد التنفيذ':status==='completed'?'مكتملة':'جديدة'}
 function taskPriorityLabel(priority){return priority==='urgent'?'عاجلة':priority==='high'?'مرتفعة':priority==='low'?'منخفضة':'عادية'}
@@ -1875,16 +2078,24 @@ async function loadHouseholdTasks(){
  const loading=$('tasksLoading'),cards=$('taskCards');
  if(loading){loading.classList.remove('hidden');loading.textContent='جاري تحميل المهام...';}
  if(cards)cards.classList.add('hidden');
- const [taskResult,assignmentResult]=await Promise.all([
+ const results=await Promise.all([
   sb.from('household_tasks').select('*').eq('household_id',household.id).order('created_at',{ascending:false}),
-  sb.from('task_assignments').select('*').eq('household_id',household.id).order('assigned_at',{ascending:false})
+  sb.from('task_assignments').select('*').eq('household_id',household.id).order('assigned_at',{ascending:false}),
+  sb.from('household_task_lists').select('*').eq('household_id',household.id).order('sort_order').order('name'),
+  sb.from('household_task_subtasks').select('*').eq('household_id',household.id).order('sort_order').order('created_at')
  ]);
+ const taskResult=results[0],assignmentResult=results[1],listResult=results[2],subtaskResult=results[3];
  if(taskResult.error||assignmentResult.error){
   if(loading){loading.classList.remove('hidden');loading.textContent='تعذر تحميل المهام: '+(taskResult.error?.message||assignmentResult.error?.message||'خطأ غير معروف');}
   return;
  }
  householdTasks=taskResult.data||[];
  taskAssignments=assignmentResult.data||[];
+ householdTaskLists=listResult.error?[]:(listResult.data||[]);
+ taskSubtasks=subtaskResult.error?[]:(subtaskResult.data||[]);
+ if(!householdTaskLists.some(x=>x.id===taskListFilter))taskListFilter='all';
+ renderTaskListOptions();
+ if(listResult.error||subtaskResult.error)msg('تم تحميل المهام، لكن تعذر تحميل بعض تفاصيل القوائم أو الخطوات: '+(listResult.error?.message||subtaskResult.error?.message));
  if(canManageTasks()){
   const {data,error}=await sb.rpc('list_household_task_members',{p_household_id:household.id});
   if(error){
@@ -1910,56 +2121,69 @@ function setTaskStatusFilter(filter,button){
 }
 function renderTasks(){
  const manager=canManageTasks();
- const newBtn=$('taskNewBtn');if(newBtn)newBtn.style.display=manager?'':'none';
- const scopeTabs=$('taskScopeTabs');if(scopeTabs)scopeTabs.style.display=manager?'flex':'none';
+ const newBtn=$('taskNewBtn'),listBtn=$('taskListManagerBtn'),scopeTabs=$('taskScopeTabs');
+ if(newBtn)newBtn.style.display=manager?'':'none';
+ if(listBtn)listBtn.style.display=manager?'':'none';
+ if(scopeTabs)scopeTabs.style.display=manager?'flex':'none';
  if(!manager)taskScope='mine';
+ const rowsFor=t=>taskAssignments.filter(a=>a.task_id===t.id);
  const total=householdTasks.length;
  const progress=taskAssignments.filter(a=>a.status==='in_progress').length;
- const completed=taskAssignments.filter(a=>a.status==='completed').length;
- const overdue=householdTasks.filter(t=>taskIsOverdue(t,taskAssignments.filter(a=>a.task_id===t.id))).length;
- const values=[['tasksTotal',total],['tasksInProgress',progress],['tasksCompleted',completed],['tasksOverdue',overdue],['homeTasksTotal',total],['homeTasksInProgress',progress],['homeTasksCompleted',completed],['homeTasksOverdue',overdue]];
- values.forEach(([id,value])=>{if($(id))$(id).textContent=String(value);});
+ const completed=householdTasks.filter(t=>{const rows=rowsFor(t);return rows.length&&rows.every(a=>a.status==='completed')}).length;
+ const overdue=householdTasks.filter(t=>taskIsOverdue(t,rowsFor(t))).length;
+ [['tasksTotal',total],['tasksInProgress',progress],['tasksCompleted',completed],['tasksOverdue',overdue],['homeTasksTotal',total],['homeTasksInProgress',progress],['homeTasksCompleted',completed],['homeTasksOverdue',overdue]].forEach(([id,value])=>{if($(id))$(id).textContent=String(value)});
  if($('dailyTasksValue'))$('dailyTasksValue').textContent=String(total);
- if($('dailyTasksNote'))$('dailyTasksNote').textContent=progress+' قيد التنفيذ · '+completed+' مكتملة · '+overdue+' متأخرة';
+ if($('dailyTasksNote'))$('dailyTasksNote').textContent=progress+' قيد التنفيذ · '+completed+' مكتملة · '+overdue+' تحتاج متابعة';
  const query=($('taskSearch')?.value||'').trim().toLocaleLowerCase();
+ const today=new Date();today.setHours(0,0,0,0);
+ const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+ const weekEnd=new Date(today);weekEnd.setDate(weekEnd.getDate()+8);
  let list=householdTasks.filter(t=>{
-  const rows=taskAssignments.filter(a=>a.task_id===t.id);
+  const rows=rowsFor(t),aggregate=taskAggregateStatus(rows);
   if(taskScope==='mine'&&!rows.some(a=>a.user_id===user?.id))return false;
-  if(query&&!String(t.title||'').toLocaleLowerCase().includes(query))return false;
-  if(taskStatusFilter==='overdue')return taskIsOverdue(t,rows);
-  if(taskStatusFilter==='new')return rows.some(a=>a.status==='new');
-  if(taskStatusFilter==='in_progress')return rows.some(a=>a.status==='in_progress');
-  if(taskStatusFilter==='completed')return rows.length>0&&rows.every(a=>a.status==='completed');
+  if(taskListFilter!=='all'&&t.list_id!==taskListFilter)return false;
+  const searchable=(String(t.title||'')+' '+String(t.description||'')).toLocaleLowerCase();
+  if(query&&!searchable.includes(query))return false;
+  if(taskQuickFilter==='today'&&(!t.due_at||new Date(t.due_at)<today||new Date(t.due_at)>=tomorrow))return false;
+  if(taskQuickFilter==='upcoming'&&(!t.due_at||new Date(t.due_at)<tomorrow||new Date(t.due_at)>=weekEnd))return false;
+  if(taskQuickFilter==='priority'&&!['high','urgent'].includes(t.priority))return false;
+  if(taskStatusFilter==='overdue'&&!taskIsOverdue(t,rows))return false;
+  if(taskStatusFilter==='new'&&aggregate!=='new')return false;
+  if(taskStatusFilter==='in_progress'&&aggregate!=='in_progress')return false;
+  if(taskStatusFilter==='completed'&&aggregate!=='completed')return false;
   return true;
  });
- const cards=$('taskCards'),loading=$('tasksLoading');
+ const cards=$('taskCards'),loading=$('tasksLoading'),calendar=$('taskCalendarView');
  if(!cards)return;
+ document.querySelectorAll('[data-task-quick]').forEach(b=>b.classList.toggle('active',b.dataset.taskQuick===taskQuickFilter));
+ document.querySelectorAll('#taskViewTabs button').forEach(b=>b.classList.toggle('active',(b.getAttribute('onclick')||'').includes("'"+taskView+"'")));
+ const editListBtn=$('taskEditListBtn');
+ if(editListBtn){editListBtn.hidden=!manager||taskListFilter==='all';}
+ if(taskView==='calendar'){
+  cards.classList.add('hidden');if(calendar)calendar.classList.remove('hidden');
+  if(loading)loading.classList.add('hidden');
+  renderTaskCalendar(list);
+  return;
+ }
+ if(calendar)calendar.classList.add('hidden');
  if(!list.length){
   cards.classList.add('hidden');
-  if(loading){loading.classList.remove('hidden');loading.textContent=householdTasks.length?'لا توجد مهام تطابق عوامل التصفية.':(manager?'لا توجد مهام بعد. أنشئ أول مهمة ووزّعها على أفراد المنزل.':'لا توجد مهام مسندة إليك حاليًا.');}
+  if(loading){loading.classList.remove('hidden');loading.textContent=householdTasks.length?'لا توجد مهام تطابق اختياراتك.':'لا توجد مهام بعد. أنشئ أول مهمة ووزّعها على أفراد المنزل.';}
   return;
  }
  if(loading)loading.classList.add('hidden');
  cards.classList.remove('hidden');
- cards.innerHTML=list.map(task=>{
-  const rows=taskAssignments.filter(a=>a.task_id===task.id);
-  const mine=rows.some(a=>a.user_id===user?.id);
-  const due=taskDueLabel(task.due_at);
-  const overdueTask=taskIsOverdue(task,rows);
-  const type=task.task_type==='shared'?'مهمة مشتركة':'مهمة فردية';
-  const assignmentHtml=rows.map(a=>{
-   const editable=manager||a.user_id===user?.id;
-   const name=manager?(a.assignee_display_name||'عضو المنزل'):'تكليفك';
-   const statusOptions=['new','in_progress','completed'].map(s=>'<option value="'+s+'" '+(a.status===s?'selected':'')+'>'+taskStatusLabel(s)+'</option>').join('');
-   const controls=editable
-    ? '<div class="task-assignment-controls"><select id="taskStatus_'+a.id+'" aria-label="حالة المهمة" onchange="saveTaskAssignmentStatus(\''+a.id+'\')">'+statusOptions+'</select><input id="taskNote_'+a.id+'" maxlength="500" value="'+esc(a.progress_note||'')+'" placeholder="ملاحظة التقدم (اختياري)"><button class="secondary small" type="button" onclick="saveTaskAssignmentStatus(\''+a.id+'\')">حفظ التحديث</button></div>'
-    : '<span class="task-status-pill">'+taskStatusLabel(a.status)+'</span>';
-   return '<div class="task-assignment"><div class="task-assignee-name"><span>👤</span><b>'+esc(name)+'</b><span class="task-assignee-time">'+esc(taskStatusLabel(a.status))+'</span></div>'+controls+'</div>';
+ if(taskView==='board'){
+  cards.className='task-board';
+  const statuses=[['new','جديدة'],['in_progress','قيد التنفيذ'],['completed','مكتملة']];
+  cards.innerHTML=statuses.map(([status,label])=>{
+   const subset=list.filter(t=>taskAggregateStatus(rowsFor(t))===status);
+   return '<section class="task-board-lane"><header><b>'+label+'</b><span>'+subset.length+'</span></header><div class="task-board-lane-cards">'+(subset.map(t=>renderTaskCard(t)).join('')||'<div class="task-board-empty">لا توجد مهام</div>')+'</div></section>';
   }).join('');
-  const managerActions=manager?'<div class="task-card-actions"><button class="secondary small" type="button" onclick="openTaskEditor(\''+task.id+'\')">تعديل</button><button class="danger small" type="button" onclick="deleteHouseholdTask(\''+task.id+'\')">حذف</button></div>':'';
-  const statusSummary=rows.length?rows.filter(a=>a.status==='completed').length+' من '+rows.length+' مكتملة':'';
-  return '<article class="task-card"><div class="task-card-top"><div class="task-card-title"><h3>'+esc(task.title)+'</h3><p>'+esc(type)+' · '+esc(taskPriorityLabel(task.priority))+'</p></div><span class="task-type-badge '+(task.priority==='urgent'?'urgent':task.priority==='high'?'high':'')+'">'+esc(taskPriorityLabel(task.priority))+'</span></div>'+(task.description?'<p class="task-description">'+esc(task.description)+'</p>':'')+'<div class="task-meta"><span>🗓 '+esc(due)+'</span>'+(overdueTask?'<span class="task-overdue">متأخرة</span>':'')+(statusSummary?'<span>'+esc(statusSummary)+'</span>':'')+'</div><div class="task-assignment-list">'+assignmentHtml+'</div>'+managerActions+'</article>';
- }).join('');
+ }else{
+  cards.className='task-cards';
+  cards.innerHTML=list.map(t=>renderTaskCard(t)).join('');
+ }
 }
 async function openTaskEditor(taskId){
  if(!canManageTasks())return msg('إدارة المهام متاحة لمسؤول المهام أو مدير المنزل فقط');
@@ -1971,18 +2195,26 @@ async function openTaskEditor(taskId){
  taskEditorId=taskId||null;
  const task=taskId?householdTasks.find(t=>t.id===taskId):null;
  taskSelectedAssignees=task?taskAssignments.filter(a=>a.task_id===taskId).map(a=>a.user_id):[];
+ taskEditorSubtasks=task?taskSubtasks.filter(s=>s.task_id===taskId).map(s=>({...s})): [];
+ taskEditorDeletedSubtasks=[];
  $('taskEditorTitle').textContent=task?'تعديل المهمة':'إنشاء مهمة جديدة';
  $('taskTitle').value=task?.title||'';
  $('taskDescription').value=task?.description||'';
  $('taskType').value=task?.task_type||'assigned';
  $('taskPriority').value=task?.priority||'normal';
  $('taskDueAt').value=task?.due_at?(()=>{const d=new Date(task.due_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)})():'';
+ renderTaskListOptions();
+ $('taskListSelect').value=task?.list_id||householdTaskLists[0]?.id||'';
  $('taskSaveBtn').textContent=task?'حفظ التعديلات':'إنشاء المهمة';
+ renderTaskEditorSubtasks();
  renderTaskAssigneeChoices();
  $('taskEditor').classList.remove('hidden');
  $('taskEditor').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function closeTaskEditor(){$('taskEditor')?.classList.add('hidden');taskEditorId=null;taskSelectedAssignees=[];}
+function closeTaskEditor(){
+ $('taskEditor')?.classList.add('hidden');
+ taskEditorId=null;taskSelectedAssignees=[];taskEditorSubtasks=[];taskEditorDeletedSubtasks=[];
+}
 function taskTypeChanged(){
  if($('taskType').value==='assigned'&&taskSelectedAssignees.length>1)taskSelectedAssignees=taskSelectedAssignees.slice(0,1);
  renderTaskAssigneeChoices();
@@ -2010,14 +2242,12 @@ function renderTaskAssigneeChoices(){
 async function saveHouseholdTask(){
  if(!canManageTasks())return msg('لا تملك صلاحية إدارة المهام');
  const title=$('taskTitle').value.trim(),description=$('taskDescription').value.trim();
- const type=$('taskType').value,priority=$('taskPriority').value;
- const dueInput=$('taskDueAt').value;
- const assignees=[...taskSelectedAssignees];
+ const type=$('taskType').value,priority=$('taskPriority').value,dueInput=$('taskDueAt').value;
+ const assignees=[...taskSelectedAssignees],selectedList=$('taskListSelect')?.value||null;
  if(!title)return msg('اكتب عنوان المهمة أولًا');
  if(type==='assigned'&&assignees.length!==1)return msg('اختر مسؤولًا واحدًا للمهمة الفردية');
  if(type==='shared'&&assignees.length<2)return msg('اختر شخصين على الأقل للمهمة المشتركة');
- const dueAt=dueInput?new Date(dueInput).toISOString():null;
- const editingTask=!!taskEditorId;
+ const dueAt=dueInput?new Date(dueInput).toISOString():null,editingTask=!!taskEditorId;
  const button=$('taskSaveBtn');if(button){button.disabled=true;button.textContent='جاري الحفظ...';}
  try{
   const args={p_title:title,p_description:description,p_task_type:type,p_priority:priority,p_due_at:dueAt,p_assignee_ids:assignees};
@@ -2025,9 +2255,22 @@ async function saveHouseholdTask(){
    ?await sb.rpc('update_household_task',{p_task_id:taskEditorId,...args})
    :await sb.rpc('create_household_task',{p_household_id:household.id,...args});
   if(result.error)throw result.error;
+  const taskId=taskEditorId||result.data;
+  if(!taskId)throw new Error('تم حفظ المهمة لكن لم يرجع معرّفها. حدّث الصفحة وتحقق من القائمة.');
+  const listResult=await sb.rpc('set_household_task_list',{p_task_id:taskId,p_list_id:selectedList});
+  if(listResult.error)throw listResult.error;
+  for(const subtaskId of taskEditorDeletedSubtasks){
+   const deleted=await sb.rpc('delete_household_task_subtask',{p_subtask_id:subtaskId});
+   if(deleted.error)throw deleted.error;
+  }
+  const pending=taskEditorSubtasks.filter(s=>!s.id);
+  for(let i=0;i<pending.length;i++){
+   const created=await sb.rpc('create_household_task_subtask',{p_task_id:taskId,p_title:pending[i].title,p_sort_order:i});
+   if(created.error)throw created.error;
+  }
   closeTaskEditor();
   await loadHouseholdTasks();
-  msg(editingTask?'تم تحديث المهمة':'تم إنشاء المهمة وتوزيعها');
+  msg(editingTask?'تم تحديث المهمة وخطواتها':'تم إنشاء المهمة وتوزيعها');
  }catch(error){msg(error?.message||'تعذر حفظ المهمة');}
  finally{if(button){button.disabled=false;button.textContent=editingTask?'حفظ التعديلات':'إنشاء المهمة';}}
 }
@@ -2703,6 +2946,111 @@ try{const savedHomeDash=localStorage.getItem('beitna_home_dashboard');if(savedHo
  .admin-user-modal-head{padding:12px}.admin-user-modal-foot{padding:9px 12px}
  .admin-user-profile{flex-wrap:wrap}.admin-user-profile .admin-status{margin-inline-start:auto}
  .admin-create-roles{grid-template-columns:1fr}
+}
+</style>
+<style id="beitna-tasks-pro-redesign">
+.tasks-page{display:grid;gap:13px;padding:4px 0 28px}
+.task-header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.task-list-editor{border:1px solid #dce9e5;background:#fbfefd}
+.task-list-editor-fields{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px;gap:10px;margin-bottom:12px}
+.task-list-editor input[type=color]{height:44px;padding:5px}
+.task-toolbar{gap:12px}
+.task-smart-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.task-smart-tabs button{border:1px solid #e7ecef;background:#fff;color:#657987;padding:8px 13px;border-radius:22px;box-shadow:none;font-size:11px}
+.task-smart-tabs button.active{background:#e3f3ee;color:#087568;border-color:#c8e7dc}
+.task-view-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 13px;border-bottom:1px solid #edf0f2}
+.task-list-filter{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.task-list-filter label{font-size:11px;color:#7b8a97;white-space:nowrap}
+.task-list-filter select{max-width:250px;min-height:38px;padding:7px 10px;font-size:11px}
+.task-list-filter button[hidden]{display:none!important}
+.task-view-tabs{display:flex;gap:5px;padding:4px;border-radius:12px;background:#f1f5f6;flex:0 0 auto}
+.task-view-tabs button{padding:8px 12px;border-radius:9px;box-shadow:none;background:transparent;color:#637885;font-size:11px}
+.task-view-tabs button.active{background:#fff;color:#087568;box-shadow:0 2px 7px #18364a12}
+.task-editor{scroll-margin-top:14px}
+.task-form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.task-subtask-builder{padding:13px;border:1px solid #e4ece9;border-radius:14px;background:#fbfdfc}
+.task-subtask-builder-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.task-subtask-builder-head b,.task-subtask-builder-head small{display:block}
+.task-subtask-builder-head b{font-size:13px;color:#294456}
+.task-subtask-builder-head small{font-size:10px;color:#81909c;margin-top:3px}
+.task-subtask-counter{background:#e8f4ef;color:#187b6c;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:750}
+.task-subtask-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.task-subtask-add input,.task-subtask-add button{min-height:40px}
+.task-editor-subtasks{display:grid;gap:6px;margin-top:9px}
+.task-editor-subtask{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #edf1f2;border-radius:10px;background:#fff}
+.task-editor-subtask-number{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#edf5f2;color:#167969;font-size:10px;font-weight:800}
+.task-editor-subtask-title{flex:1;font-size:12px;overflow-wrap:anywhere}
+.task-subtask-done{color:#17805d;font-size:10px}
+.task-editor-subtask button{padding:5px 8px;font-size:10px}
+.task-card{background:#fff;box-shadow:0 5px 18px #16344a08}
+.task-card-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.task-list-tag{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:18px;background:#f3f7f6;color:#45616e;font-size:10px;white-space:nowrap}
+.task-list-tag i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.task-subtasks{margin:12px 0;padding:10px 11px;border:1px solid #e8eeec;border-radius:12px;background:#fbfdfc}
+.task-subtasks-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px;font-size:11px}
+.task-subtasks-head b{color:#365365}.task-subtasks-head span{color:#14816e;font-weight:750}
+.task-progress-track{height:5px;overflow:hidden;border-radius:8px;background:#e9efed;margin-bottom:8px}
+.task-progress-track>span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#27a88e,#147d70)}
+.task-subtask-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eff3f1;cursor:pointer}
+.task-subtask-row input{width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:#16816f}
+.task-subtask-row span{font-size:11px;color:#476071;overflow-wrap:anywhere}
+.task-subtask-row span.is-done{color:#8b9b9b;text-decoration:line-through}
+.task-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.task-board-lane{min-width:0;padding:10px;border:1px solid #e7ecef;border-radius:14px;background:#f7f9fa}
+.task-board-lane>header{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px;font-size:12px;color:#3e596b}
+.task-board-lane>header span{min-width:23px;padding:3px 7px;border-radius:20px;background:#e9eff1;text-align:center;font-size:10px}
+.task-board-lane-cards{display:grid;gap:9px}
+.task-board-lane .task-card{padding:11px}
+.task-board-lane .task-card-title h3{font-size:13px}
+.task-board-lane .task-assignment-controls{grid-template-columns:1fr}
+.task-board-empty{padding:18px 8px;text-align:center;border:1px dashed #dce4e7;border-radius:10px;color:#9aa7ad;font-size:11px}
+.task-calendar-view{padding-top:12px}
+.task-calendar-toolbar{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:12px}
+.task-calendar-toolbar b{min-width:150px;text-align:center;font-size:14px}
+.task-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.task-calendar-weekday{text-align:center;padding:8px 2px;color:#7e8d98;font-size:10px;font-weight:750}
+.task-calendar-empty{min-height:85px}
+.task-calendar-day{min-width:0;min-height:90px;padding:6px;border:1px solid #e7edef;border-radius:10px;background:#fff}
+.task-calendar-day> b{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#eef5f2;color:#337364;font-size:10px}
+.task-calendar-day-items{display:grid;gap:4px;margin-top:5px}
+.task-calendar-event{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 5px;border-radius:6px;background:#e7f3ef;color:#28685c;font-size:9px;text-align:right;box-shadow:none}
+.task-calendar-day-items small{font-size:9px;color:#7c8b97}
+@media(max-width:900px){
+ .task-board{grid-template-columns:1fr}
+ .task-board-lane{padding:9px}
+ .task-board-lane-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .tasks-page{padding-top:0;gap:10px}
+ .tasks-page-header{align-items:flex-start;padding:15px;flex-direction:column}
+ .tasks-page-header h2{font-size:20px}
+ .task-header-actions{width:100%}.task-header-actions button{flex:1}
+ .task-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .task-stat{padding:12px}.task-stat b{font-size:23px}
+ .task-toolbar{align-items:stretch;flex-direction:column}
+ .task-toolbar input{max-width:none;width:100%}
+ .task-scope-tabs button,.task-filter-tabs button{flex:1;min-width:0;padding:9px 6px;font-size:10px}
+ .task-filter-tabs{gap:5px;overflow-x:auto;flex-wrap:nowrap}
+ .task-form-grid{grid-template-columns:1fr 1fr}
+ .task-assignee-choices{grid-template-columns:1fr}
+ .task-assignment-controls{grid-template-columns:1fr}
+ .task-assignment-controls button{width:100%}
+ .task-card{padding:12px}
+ .task-card-title h3{font-size:14px}
+ .task-list-editor-fields{grid-template-columns:1fr 1fr}.task-list-editor-fields .field:first-child{grid-column:1/-1}
+ .task-view-toolbar{align-items:stretch;flex-direction:column}
+ .task-list-filter{flex-wrap:wrap}.task-list-filter select{flex:1;max-width:none}
+ .task-view-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+ .task-view-tabs button{padding:8px 5px}
+ .task-subtask-add{grid-template-columns:1fr}.task-subtask-add button{width:100%}
+ .task-board-lane-cards{grid-template-columns:1fr}
+ .task-calendar-grid{gap:3px}
+ .task-calendar-weekday{font-size:8px;padding:5px 0}
+ .task-calendar-day{min-height:66px;padding:4px;border-radius:7px}
+ .task-calendar-empty{min-height:66px}
+ .task-calendar-day> b{width:19px;height:19px;font-size:9px}
+ .task-calendar-event{font-size:8px;padding:3px}
+ .task-calendar-toolbar{gap:5px}.task-calendar-toolbar b{min-width:110px;font-size:12px}
 }
 </style>
 </body></html>
